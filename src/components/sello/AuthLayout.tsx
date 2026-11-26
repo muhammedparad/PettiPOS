@@ -14,103 +14,81 @@ interface AuthLayoutProps {
 }
 
 /**
- * Responsive Authentication Layout inspired by Reference Images 4, 5, and 6
- * adapted strictly to the PettiPOS deep forest green, emerald, lime, and off-white palette:
- * - Mobile: Top organic green dome with logo + white lower card with bottom-left green curve accent
- * - Desktop/Tablet: Split-screen with curved green left panel + clean white right form panel with top-right green curve accent
+ * Cohesive Authentication Layout matching PettiPOS onboarding:
+ * - Deep forest green header with exact PettiPOS logo (no outer wrapper box)
+ * - Subtle slow-drifting organic wave transition into crisp white form card
  */
 export function AuthLayout({
   title,
   subtitle,
-  panelTitle = "Welcome Back!",
-  panelSubtitle = "To stay connected with us please login with your personal info",
-  panelActionLabel = "Sign In",
-  panelActionTo = "/signin",
   children,
   footer,
 }: AuthLayoutProps) {
   return (
-    <div className="relative min-h-screen w-full bg-white flex flex-col md:flex-row overflow-x-hidden select-none">
-      {/* ===================================================================
-          MOBILE HEADER: Organic curved deep green dome (References 4 & 5)
-      =================================================================== */}
-      <div className="relative md:hidden w-full bg-gradient-to-br from-[#063822] via-[#0a5c38] to-[#08492d] pt-10 pb-14 px-6 flex flex-col items-center justify-center text-center rounded-b-[48%]">
-        <Link to="/" className="flex flex-col items-center gap-2.5 active:scale-95 transition-transform">
-          <div className="p-2 rounded-full bg-white/10 backdrop-blur-xs border border-white/15 shadow-lg">
-            <LogoMark size={58} />
-          </div>
-          <span className="text-xl font-extrabold tracking-tight text-white">
-            Petti<span className="text-[#a3e635]">POS</span>
-          </span>
-        </Link>
-      </div>
+    <div className="flex min-h-screen w-full items-center justify-center bg-[#03190e] sm:p-6 select-none">
+      <div className="relative flex min-h-[100dvh] sm:min-h-[740px] sm:max-h-[90vh] w-full max-w-[410px] flex-col overflow-hidden bg-white sm:rounded-[36px] sm:border sm:border-emerald-500/15 shadow-[0_24px_80px_rgba(0,0,0,0.5)]">
+        {/* Deep Green Header */}
+        <header className="relative w-full bg-gradient-to-b from-[#041d11] via-[#062919] to-[#083822] pt-10 pb-12 px-6 flex flex-col items-center justify-center text-center overflow-hidden shrink-0">
+          {/* Restrained ambient contour lines */}
+          <svg
+            className="absolute inset-0 w-full h-full opacity-20 pointer-events-none animate-wave-drift"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path d="M-40,36 Q120,10 280,48 T560,24" fill="none" stroke="#a3e635" strokeWidth="1.2" />
+            <path d="M-40,78 Q160,44 340,90 T600,62" fill="none" stroke="#10b981" strokeWidth="1.2" />
+          </svg>
 
-      {/* ===================================================================
-          DESKTOP / TABLET LEFT PANEL: Curved organic green welcome panel (Reference 6)
-      =================================================================== */}
-      <aside className="hidden md:flex md:w-[46%] lg:w-[44%] relative flex-col items-center justify-between bg-gradient-to-br from-[#052919] via-[#095333] to-[#0b6840] text-white px-10 py-12 rounded-r-[48%] shadow-[12px_0_40px_rgba(5,41,25,0.16)] z-10">
-        <div className="w-full flex justify-center pt-4">
-          <Link to="/" className="flex flex-col items-center gap-3 group active:scale-95 transition-transform">
-            <div className="p-2.5 rounded-3xl bg-white/10 border border-white/15 shadow-xl">
-              <LogoMark size={64} />
-            </div>
-            <span className="text-2xl font-extrabold tracking-tight text-white">
+          {/* Exact PettiPOS Logo — no extra outer box */}
+          <Link
+            to="/"
+            className="relative z-10 flex flex-col items-center active:scale-95 transition-transform"
+          >
+            <LogoMark size={64} className="drop-shadow-[0_8px_22px_rgba(6,40,22,0.5)]" />
+            <span className="mt-3 text-2xl font-extrabold tracking-tight text-white">
               Petti<span className="text-[#a3e635]">POS</span>
             </span>
           </Link>
-        </div>
 
-        <div className="max-w-xs text-center space-y-4 my-auto py-8 animate-rise">
-          <h2 className="text-3xl lg:text-4xl font-bold tracking-tight text-white">
-            {panelTitle}
-          </h2>
-          <p className="text-sm leading-relaxed text-emerald-100/85">
-            {panelSubtitle}
-          </p>
-          <div className="pt-4">
-            <Link
-              to={panelActionTo}
-              className="inline-flex items-center justify-center rounded-full border border-white/75 px-10 py-3 text-xs font-semibold uppercase tracking-widest text-white hover:bg-white/10 active:scale-95 transition-all"
+          {/* Minimal Organic Wave Transition into White Form */}
+          <div className="absolute -bottom-px inset-x-0 w-full leading-none z-10 pointer-events-none">
+            <svg
+              viewBox="0 0 410 44"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="w-full h-9 block"
+              preserveAspectRatio="none"
             >
-              {panelActionLabel}
-            </Link>
+              <path
+                d="M0,22 C95,46 165,4 255,22 C330,36 375,14 410,18 L410,44 L0,44 Z"
+                fill="#ffffff"
+              />
+            </svg>
           </div>
-        </div>
+        </header>
 
-        <p className="text-[11px] tracking-widest uppercase text-emerald-200/60">
-          PettiPOS • Smart Point of Sale
-        </p>
-      </aside>
+        {/* Clean White Form Section */}
+        <main className="relative z-20 flex-1 bg-white text-slate-900 px-7 pt-2 pb-8 flex flex-col justify-between">
+          <div className="w-full animate-rise">
+            <div className="text-left mb-6">
+              <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
+                {title}
+              </h1>
+              <div className="h-1 w-11 bg-[#a3e635] rounded-full mt-1.5" />
+              {subtitle && (
+                <p className="mt-2 text-xs sm:text-sm text-slate-500">{subtitle}</p>
+              )}
+            </div>
 
-      {/* ===================================================================
-          FORM PANEL (Mobile body / Desktop right panel)
-      =================================================================== */}
-      <main className="relative flex-1 flex flex-col items-center justify-center px-6 py-8 sm:px-10 md:px-12 bg-white">
-        {/* Desktop top-right decorative green organic corner curve (Reference 6) */}
-        <div className="hidden md:block pointer-events-none absolute top-0 right-0 w-28 h-28 bg-gradient-to-bl from-[#0b6840] to-[#063822] rounded-bl-[100%]" />
-
-        {/* Mobile bottom-left decorative green organic corner curve (Reference 5) */}
-        <div className="md:hidden pointer-events-none fixed bottom-0 left-0 w-20 h-20 bg-gradient-to-tr from-[#08492d] to-[#107a4b] rounded-tr-[100%] z-0" />
-
-        <div className="relative z-10 w-full max-w-[340px] animate-rise">
-          <div className="text-center mb-7">
-            <h1 className="text-3xl font-extrabold tracking-tight text-[#085c37]">
-              {title}
-            </h1>
-            {subtitle && (
-              <p className="mt-1.5 text-sm text-slate-500">{subtitle}</p>
-            )}
+            <div>{children}</div>
           </div>
-
-          <div>{children}</div>
 
           {footer && (
-            <div className="mt-6 text-center text-sm text-slate-500">
+            <div className="mt-6 pt-2 text-center text-xs sm:text-sm text-slate-500">
               {footer}
             </div>
           )}
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }
@@ -121,21 +99,21 @@ export function Field({
   hint,
   children,
 }: {
-  label?: string | undefined;
+  label: string;
   error?: string | undefined;
   hint?: string | undefined;
   children: ReactNode;
 }) {
   return (
-    <label className="block space-y-1 text-left">
-      {label && <span className="sr-only">{label}</span>}
+    <label className="block space-y-1.5 text-left">
+      <span className="text-xs font-semibold text-slate-700">{label}</span>
       {children}
       {error ? (
-        <span className="block pl-4 text-xs font-medium text-rose-600 animate-rise">
+        <span className="block text-xs font-medium text-rose-600 animate-rise">
           {error}
         </span>
       ) : hint ? (
-        <span className="block pl-4 text-xs text-slate-400">{hint}</span>
+        <span className="block text-xs text-slate-400">{hint}</span>
       ) : null}
     </label>
   );

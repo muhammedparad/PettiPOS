@@ -177,16 +177,26 @@
 @keyframes rise { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: translateY(0); } }
 @keyframes pop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
 @keyframes bump { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
-@keyframes draw-stroke { 0% { stroke-dashoffset: 60; opacity: 0; } 20% { opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 1; } }
-@keyframes soft-pulse { 0%, 100% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.04); opacity: 1; } }
+@keyframes draw-stroke { 0% { stroke-dashoffset: 120; opacity: 0; } 15% { opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes soft-pulse { 0%, 100% { transform: scale(1); opacity: 0.75; } 50% { transform: scale(1.04); opacity: 1; } }
 @keyframes float-subtle { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+@keyframes mask-reveal-x { 0% { clip-path: inset(0 100% 0 0); opacity: 0.4; } 100% { clip-path: inset(0 0 0 0); opacity: 1; } }
+@keyframes logo-settle { 0% { transform: scale(0.92); opacity: 0; } 65% { transform: scale(1.02); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes glow-settle { 0% { opacity: 0; transform: scale(0.8); } 45% { opacity: 0.9; transform: scale(1.08); } 100% { opacity: 0.35; transform: scale(1); } }
+@keyframes slide-from-right { 0% { opacity: 0; transform: translateX(22px); } 100% { opacity: 1; transform: translateX(0); } }
+@keyframes slide-from-left { 0% { opacity: 0; transform: translateX(-22px); } 100% { opacity: 1; transform: translateX(0); } }
+@keyframes wave-drift { 0%, 100% { transform: translateX(0px) translateY(0px); } 50% { transform: translateX(-14px) translateY(2px); } }
+@keyframes bar-grow { 0% { transform: scaleY(0.1); opacity: 0; } 100% { transform: scaleY(1); opacity: 1; } }
 
-@utility animate-logo-in { animation: logo-in 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-@utility animate-rise { animation: rise 400ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-@utility animate-pop { animation: pop 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@utility animate-logo-in { animation: logo-in 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@utility animate-rise { animation: rise 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@utility animate-pop { animation: pop 450ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @utility animate-bump { animation: bump 300ms ease; }
-@utility animate-soft-pulse { animation: soft-pulse 3s ease-in-out infinite; }
-@utility animate-float { animation: float-subtle 4s ease-in-out infinite; }
+@utility animate-soft-pulse { animation: soft-pulse 3.4s ease-in-out infinite; }
+@utility animate-float { animation: float-subtle 4.5s ease-in-out infinite; }
+@utility animate-slide-right { animation: slide-from-right 340ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@utility animate-slide-left { animation: slide-from-left 340ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@utility animate-wave-drift { animation: wave-drift 11s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

@@ -1,11 +1,9 @@
 import { cn } from "@/lib/utils";
 
 /**
- * PettiPOS Exact Real Brand Logo Asset:
- * Uses the exact real logo image `/pettipos-logo.png` (transparent background)
- * without reinterpreting, redrawing, or approximating any part.
+ * Exact supplied PettiPOS logo asset (`/pettipos-logo.png`).
+ * Never redrawn, approximated, or wrapped in redundant boxes.
  */
-
 export function LogoMark({
   className,
   size = 40,
@@ -14,24 +12,24 @@ export function LogoMark({
   size?: number;
 }) {
   return (
-    <div
-      className={cn(
-        "relative flex items-center justify-center shrink-0 select-none overflow-hidden rounded-[24%]",
-        className
-      )}
+    <img
+      src="/pettipos-logo.png"
+      alt="PettiPOS"
+      width={size}
+      height={size}
       style={{ width: size, height: size }}
-    >
-      <img
-        src="/pettipos-logo.png"
-        alt="PettiPOS Logo"
-        width={size}
-        height={size}
-        className="w-full h-full object-contain pointer-events-none drop-shadow-md"
-      />
-    </div>
+      className={cn("shrink-0 select-none object-contain pointer-events-none", className)}
+    />
   );
 }
 
+/**
+ * Signature PettiPOS Launch Logo Animation using ONLY the exact `/pettipos-logo.png` asset:
+ * - Stage 1: Dark canvas + subtle emerald ambient glow fades in
+ * - Stage 2 (150ms–900ms): Lower white smile region reveals smoothly left-to-right via clip-path
+ * - Stage 3 (750ms–1200ms): Upper lime symbol region reveals smoothly with subtle lime glow
+ * - Stage 4 (1100ms–1500ms): Full rounded-square badge settles (0.92 -> 1.0) as glow softens
+ */
 export function AnimatedLogoMark({
   size = 96,
   onComplete,
@@ -43,23 +41,54 @@ export function AnimatedLogoMark({
 }) {
   return (
     <div
-      className={cn(
-        "relative flex items-center justify-center select-none",
-        className
-      )}
+      className={cn("relative flex items-center justify-center select-none", className)}
       style={{ width: size, height: size }}
     >
-      {/* Ambient glow behind logo */}
-      <div className="absolute inset-0 rounded-[28%] bg-emerald-500/25 blur-xl pointer-events-none animate-pulse" />
+      {/* Stage 1 & 4: Restrained ambient green glow */}
+      <div
+        className="absolute -inset-3 rounded-[32%] bg-emerald-500/30 blur-xl pointer-events-none"
+        style={{ animation: "glow-settle 1600ms cubic-bezier(0.22, 1, 0.36, 1) forwards" }}
+      />
 
-      {/* Exact Real Logo Image with smooth scale-and-settle pop */}
+      {/* Stage 4: Full exact badge settles (0.92 -> 1.0) */}
       <img
         src="/pettipos-logo.png"
-        alt="PettiPOS Logo"
+        alt="PettiPOS"
         width={size}
         height={size}
         onAnimationEnd={onComplete}
-        className="relative z-10 w-full h-full object-contain pointer-events-none animate-pop drop-shadow-[0_12px_28px_rgba(16,185,129,0.35)]"
+        className="relative z-10 w-full h-full object-contain pointer-events-none drop-shadow-[0_10px_28px_rgba(6,40,22,0.55)]"
+        style={{
+          animation: "logo-settle 450ms cubic-bezier(0.22, 1, 0.36, 1) 1050ms both",
+        }}
+      />
+
+      {/* Stage 2: Exact lower smile region revealed left-to-right before badge settles */}
+      <img
+        src="/pettipos-logo.png"
+        alt=""
+        aria-hidden="true"
+        width={size}
+        height={size}
+        className="absolute inset-0 z-20 w-full h-full object-contain pointer-events-none"
+        style={{
+          clipPath: "inset(48% 18% 20% 18%)",
+          animation: "mask-reveal-x 780ms cubic-bezier(0.4, 0, 0.2, 1) 150ms both",
+        }}
+      />
+
+      {/* Stage 3: Exact upper lime symbol region revealed smoothly */}
+      <img
+        src="/pettipos-logo.png"
+        alt=""
+        aria-hidden="true"
+        width={size}
+        height={size}
+        className="absolute inset-0 z-20 w-full h-full object-contain pointer-events-none drop-shadow-[0_0_8px_rgba(163,230,53,0.45)]"
+        style={{
+          clipPath: "inset(18% 20% 52% 20%)",
+          animation: "mask-reveal-x 480ms cubic-bezier(0.22, 1, 0.36, 1) 720ms both",
+        }}
       />
     </div>
   );
@@ -67,7 +96,7 @@ export function AnimatedLogoMark({
 
 export function Logo({
   className,
-  markSize = 36,
+  markSize = 34,
   textSize = "text-xl",
   theme = "dark",
 }: {
@@ -86,7 +115,7 @@ export function Logo({
           theme === "light" ? "text-slate-900" : "text-white"
         )}
       >
-        Petti<span className="text-emerald-400 font-extrabold">POS</span>
+        Petti<span className="text-[#a3e635] font-extrabold">POS</span>
       </span>
     </div>
   );
