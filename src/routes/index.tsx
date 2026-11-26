@@ -31,19 +31,19 @@ const SLIDES = [
   {
     title: "Run Your\nStore Effortlessly",
     description:
-      "A simple and powerful POS to manage sales, inventory, and more.",
+      "A simple and powerful POS to\nmanage sales, inventory, and\nmore.",
     Illustration: ShopkeeperIllustration,
   },
   {
     title: "Faster Sales\n& Billing",
     description:
-      "Create bills, accept payments, and keep your customers happy.",
+      "Create bills, accept payments,\nand keep your customers\nhappy.",
     Illustration: ReceiptIllustration,
   },
   {
-    title: "Stay in\nControl",
+    title: "Stay in Control",
     description:
-      "Track inventory, view reports, and grow your business with real insights.",
+      "Track inventory, view reports,\nand grow your business with\nreal insights.",
     Illustration: AnalyticsIllustration,
   },
 ] as const;
@@ -54,7 +54,7 @@ function Index() {
   const { status } = useSession();
   const navigate = useNavigate();
 
-  // Phase: "splash" -> ("onboarding" OR redirect directly if returning)
+  // Phase: "splash" -> ("onboarding" OR direct redirect if returning)
   const [phase, setPhase] = useState<"splash" | "onboarding">("splash");
   const [slide, setSlide] = useState(0);
 
@@ -65,7 +65,7 @@ function Index() {
     if (signedIn) {
       const timer = setTimeout(() => {
         navigate({ to: status === "ready" ? "/sell" : "/setup" });
-      }, 1000);
+      }, 1200);
       return () => clearTimeout(timer);
     }
 
@@ -87,7 +87,7 @@ function Index() {
     try {
       localStorage.setItem(ONBOARDED_KEY, "true");
     } catch {
-      // ignore local storage errors in private browsing
+      // ignore local storage errors in private mode
     }
     navigate({ to: "/signin" });
   };
@@ -105,14 +105,10 @@ function Index() {
   // ----------------------------------------------------
   if (phase === "splash") {
     return (
-      <div className="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-[#051c11] via-[#072417] to-[#03130b] text-white">
-        {/* Subtle Ambient Top-Right and Bottom-Left Curves / Glows */}
-        <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-emerald-500/15 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-32 -left-32 w-96 h-96 rounded-full bg-lime-400/10 blur-3xl pointer-events-none" />
-
-        {/* Ambient Topo / Contour Graphic Lines */}
+      <div className="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-[#041a0e] text-white">
+        {/* Soft Ambient Topo / Contour Graphic Lines */}
         <svg
-          className="absolute inset-0 w-full h-full opacity-15 pointer-events-none"
+          className="absolute inset-0 w-full h-full opacity-25 pointer-events-none"
           xmlns="http://www.w3.org/2000/svg"
         >
           <path
@@ -137,17 +133,13 @@ function Index() {
 
         {/* Center Logo Launch Element */}
         <div className="relative z-10 flex flex-col items-center text-center">
-          <AnimatedLogoMark size={88} />
+          <AnimatedLogoMark size={96} />
 
           <div className="mt-6 flex items-baseline tracking-tight">
             <span className="text-3xl font-extrabold tracking-tight text-white drop-shadow-md">
               Petti<span className="text-emerald-400">POS</span>
             </span>
           </div>
-
-          <p className="mt-2 text-xs font-medium tracking-widest uppercase text-emerald-400/80 animate-pulse">
-            Sell in seconds
-          </p>
         </div>
       </div>
     );
@@ -160,9 +152,9 @@ function Index() {
   const CurrentIllustration = current.Illustration;
 
   return (
-    <div className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-gradient-to-b from-[#051c11] via-[#072417] to-[#04160d] text-white">
+    <div className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-[#051c11] text-white">
       {/* Top Header Bar: Status/Skip */}
-      <header className="relative z-20 flex w-full items-center justify-between px-6 pt-7 sm:px-8">
+      <header className="relative z-20 flex w-full items-center justify-between px-6 pt-7 sm:px-8 max-w-md mx-auto">
         <div className="flex items-center gap-2">
           <LogoMark size={28} />
           <span className="text-sm font-bold tracking-tight text-white/90">
@@ -173,14 +165,14 @@ function Index() {
         <button
           type="button"
           onClick={finishOnboarding}
-          className="text-sm font-medium text-white/70 hover:text-white transition-colors py-1.5 px-3 rounded-full hover:bg-white/10 active:scale-95"
+          className="text-sm font-medium text-white/80 hover:text-white transition-colors py-1.5 px-3 rounded-full hover:bg-white/10 active:scale-95"
         >
           Skip
         </button>
       </header>
 
       {/* Middle Carousel Slide Content */}
-      <main className="relative z-10 flex flex-1 flex-col items-center justify-center px-6 py-4 max-w-md mx-auto w-full">
+      <main className="relative z-10 flex flex-1 flex-col items-center justify-center px-6 py-2 max-w-md mx-auto w-full">
         {/* Animated Artwork Canvas */}
         <div
           key={slide}
@@ -190,12 +182,12 @@ function Index() {
           <CurrentIllustration />
         </div>
 
-        {/* Text Content */}
-        <div className="w-full mt-4 text-left">
+        {/* Text Content matching reference typography */}
+        <div className="w-full mt-4 text-left px-2">
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight whitespace-pre-line">
             {current.title}
           </h2>
-          <p className="mt-3 text-sm sm:text-base text-emerald-100/75 leading-relaxed">
+          <p className="mt-3 text-sm sm:text-base text-emerald-100/75 leading-relaxed whitespace-pre-line">
             {current.description}
           </p>
         </div>
