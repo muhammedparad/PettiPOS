@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Loader2, MailCheck } from "lucide-react";
+import { Eye, EyeOff, Loader2, Lock, Mail, MailCheck, User } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,10 +13,10 @@ import { authService } from "@/lib/services";
 export const Route = createFileRoute("/signup")({
   head: () => ({
     meta: [
-      { title: "Create your account — SELLO" },
-      { name: "description", content: "Create a SELLO account and start selling in minutes." },
-      { property: "og:title", content: "Create your account — SELLO" },
-      { property: "og:description", content: "Start selling in minutes with SELLO." },
+      { title: "Create your account — PettiPOS" },
+      { name: "description", content: "Create a PettiPOS account and start selling in minutes." },
+      { property: "og:title", content: "Create your account — PettiPOS" },
+      { property: "og:description", content: "Start selling in minutes with PettiPOS." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -29,6 +29,7 @@ function SignUp() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [f, setF] = useState({ name: "", email: "", password: "" });
+  const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<Partial<typeof f>>({});
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
@@ -62,27 +63,92 @@ function SignUp() {
 
   if (sent) {
     return (
-      <AuthLayout title="Confirm your email" subtitle={`We sent a confirmation link to ${f.email}. Open it to finish creating your account.`}>
-        <div className="mb-6 grid size-14 place-items-center rounded-2xl bg-accent text-accent-foreground animate-pop"><MailCheck className="size-6" /></div>
-        <Button size="xl" className="w-full" asChild><Link to="/signin">Back to sign in</Link></Button>
+      <AuthLayout
+        title="Confirm your email"
+        subtitle={`We sent a confirmation link to ${f.email}. Open it to finish creating your account.`}
+      >
+        <div className="mb-6 grid size-14 place-items-center rounded-2xl bg-emerald-100 text-emerald-800 animate-pop">
+          <MailCheck className="size-7" />
+        </div>
+        <Button size="xl" className="w-full bg-[#0a2f1c] hover:bg-[#072416] text-white" asChild>
+          <Link to="/signin">Back to sign in</Link>
+        </Button>
       </AuthLayout>
     );
   }
 
   return (
-    <AuthLayout title="Create your account" subtitle="It takes less than a minute."
-      footer={<>Already have an account? <Link to="/signin" className="font-medium text-foreground hover:underline">Sign in</Link></>}>
+    <AuthLayout
+      title="Create Account"
+      subtitle="Start managing your store with PettiPOS."
+      footer={
+        <p className="text-slate-500">
+          Already have an account?{" "}
+          <Link to="/signin" className="font-semibold text-emerald-600 hover:text-emerald-700 hover:underline">
+            Sign In
+          </Link>
+        </p>
+      }
+    >
       <form onSubmit={submit} className="space-y-4" noValidate>
-        <Field label="Your name" error={errors.name}>
-          <Input autoFocus autoComplete="name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Muhammed" />
+        <Field label="Your Name" error={errors.name}>
+          <div className="relative flex items-center">
+            <User className="absolute left-3.5 size-4 text-slate-400 pointer-events-none" />
+            <Input
+              autoFocus
+              autoComplete="name"
+              value={f.name}
+              onChange={(e) => setF({ ...f, name: e.target.value })}
+              placeholder="Shopkeeper Name"
+              className="pl-10 h-12 bg-slate-50/70 border-slate-200 focus:bg-white focus:border-emerald-500 text-slate-900 rounded-xl"
+            />
+          </div>
         </Field>
+
         <Field label="Email" error={errors.email}>
-          <Input type="email" autoComplete="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} placeholder="you@shop.com" />
+          <div className="relative flex items-center">
+            <Mail className="absolute left-3.5 size-4 text-slate-400 pointer-events-none" />
+            <Input
+              type="email"
+              autoComplete="email"
+              value={f.email}
+              onChange={(e) => setF({ ...f, email: e.target.value })}
+              placeholder="you@business.com"
+              className="pl-10 h-12 bg-slate-50/70 border-slate-200 focus:bg-white focus:border-emerald-500 text-slate-900 rounded-xl"
+            />
+          </div>
         </Field>
+
         <Field label="Password" error={errors.password} hint="At least 6 characters">
-          <Input type="password" autoComplete="new-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} placeholder="••••••••" />
+          <div className="relative flex items-center">
+            <Lock className="absolute left-3.5 size-4 text-slate-400 pointer-events-none" />
+            <Input
+              type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              value={f.password}
+              onChange={(e) => setF({ ...f, password: e.target.value })}
+              placeholder="••••••••"
+              className="pl-10 pr-10 h-12 bg-slate-50/70 border-slate-200 focus:bg-white focus:border-emerald-500 text-slate-900 rounded-xl"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((s) => !s)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="absolute right-3.5 text-slate-400 hover:text-slate-600 p-1"
+            >
+              {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+            </button>
+          </div>
         </Field>
-        <Button type="submit" size="xl" className="w-full" disabled={busy}>{busy && <Loader2 className="animate-spin" />}Create account</Button>
+
+        <Button
+          type="submit"
+          size="xl"
+          disabled={busy}
+          className="w-full mt-4 h-13 rounded-xl bg-[#092a19] hover:bg-[#051d11] text-white font-semibold text-base shadow-[0_4px_16px_rgba(9,42,25,0.35)] active:scale-[0.98] transition-all"
+        >
+          {busy ? <Loader2 className="animate-spin size-5" /> : "Create Account"}
+        </Button>
       </form>
     </AuthLayout>
   );

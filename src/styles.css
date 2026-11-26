@@ -177,10 +177,16 @@
 @keyframes rise { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: translateY(0); } }
 @keyframes pop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
 @keyframes bump { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+@keyframes draw-stroke { 0% { stroke-dashoffset: 60; opacity: 0; } 20% { opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes soft-pulse { 0%, 100% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.04); opacity: 1; } }
+@keyframes float-subtle { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+
 @utility animate-logo-in { animation: logo-in 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @utility animate-rise { animation: rise 400ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @utility animate-pop { animation: pop 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @utility animate-bump { animation: bump 300ms ease; }
+@utility animate-soft-pulse { animation: soft-pulse 3s ease-in-out infinite; }
+@utility animate-float { animation: float-subtle 4s ease-in-out infinite; }
 
 @media print {
   body * { visibility: hidden; }
