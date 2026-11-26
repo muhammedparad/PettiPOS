@@ -1,10 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Check, Eye, EyeOff, Loader2, Lock, Mail, MailCheck } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Loader2, Lock, Mail, MailCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AuthLayout, Field } from "@/components/sello/AuthLayout";
 import { errorCode, errorMessage, fieldOf } from "@/lib/errors";
 import { useSession } from "@/lib/hooks/queries";
 import { authService } from "@/lib/services";
@@ -36,7 +37,6 @@ function SignIn() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [busy, setBusy] = useState(false);
   const [unconfirmed, setUnconfirmed] = useState(false);
@@ -85,172 +85,133 @@ function SignIn() {
     }
   };
 
+  if (view === "sent") {
+    return (
+      <AuthLayout
+        title="Check your email"
+        subtitle={`If an account exists for ${email}, we sent it a reset link.`}
+        panelTitle="Welcome Back!"
+        panelSubtitle="To stay connected with us please login with your personal info"
+        panelActionLabel="Sign Up"
+        panelActionTo="/signup"
+      >
+        <div className="mx-auto mb-6 grid size-14 place-items-center rounded-2xl bg-emerald-100 text-emerald-800 animate-pop">
+          <MailCheck className="size-7" />
+        </div>
+        <Button
+          size="xl"
+          className="w-full h-12 rounded-full bg-[#0a7c52] hover:bg-[#086342] text-white font-semibold"
+          onClick={() => setView("signin")}
+        >
+          Back to sign in
+        </Button>
+      </AuthLayout>
+    );
+  }
+
   const forgot = view === "forgot";
 
   return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-[#032d23] p-0 sm:p-4 select-none">
-      {/* Phone container matching exact phone proportions */}
-      <div className="relative w-full max-w-[390px] h-[100dvh] sm:h-[820px] max-h-[844px] overflow-hidden sm:rounded-[44px] shadow-[0_24px_70px_rgba(0,0,0,0.5)] bg-white flex flex-col justify-between">
-        
-        {/* Top Artistic Green Banner matching Screen 5 */}
-        <div className="relative w-full h-[220px] shrink-0 bg-[#051c11] overflow-hidden flex flex-col items-center justify-center">
-          {/* Subtle Ambient Contour Lines */}
-          <svg className="absolute inset-0 w-full h-full opacity-35 pointer-events-none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M-20,40 Q150,15 320,60 T650,30" fill="none" stroke="#a3e635" strokeWidth="1.2" />
-            <path d="M-20,80 Q200,45 420,100 T750,70" fill="none" stroke="#10b981" strokeWidth="1.2" />
-            <path d="M-20,130 Q160,95 380,140 T700,110" fill="none" stroke="#047857" strokeWidth="1.2" />
-          </svg>
-
-          {/* Logo Badge & Brand Name */}
-          <Link to="/" className="relative z-10 flex flex-col items-center group transition-transform active:scale-95">
-            <img src="/pettipos-logo.png" alt="PettiPOS" className="w-16 h-16 object-contain drop-shadow-[0_8px_20px_rgba(16,185,129,0.35)]" />
-            <span className="mt-3 text-2xl font-extrabold tracking-tight text-white">
-              Petti<span className="text-[#a3e635]">POS</span>
-            </span>
-          </Link>
-
-          {/* Organic Wave Transition directly matching Screen 5 */}
-          <div className="absolute bottom-0 inset-x-0 w-full leading-none z-10">
-            <svg viewBox="0 0 1440 90" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-10 text-white">
-              <path d="M0,45 C280,95 480,10 720,45 C960,80 1200,15 1440,40 L1440,90 L0,90 Z" fill="#ffffff" />
-            </svg>
+    <AuthLayout
+      title={forgot ? "Reset Password" : "Welcome"}
+      subtitle={forgot ? "Enter your email to receive a reset link." : "Login in to your account to continue"}
+      panelTitle="Welcome Back!"
+      panelSubtitle="To stay connected with us please login with your personal info"
+      panelActionLabel="Sign Up"
+      panelActionTo="/signup"
+      footer={
+        forgot ? (
+          <button
+            type="button"
+            onClick={() => setView("signin")}
+            className="inline-flex items-center gap-1 font-semibold text-slate-600 hover:text-[#085c37] hover:underline cursor-pointer"
+          >
+            <ArrowLeft className="size-4" />
+            Back to sign in
+          </button>
+        ) : (
+          <p className="text-xs sm:text-sm text-slate-500">
+            Don't have an account?{" "}
+            <Link to="/signup" className="font-semibold text-[#0a7c52] hover:underline">
+              sign up
+            </Link>
+          </p>
+        )
+      }
+    >
+      <form onSubmit={submit} className="space-y-4" noValidate>
+        <Field label="Email" error={errors.email}>
+          <div className="relative flex items-center">
+            <Mail className="absolute left-4 size-4 text-[#0b6840]/60 pointer-events-none" />
+            <Input
+              type="email"
+              autoComplete="email"
+              autoFocus
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Email"
+              aria-invalid={!!errors.email}
+              className="pl-11 pr-4 h-12 rounded-full bg-[#cbe7dc]/75 border border-transparent focus:bg-[#e5f5ee] focus:border-[#0b6840]/40 focus-visible:ring-0 text-slate-800 placeholder:text-slate-500 text-sm transition-colors"
+            />
           </div>
-        </div>
+        </Field>
 
-        {/* Form Body matching Screen 5 reference */}
-        <div className="flex-1 px-6 pt-2 pb-6 flex flex-col justify-between overflow-y-auto">
-          {view === "sent" ? (
-            <div className="flex flex-col items-center justify-center flex-1 text-center">
-              <div className="mb-4 grid size-14 place-items-center rounded-2xl bg-emerald-100 text-emerald-800 animate-pop">
-                <MailCheck className="size-7" />
-              </div>
-              <h2 className="text-xl font-bold text-slate-900">Check your email</h2>
-              <p className="mt-1 text-sm text-slate-500">We sent a reset link to {email}</p>
-              <Button size="xl" className="w-full mt-6 bg-[#051c11] hover:bg-[#03140c] text-white" onClick={() => setView("signin")}>
-                Back to sign in
-              </Button>
-            </div>
-          ) : (
-            <div>
-              {/* Title & Green Highlight Bar */}
-              <div className="text-left mb-6">
-                <div className="inline-block relative">
-                  <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">{forgot ? "Reset Password" : "Sign In"}</h1>
-                  <div className="h-1.5 w-14 bg-[#bef264] rounded-full mt-1.5" />
-                </div>
-              </div>
-
-              {/* Form Fields */}
-              <form onSubmit={submit} className="space-y-4" noValidate>
-                {/* Email Field with green border & light green tint matching media_1795711751281_921f82bb.png */}
-                <div className="space-y-1.5 text-left">
-                  <span className="text-xs font-semibold text-slate-700">Email</span>
-                  <div className="relative flex items-center">
-                    <Mail className="absolute left-3.5 size-4 text-slate-400 pointer-events-none" />
-                    <Input
-                      type="email"
-                      autoComplete="email"
-                      autoFocus
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@business.com"
-                      aria-invalid={!!errors.email}
-                      className="pl-10 h-12 bg-[#f0f7f4] border border-[#a7f3d0] focus:border-emerald-500 focus:bg-white text-slate-900 rounded-xl"
-                    />
-                  </div>
-                  {errors.email && <span className="block text-xs font-medium text-rose-600">{errors.email}</span>}
-                </div>
-
-                {/* Password Field with lock and eye toggle */}
-                {!forgot && (
-                  <div className="space-y-1.5 text-left">
-                    <span className="text-xs font-semibold text-slate-700">Password</span>
-                    <div className="relative flex items-center">
-                      <Lock className="absolute left-3.5 size-4 text-slate-400 pointer-events-none" />
-                      <Input
-                        type={showPassword ? "text" : "password"}
-                        autoComplete="current-password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="••••••••"
-                        aria-invalid={!!errors.password}
-                        className="pl-10 pr-10 h-12 bg-[#f1f5f9] border border-slate-200 focus:border-emerald-500 focus:bg-white text-slate-900 rounded-xl"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword((s) => !s)}
-                        aria-label={showPassword ? "Hide password" : "Show password"}
-                        className="absolute right-3.5 text-slate-400 hover:text-slate-600 p-1"
-                      >
-                        {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                      </button>
-                    </div>
-                    {errors.password && <span className="block text-xs font-medium text-rose-600">{errors.password}</span>}
-                  </div>
-                )}
-
-                {/* Remember Me Checkbox & Forgot Password Link */}
-                {!forgot && (
-                  <div className="flex items-center justify-between pt-1">
-                    <label className="flex items-center gap-2 cursor-pointer select-none text-xs font-medium text-slate-600">
-                      <button
-                        type="button"
-                        role="checkbox"
-                        aria-checked={rememberMe}
-                        onClick={() => setRememberMe((r) => !r)}
-                        className={`size-4 rounded flex items-center justify-center border transition-colors ${
-                          rememberMe ? "bg-[#a3e635] border-[#84cc16] text-[#051c11]" : "border-slate-300 bg-white"
-                        }`}
-                      >
-                        {rememberMe && <Check className="size-3 stroke-[3]" />}
-                      </button>
-                      Remember me
-                    </label>
-
-                    <button
-                      type="button"
-                      onClick={() => setView("forgot")}
-                      className="text-xs font-semibold text-emerald-700 hover:underline"
-                    >
-                      Forgot password?
-                    </button>
-                  </div>
-                )}
-
-                {/* Primary Sign In Button */}
-                <Button
-                  type="submit"
-                  size="xl"
-                  disabled={busy}
-                  className="w-full mt-4 h-13 rounded-xl bg-[#051c11] hover:bg-[#03140c] text-white font-semibold text-base shadow-[0_4px_16px_rgba(5,28,17,0.35)] active:scale-[0.98] transition-all"
-                >
-                  {busy ? <Loader2 className="animate-spin size-5" /> : forgot ? "Send Reset Link" : "Sign In"}
-                </Button>
-              </form>
-            </div>
-          )}
-
-          {/* Footer: Sign Up */}
-          <div className="text-center text-sm text-slate-500 pt-4">
-            {forgot ? (
+        {!forgot && (
+          <Field label="Password" error={errors.password}>
+            <div className="relative flex items-center">
+              <Lock className="absolute left-4 size-4 text-[#0b6840]/60 pointer-events-none" />
+              <Input
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Password"
+                aria-invalid={!!errors.password}
+                className="pl-11 pr-11 h-12 rounded-full bg-[#cbe7dc]/75 border border-transparent focus:bg-[#e5f5ee] focus:border-[#0b6840]/40 focus-visible:ring-0 text-slate-800 placeholder:text-slate-500 text-sm transition-colors"
+              />
               <button
                 type="button"
-                onClick={() => setView("signin")}
-                className="inline-flex items-center gap-1 font-semibold text-slate-700 hover:text-emerald-700 hover:underline"
+                onClick={() => setShowPassword((s) => !s)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-4 text-[#0b6840]/60 hover:text-[#085c37] p-1 cursor-pointer"
               >
-                <ArrowLeft className="size-4" /> Back to sign in
+                {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
               </button>
-            ) : (
-              <p>
-                Don't have an account?{" "}
-                <Link to="/signup" className="font-semibold text-emerald-600 hover:text-emerald-700 hover:underline">
-                  Sign Up
-                </Link>
-              </p>
+            </div>
+          </Field>
+        )}
+
+        {!forgot && (
+          <div className="flex flex-col items-center gap-1 pt-0.5">
+            <button
+              type="button"
+              onClick={() => setView("forgot")}
+              className="text-xs font-medium text-slate-500 hover:text-[#085c37] hover:underline cursor-pointer"
+            >
+              Forgot your password?
+            </button>
+            {unconfirmed && (
+              <button
+                type="button"
+                onClick={resend}
+                className="text-xs font-semibold text-[#0a7c52] hover:underline cursor-pointer"
+              >
+                Resend confirmation email
+              </button>
             )}
           </div>
+        )}
+
+        <div className="pt-2 flex justify-center">
+          <Button
+            type="submit"
+            disabled={busy}
+            className="h-11 min-w-[170px] px-10 rounded-full bg-[#0a9361] hover:bg-[#087a50] text-white font-semibold text-xs uppercase tracking-wider shadow-[0_6px_20px_rgba(10,147,97,0.3)] active:scale-[0.98] transition-all cursor-pointer"
+          >
+            {busy ? <Loader2 className="animate-spin size-4" /> : forgot ? "Send Link" : "LOG IN"}
+          </Button>
         </div>
-      </div>
-    </div>
+      </form>
+    </AuthLayout>
   );
 }

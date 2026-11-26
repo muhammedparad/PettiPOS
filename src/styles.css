@@ -188,6 +188,14 @@
 @utility animate-soft-pulse { animation: soft-pulse 3s ease-in-out infinite; }
 @utility animate-float { animation: float-subtle 4s ease-in-out infinite; }
 
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 @media print {
   body * { visibility: hidden; }
   #sello-receipt, #sello-receipt * { visibility: visible; }
