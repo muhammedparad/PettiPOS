@@ -1,0 +1,221 @@
+// Shared domain types. Server RPCs return exactly these shapes (camelCase JSON);
+// `normalize*` helpers turn database nulls into undefined for the UI.
+
+export type PaymentMethod = "cash" | "upi" | "card" | "credit";
+export type CollectMethod = Exclude<PaymentMethod, "credit">;
+export type PaymentStatus = "paid" | "partial" | "unpaid";
+export type SaleStatus = "completed" | "refunded" | "voided";
+export type Currency = "INR" | "USD" | "AED" | "EUR" | "GBP";
+export type Language = "English" | "Malayalam" | "Hindi";
+
+export type ReceiptSettings = { footer?: string | undefined; showPhone?: boolean | undefined };
+
+export type Shop = {
+  id: string;
+  name: string;
+  shopType: string;
+  phone?: string | undefined;
+  currency: string;
+  language: string;
+  timezone: string;
+  trackStock: boolean;
+  useBarcode: boolean;
+  defaultPayment: CollectMethod;
+  receiptSettings: ReceiptSettings;
+};
+
+export type User = {
+  id: string;
+  name: string;
+  email: string;
+  emailConfirmed: boolean;
+  pendingEmail?: string | undefined;
+};
+
+export type Membership = { role: "owner" | "staff"; shop: Shop };
+
+export type Category = { id: string; name: string };
+
+export type Variant = {
+  id: string;
+  name: string;
+  value: string;
+  barcode?: string | undefined;
+  priceOverride?: number | undefined;
+  stock?: number | undefined;
+};
+
+export type Product = {
+  id: string;
+  name: string;
+  price: number;
+  costPrice?: number | undefined;
+  categoryId?: string | undefined;
+  barcode?: string | undefined;
+  /** Undefined when stock is not tracked for this product. */
+  stock?: number | undefined;
+  trackStock: boolean;
+  unit: string;
+  active: boolean;
+  variants: Variant[];
+};
+
+export type Customer = {
+  id: string;
+  name: string;
+  phone?: string | undefined;
+  notes?: string | undefined;
+  outstanding: number;
+  totalSpent: number;
+  salesCount: number;
+  lastPurchaseAt?: string | undefined;
+};
+
+export type SaleLine = {
+  id: string;
+  productId?: string | undefined;
+  variantId?: string | undefined;
+  name: string;
+  variantLabel?: string | undefined;
+  price: number;
+  qty: number;
+  rowTotal: number;
+};
+
+export type SalePayment = {
+  id: string;
+  kind: "payment" | "refund";
+  method: CollectMethod;
+  amount: number;
+  reference?: string | undefined;
+  date: string;
+};
+
+export type SaleCustomer = { id: string; name: string; phone?: string | undefined };
+
+export type Sale = {
+  id: string;
+  /** Undefined only for an offline sale that has not synced yet. */
+  number?: number | undefined;
+  date: string;
+  lines: SaleLine[];
+  subtotal: number;
+  discount: number;
+  total: number;
+  payment: PaymentMethod;
+  paidAmount: number;
+  refundedAmount: number;
+  outstandingAmount: number;
+  paymentStatus: PaymentStatus;
+  status: SaleStatus;
+  refundReason?: string | undefined;
+  note?: string | undefined;
+  customerId?: string | undefined;
+  customer?: SaleCustomer | undefined;
+  payments: SalePayment[];
+  /** Set when this sale is waiting in the offline queue. */
+  pendingSync?: boolean | undefined;
+};
+
+export type SaleSummary = {
+  id: string;
+  number: number;
+  date: string;
+  total: number;
+  payment: PaymentMethod;
+  paymentStatus: PaymentStatus;
+  outstandingAmount: number;
+  status: SaleStatus;
+  customerId?: string | undefined;
+  customerName?: string | undefined;
+};
+
+export type CustomerPayment = {
+  id: string;
+  saleId: string;
+  saleNumber: number;
+  kind: "payment" | "refund";
+  method: CollectMethod;
+  amount: number;
+  reference?: string | undefined;
+  date: string;
+};
+
+export type CustomerDetail = {
+  customer: Customer;
+  sales: SaleSummary[];
+  payments: CustomerPayment[];
+};
+
+export type StockMovement = {
+  id: string;
+  type: "initial" | "sale" | "refund" | "adjustment" | "import";
+  quantity: number;
+  quantityAfter: number;
+  reason?: string | undefined;
+  variantId?: string | undefined;
+  variantLabel?: string | undefined;
+  saleNumber?: number | undefined;
+  date: string;
+};
+
+export type DailySummary = {
+  date: string;
+  timezone: string;
+  salesCount: number;
+  totalSales: number;
+  itemsSold: number;
+  cash: number;
+  upi: number;
+  card: number;
+  credit: number;
+  collected: number;
+  refunds: number;
+  refundCount: number;
+  outstandingTotal: number;
+};
+
+export type PublicReceipt = {
+  shop: { name: string; phone?: string | undefined; currency: string; footer?: string | undefined };
+  sale: {
+    number: number;
+    date: string;
+    status: SaleStatus;
+    subtotal: number;
+    discount: number;
+    total: number;
+    payment: PaymentMethod;
+    paidAmount: number;
+    outstandingAmount: number;
+    paymentStatus: PaymentStatus;
+    customerName?: string | undefined;
+    lines: {
+      name: string;
+      variantLabel?: string | undefined;
+      price: number;
+      qty: number;
+      rowTotal: number;
+    }[];
+  };
+};
+
+export type Paged<T> = { total: number; items: T[] };
+
+// ---------------------------------------------------------------------------
+// null → undefined normalisation (Postgres JSON uses null; UI types use undefined)
+// ---------------------------------------------------------------------------
+type Nullable<T> = { [K in keyof T]: T[K] extends infer V ? V | null : never };
+
+export function stripNulls<T>(value: T): T {
+  if (Array.isArray(value)) return value.map((v) => stripNulls(v)) as T;
+  if (value !== null && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (v !== null && v !== undefined) out[k] = stripNulls(v);
+    }
+    return out as T;
+  }
+  return value;
+}
+
+export type Raw<T> = Nullable<T>;

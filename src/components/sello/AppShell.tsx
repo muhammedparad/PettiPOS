@@ -1,0 +1,120 @@
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { ScanLine, Package, Receipt, Users, Menu, WifiOff } from "lucide-react";
+import { useEffect, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { errorMessage } from "@/lib/errors";
+import { useSession } from "@/lib/hooks/queries";
+import { useOffline } from "@/lib/state/offline";
+import { cn } from "@/lib/utils";
+import { Logo, LogoMark } from "./Logo";
+
+const nav = [
+  { to: "/sell", label: "Sell", icon: ScanLine },
+  { to: "/products", label: "Products", icon: Package },
+  { to: "/sales", label: "Sales", icon: Receipt },
+  { to: "/customers", label: "Customers", icon: Users },
+  { to: "/more", label: "More", icon: Menu },
+] as const;
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const { status, user, shop, error, refetch } = useSession();
+  const { online, pending } = useOffline();
+  const navigate = useNavigate();
+  const path = useRouterState({ select: (s) => s.location.pathname });
+
+  // UX redirect only — every server function independently requires a valid session and shop.
+  useEffect(() => {
+    if (status === "signedOut") navigate({ to: "/" });
+    else if (status === "needsShop") navigate({ to: "/setup" });
+  }, [status, navigate]);
+
+  if (status === "error" && !user) {
+    return (
+      <div className="grid min-h-screen place-items-center bg-background">
+        <EmptyState icon={WifiOff} title="Can't reach SELLO" text={errorMessage(error)} action={<Button onClick={() => refetch()}>Try again</Button>} />
+      </div>
+    );
+  }
+  if (status !== "ready" || !user || !shop) return <div className="min-h-screen bg-background" />;
+  const waiting = pending.length;
+
+  return (
+    <div className="flex min-h-screen bg-background">
+      {/* Tablet rail + desktop sidebar */}
+      <aside className="sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-sidebar print:hidden md:flex md:w-20 lg:w-60">
+        <div className="flex h-16 items-center px-5 lg:px-5">
+          <LogoMark className="lg:hidden" />
+          <Logo className="hidden lg:flex" />
+        </div>
+        <nav className="flex flex-1 flex-col gap-1 px-3 py-2">
+          {nav.map((n) => {
+            const active = path.startsWith(n.to);
+            const primary = n.to === "/sell";
+            return (
+              <Link key={n.to} to={n.to} title={n.label}
+                className={cn(
+                  "press flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground",
+                  "md:flex-col md:gap-1 md:py-2.5 md:text-[11px] lg:flex-row lg:gap-3 lg:text-sm",
+                  active && "bg-accent text-accent-foreground hover:bg-accent hover:text-accent-foreground",
+                  primary && !active && "text-foreground",
+                )}>
+                <n.icon className="size-5 shrink-0" strokeWidth={active ? 2.4 : 2} />
+                <span>{n.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="hidden border-t border-border p-4 lg:block">
+          <p className="truncate text-sm font-semibold">{shop.name}</p>
+          <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+          {(!online || waiting > 0) && (
+            <p className="truncate text-xs text-muted-foreground">
+              {[!online && "Offline", waiting > 0 && `${waiting} sale${waiting > 1 ? "s" : ""} waiting to sync`].filter(Boolean).join(" · ")}
+            </p>
+          )}
+        </div>
+      </aside>
+
+      <main className="flex min-w-0 flex-1 flex-col pb-16 md:pb-0">{children}</main>
+
+      {/* Mobile bottom nav */}
+      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur print:hidden md:hidden">
+        {nav.map((n) => {
+          const active = path.startsWith(n.to);
+          return (
+            <Link key={n.to} to={n.to}
+              className={cn("press flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted-foreground", active && "text-accent-foreground")}>
+              <span className={cn("grid h-7 w-12 place-items-center rounded-full", active && "bg-accent")}>
+                <n.icon className="size-5" strokeWidth={active ? 2.4 : 2} />
+              </span>
+              {n.label}
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}
+
+export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: string | undefined; action?: ReactNode }) {
+  return (
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border bg-background/90 px-4 backdrop-blur print:hidden md:px-8">
+      <div className="min-w-0">
+        <h1 className="truncate text-lg font-semibold tracking-tight md:text-xl">{title}</h1>
+        {subtitle && <p className="truncate text-xs text-muted-foreground">{subtitle}</p>}
+      </div>
+      {action}
+    </header>
+  );
+}
+
+export function EmptyState({ icon: Icon, title, text, action }: { icon: React.ComponentType<{ className?: string | undefined }>; title: string; text: string; action?: ReactNode }) {
+  return (
+    <div className="flex flex-col items-center justify-center px-6 py-16 text-center animate-rise">
+      <div className="mb-4 grid size-14 place-items-center rounded-2xl bg-secondary text-muted-foreground"><Icon className="size-6" /></div>
+      <p className="font-semibold">{title}</p>
+      <p className="mt-1 max-w-xs text-sm text-muted-foreground">{text}</p>
+      {action && <div className="mt-5">{action}</div>}
+    </div>
+  );
+}
