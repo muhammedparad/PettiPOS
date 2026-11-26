@@ -14,13 +14,10 @@ export function AuthLayout({
   footer?: ReactNode;
 }) {
   return (
-    <div className="relative min-h-screen w-full flex flex-col justify-between overflow-x-hidden bg-[#051c11]">
-      {/* ---------------- Top Section with Exact Contour Pattern & Logo ---------------- */}
-      <div className="relative w-full pt-10 pb-6 px-6 flex flex-col items-center justify-center text-center overflow-hidden">
-        {/* Soft Ambient Contour Waves */}
-        <div className="absolute inset-0 w-full h-full opacity-35 pointer-events-none bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-800/40 via-transparent to-transparent" />
-
-        {/* Contour Map Wave Pattern Overlay */}
+    <div className="relative min-h-screen w-full flex flex-col justify-between overflow-x-hidden bg-[#032617]">
+      {/* ---------------- Top Section: Deep Forest Green Banner with Logo ---------------- */}
+      <div className="relative w-full pt-12 pb-6 px-6 flex flex-col items-center justify-center text-center overflow-hidden">
+        {/* Ambient Contour Map Wave Patterns from PettiPOS Concept Design */}
         <svg
           className="absolute inset-0 w-full h-full opacity-30 pointer-events-none"
           xmlns="http://www.w3.org/2000/svg"
@@ -45,9 +42,9 @@ export function AuthLayout({
           />
         </svg>
 
-        {/* Center Logo & Brand Name */}
+        {/* Center Exact Real Logo & Brand Typography */}
         <Link to="/" className="relative z-10 flex flex-col items-center group transition-transform active:scale-95">
-          <LogoMark size={72} className="shadow-[0_8px_24px_rgba(16,185,129,0.3)]" />
+          <LogoMark size={76} className="shadow-[0_8px_28px_rgba(16,185,129,0.35)]" />
           <span className="mt-3.5 text-2xl font-extrabold tracking-tight text-white drop-shadow-sm">
             Petti<span className="text-[#a3e635]">POS</span>
           </span>
@@ -70,9 +67,9 @@ export function AuthLayout({
       </div>
 
       {/* ---------------- Lower Panel: Clean White Card ---------------- */}
-      <div className="relative z-20 flex-1 bg-white text-slate-900 px-6 pt-3 pb-12 sm:px-8 flex flex-col items-center">
+      <div className="relative z-20 flex-1 bg-white text-slate-900 px-6 pt-2 pb-12 sm:px-8 flex flex-col items-center">
         <div className="w-full max-w-sm">
-          {/* Title & Underline Decoration matching media_1795711751281_921f82bb.png */}
+          {/* Title & Underline Decoration matching exact concept */}
           <div className="text-left mb-6">
             <div className="inline-block relative">
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">{title}</h1>
