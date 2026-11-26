@@ -11,7 +11,6 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CartProvider } from "../lib/state/cart";
 import { OfflineProvider } from "../lib/state/offline";
 import { Toaster } from "../components/ui/sonner";
@@ -41,9 +40,6 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -84,11 +80,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "SELLO — Sell. Done." },
-      { name: "description", content: "SELLO is the simplest point of sale for small retail shops." },
-      { name: "author", content: "SELLO" },
-      { property: "og:title", content: "SELLO — Sell. Done." },
-      { property: "og:description", content: "SELLO is the simplest point of sale for small retail shops." },
+      { title: "PettiPOS — Sell in seconds" },
+      { name: "description", content: "PettiPOS is the simplest point of sale for small retail shops." },
+      { name: "author", content: "PettiPOS" },
+      { property: "og:title", content: "PettiPOS — Sell in seconds" },
+      { property: "og:description", content: "PettiPOS is the simplest point of sale for small retail shops." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
