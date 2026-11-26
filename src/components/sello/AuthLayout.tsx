@@ -15,15 +15,14 @@ export function AuthLayout({
 }) {
   return (
     <div className="relative min-h-screen w-full flex flex-col justify-between overflow-x-hidden bg-[#051c11]">
-      {/* ---------------- Top Section: Deep Forest Green with Contour Lines & Logo ---------------- */}
-      <div className="relative pt-10 pb-8 px-6 flex flex-col items-center justify-center text-center">
-        {/* Soft Ambient Glows */}
-        <div className="absolute -top-16 -left-16 w-60 h-60 rounded-full bg-emerald-500/15 blur-3xl pointer-events-none" />
-        <div className="absolute top-8 -right-10 w-52 h-52 rounded-full bg-lime-400/10 blur-3xl pointer-events-none" />
+      {/* ---------------- Top Section with Exact Contour Pattern & Logo ---------------- */}
+      <div className="relative w-full pt-10 pb-6 px-6 flex flex-col items-center justify-center text-center overflow-hidden">
+        {/* Soft Ambient Contour Waves */}
+        <div className="absolute inset-0 w-full h-full opacity-35 pointer-events-none bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-800/40 via-transparent to-transparent" />
 
-        {/* Contour Map Wave Pattern Overlay matching uploaded Sign In screen */}
+        {/* Contour Map Wave Pattern Overlay */}
         <svg
-          className="absolute inset-0 w-full h-full opacity-25 pointer-events-none"
+          className="absolute inset-0 w-full h-full opacity-30 pointer-events-none"
           xmlns="http://www.w3.org/2000/svg"
         >
           <path
@@ -46,11 +45,11 @@ export function AuthLayout({
           />
         </svg>
 
-        {/* Logo Badge & Brand Name */}
+        {/* Center Logo & Brand Name */}
         <Link to="/" className="relative z-10 flex flex-col items-center group transition-transform active:scale-95">
-          <LogoMark size={70} className="shadow-[0_8px_24px_rgba(16,185,129,0.3)]" />
-          <span className="mt-3 text-2xl font-extrabold tracking-tight text-white drop-shadow-sm">
-            Petti<span className="text-emerald-400">POS</span>
+          <LogoMark size={72} className="shadow-[0_8px_24px_rgba(16,185,129,0.3)]" />
+          <span className="mt-3.5 text-2xl font-extrabold tracking-tight text-white drop-shadow-sm">
+            Petti<span className="text-[#a3e635]">POS</span>
           </span>
         </Link>
       </div>
@@ -70,15 +69,15 @@ export function AuthLayout({
         </svg>
       </div>
 
-      {/* ---------------- Lower Panel: Clean White Card matching reference ---------------- */}
+      {/* ---------------- Lower Panel: Clean White Card ---------------- */}
       <div className="relative z-20 flex-1 bg-white text-slate-900 px-6 pt-3 pb-12 sm:px-8 flex flex-col items-center">
         <div className="w-full max-w-sm">
-          {/* Title & Underline Decoration */}
+          {/* Title & Underline Decoration matching media_1795711751281_921f82bb.png */}
           <div className="text-left mb-6">
             <div className="inline-block relative">
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">{title}</h1>
-              {/* Subtle green underline highlight below "Sign In" as seen in image */}
-              <div className="h-1 w-full bg-[#bef264] rounded-full mt-1" />
+              {/* Green lime accent bar right under title */}
+              <div className="h-1.5 w-14 bg-[#bef264] rounded-full mt-1.5" />
             </div>
             {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
           </div>

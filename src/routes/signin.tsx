@@ -61,7 +61,7 @@ function SignIn() {
         return setView("sent");
       }
       const session = await authService.signIn({ email, password });
-      qc.clear(); // never show a previous user's cached data
+      qc.clear();
       setSession(session);
       navigate({ to: session.membership ? "/sell" : "/setup" });
     } catch (err) {
@@ -92,7 +92,7 @@ function SignIn() {
         <div className="mb-6 grid size-14 place-items-center rounded-2xl bg-emerald-100 text-emerald-800 animate-pop">
           <MailCheck className="size-7" />
         </div>
-        <Button size="xl" className="w-full bg-[#0a2f1c] hover:bg-[#072416] text-white" onClick={() => setView("signin")}>
+        <Button size="xl" className="w-full bg-[#051c11] hover:bg-[#03140c] text-white" onClick={() => setView("signin")}>
           Back to sign in
         </Button>
       </AuthLayout>
@@ -115,7 +115,7 @@ function SignIn() {
             Back to sign in
           </button>
         ) : (
-          <p className="text-slate-500">
+          <p className="text-sm text-slate-500">
             Don't have an account?{" "}
             <Link to="/signup" className="font-semibold text-emerald-600 hover:text-emerald-700 hover:underline">
               Sign Up
@@ -125,7 +125,7 @@ function SignIn() {
       }
     >
       <form onSubmit={submit} className="space-y-4" noValidate>
-        {/* Email Field with leading Mail icon */}
+        {/* Email Field with clean rounded input container matching reference */}
         <Field label="Email" error={errors.email}>
           <div className="relative flex items-center">
             <Mail className="absolute left-3.5 size-4 text-slate-400 pointer-events-none" />
@@ -137,12 +137,12 @@ function SignIn() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@business.com"
               aria-invalid={!!errors.email}
-              className="pl-10 h-12 bg-slate-50/70 border-slate-200 focus:bg-white focus:border-emerald-500 text-slate-900 rounded-xl"
+              className="pl-10 h-12 bg-[#f0f7f4] border border-[#a7f3d0] focus:border-emerald-500 focus:bg-white text-slate-900 rounded-xl transition-all"
             />
           </div>
         </Field>
 
-        {/* Password Field with leading Lock icon and trailing Eye toggle */}
+        {/* Password Field with clean rounded input container matching reference */}
         {!forgot && (
           <Field label="Password" error={errors.password}>
             <div className="relative flex items-center">
@@ -154,7 +154,7 @@ function SignIn() {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
                 aria-invalid={!!errors.password}
-                className="pl-10 pr-10 h-12 bg-slate-50/70 border-slate-200 focus:bg-white focus:border-emerald-500 text-slate-900 rounded-xl"
+                className="pl-10 pr-10 h-12 bg-[#f1f5f9] border border-slate-200 focus:border-emerald-500 focus:bg-white text-slate-900 rounded-xl transition-all"
               />
               <button
                 type="button"
@@ -196,7 +196,7 @@ function SignIn() {
           </div>
         )}
 
-        {/* Resend confirmation if unconfirmed */}
+        {/* Resend confirmation */}
         {unconfirmed && (
           <div className="text-right">
             <button
@@ -214,7 +214,7 @@ function SignIn() {
           type="submit"
           size="xl"
           disabled={busy}
-          className="w-full mt-4 h-13 rounded-xl bg-[#092a19] hover:bg-[#051d11] text-white font-semibold text-base shadow-[0_4px_16px_rgba(9,42,25,0.35)] active:scale-[0.98] transition-all"
+          className="w-full mt-4 h-13 rounded-xl bg-[#051c11] hover:bg-[#03140c] text-white font-semibold text-base shadow-[0_4px_16px_rgba(5,28,17,0.35)] active:scale-[0.98] transition-all"
         >
           {busy ? <Loader2 className="animate-spin size-5" /> : forgot ? "Send Reset Link" : "Sign In"}
         </Button>
