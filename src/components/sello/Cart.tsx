@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowLeft, Banknote, CreditCard, HandCoins, Loader2, Minus, Plus, ShoppingBag, Smartphone, StickyNote, Trash2, UserPlus, UserRound, X } from "lucide-react";
+import { ArrowLeft, Award, Banknote, CreditCard, HandCoins, Loader2, Minus, Phone, Plus, ShoppingBag, Smartphone, StickyNote, Trash2, UserPlus, UserRound, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { PaymentMethod, Sale } from "@/lib/domain/types";
@@ -23,7 +23,10 @@ export function CartPanel({ onClose, onComplete }: { onClose?: () => void; onCom
   const offline = useOffline();
   const { lines: cart, discount, setQty, clearCart, setDiscount, customer, setCustomer: setCartCustomer, note, setNote, totals: t, transactionId } = useCart();
   const m = useMoney();
-  const [step, setStep] = useState<"cart" | "checkout">("cart");
+  const [step, setStep] = useState<"cart" | "loyalty" | "checkout">("cart");
+  const [loyaltyPhone, setLoyaltyPhone] = useState("");
+  const [loyaltyBusy, setLoyaltyBusy] = useState(false);
+  const [loyaltyNotFound, setLoyaltyNotFound] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
   const [section, setSection] = useState<null | "discount" | "customer" | "note">(null);
   const [newCust, setNewCust] = useState<null | { name: string; phone: string }>(null);
@@ -62,9 +65,58 @@ export function CartPanel({ onClose, onComplete }: { onClose?: () => void; onCom
   const finish = (sale: Sale) => {
     clearCart();
     setReceived("");
+    setLoyaltyPhone("");
+    setLoyaltyNotFound(false);
     setStep("cart");
     void invalidateAfterSale(qc);
     onComplete(sale);
+  };
+
+  const lookupLoyaltyByPhone = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const raw = loyaltyPhone.trim();
+    if (!raw || loyaltyBusy) return;
+    setLoyaltyBusy(true);
+    setLoyaltyNotFound(false);
+    try {
+      const res = await customerService.list({ search: raw, limit: 10 });
+      const digits = raw.replace(/\D/g, "");
+      const match = res.items.find((c) => {
+        const cDigits = (c.phone ?? "").replace(/\D/g, "");
+        return cDigits === digits || (digits.length >= 6 && cDigits.endsWith(digits));
+      }) ?? res.items[0];
+      if (match) {
+        setCartCustomer({ id: match.id, name: match.name, phone: match.phone });
+        toast.success(`Linked ${match.name}`);
+        setLoyaltyPhone("");
+        setStep("checkout");
+      } else {
+        setLoyaltyNotFound(true);
+      }
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setLoyaltyBusy(false);
+    }
+  };
+
+  const createQuickLoyaltyCustomer = async () => {
+    const raw = loyaltyPhone.trim();
+    if (!raw || loyaltyBusy) return;
+    setLoyaltyBusy(true);
+    try {
+      const c = await customerService.create({ name: raw, phone: raw });
+      setCartCustomer({ id: c.id, name: c.name, phone: c.phone });
+      void invalidateCustomers(qc);
+      toast.success(`Created & linked ${c.name}`);
+      setLoyaltyPhone("");
+      setLoyaltyNotFound(false);
+      setStep("checkout");
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setLoyaltyBusy(false);
+    }
   };
 
   const complete = async () => {
@@ -139,6 +191,54 @@ export function CartPanel({ onClose, onComplete }: { onClose?: () => void; onCom
       ) : <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={() => setConfirmClear(true)}>Clear</Button>)}
     </div>
   );
+
+  if (step === "loyalty") {
+    return (
+      <div className="flex h-full flex-col">
+        {header("Points Account", () => { setLoyaltyNotFound(false); setStep("cart"); })}
+        <div className="flex flex-1 flex-col justify-center space-y-5 p-6 animate-rise">
+          <div className="mx-auto grid size-12 place-items-center rounded-2xl bg-accent text-accent-foreground">
+            <Award className="size-6" />
+          </div>
+          <div className="text-center space-y-1">
+            <h3 className="text-base font-semibold">Does the customer have an active points account?</h3>
+            <p className="text-xs text-muted-foreground">Enter their phone number to link points, or skip straight to payment.</p>
+          </div>
+          <form onSubmit={lookupLoyaltyByPhone} className="space-y-3">
+            <div className="relative flex items-center">
+              <Phone className="absolute left-3.5 size-4 text-muted-foreground pointer-events-none" />
+              <Input
+                autoFocus
+                inputMode="tel"
+                value={loyaltyPhone}
+                onChange={(e) => { setLoyaltyPhone(e.target.value); setLoyaltyNotFound(false); }}
+                placeholder="Enter customer phone number"
+                className="pl-10 h-12"
+              />
+            </div>
+            <Button type="submit" size="xl" className="w-full" disabled={!loyaltyPhone.trim() || loyaltyBusy}>
+              {loyaltyBusy && <Loader2 className="animate-spin" />}
+              Find & Continue
+            </Button>
+          </form>
+          {loyaltyNotFound && (
+            <div className="rounded-xl border border-border bg-secondary/60 p-3 text-center space-y-2 animate-rise">
+              <p className="text-xs text-muted-foreground">No points account found for <strong>{loyaltyPhone}</strong>.</p>
+              <Button type="button" variant="outline" size="sm" className="w-full" disabled={loyaltyBusy} onClick={() => void createQuickLoyaltyCustomer()}>
+                <UserPlus className="size-4" />
+                Create Account & Continue
+              </Button>
+            </div>
+          )}
+        </div>
+        <div className="border-t border-border p-4">
+          <Button type="button" variant="ghost" size="xl" className="w-full" onClick={() => { setLoyaltyNotFound(false); setStep("checkout"); }}>
+            Skip
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   if (step === "checkout") {
     const cash = parseAmount(received) ?? 0;
@@ -275,7 +375,7 @@ export function CartPanel({ onClose, onComplete }: { onClose?: () => void; onCom
           {t.discount > 0 && <div className="flex justify-between text-muted-foreground"><span>Discount</span><span>−{m(t.discount)}</span></div>}
           <div className="flex items-baseline justify-between pt-1"><span className="font-medium">Total</span><span className="text-2xl font-bold tracking-tight">{m(t.total)}</span></div>
         </div>
-        <Button size="xl" className="w-full" onClick={() => { if (unavailable.length) { toast.error("Remove items that are no longer available first."); return; } setSection(null); setStep("checkout"); }}>Checkout</Button>
+        <Button size="xl" className="w-full" onClick={() => { if (unavailable.length) { toast.error("Remove items that are no longer available first."); return; } setSection(null); setLoyaltyNotFound(false); setStep(customer ? "checkout" : "loyalty"); }}>Checkout</Button>
       </div>
     </div>
   );
