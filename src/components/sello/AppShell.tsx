@@ -1,5 +1,5 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { ScanLine, Package, Receipt, Users, Menu, WifiOff, HardDriveDownload } from "lucide-react";
+import { ScanLine, Package, Receipt, Users, Menu, WifiOff, HardDriveDownload, LayoutDashboard, RefreshCw } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/errors";
@@ -10,18 +10,19 @@ import { LaunchIntroGate } from "./LaunchIntro";
 import { Logo, LogoMark } from "./Logo";
 
 const nav = [
-  { to: "/sell", label: "Sell", icon: ScanLine },
-  { to: "/products", label: "Products", icon: Package },
-  { to: "/sales", label: "Sales", icon: Receipt },
-  { to: "/customers", label: "Customers", icon: Users },
-  { to: "/more", label: "More", icon: Menu },
+  { to: "/dashboard", label: "Dashboard", mobileLabel: "Home", icon: LayoutDashboard },
+  { to: "/sell", label: "Sell", mobileLabel: "Sell", icon: ScanLine },
+  { to: "/products", label: "Products", mobileLabel: "Products", icon: Package },
+  { to: "/sales", label: "Sales", mobileLabel: "Sales", icon: Receipt },
+  { to: "/customers", label: "Customers", mobileLabel: "Customers", icon: Users },
+  { to: "/more", label: "More", mobileLabel: "More", icon: Menu },
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { status, user, shop, error, refetch } = useSession();
   const { data: accountCtx } = useAccountContext(status !== "signedOut" && status !== "loading");
   const entitlements = useEntitlements();
-  const { online, pending } = useOffline();
+  const { online, pending, syncing, syncNow } = useOffline();
   const navigate = useNavigate();
   const path = useRouterState({ select: (s) => s.location.pathname });
 
@@ -106,6 +107,35 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <main className="flex min-w-0 flex-1 flex-col pb-16 md:pb-0">
+        {!online && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rose-200 bg-rose-50/95 px-4 py-2 text-xs text-rose-950 print:hidden md:px-8">
+            <span className="flex items-center gap-2 font-medium">
+              <WifiOff className="size-3.5 shrink-0 text-rose-700" />
+              <strong>Connection lost</strong> — Some features may be unavailable. Your current screen remains available.
+            </span>
+            {pending.length > 0 && (
+              <span className="font-semibold tabular">{pending.length} queued offline</span>
+            )}
+          </div>
+        )}
+        {online && pending.length > 0 && entitlements.cloudSync && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-purple-200 bg-purple-50/90 px-4 py-2 text-xs text-purple-950 print:hidden md:px-8">
+            <span className="flex items-center gap-2 font-medium">
+              <RefreshCw className={cn("size-3.5 shrink-0 text-[#6302D1]", syncing && "animate-spin")} />
+              {syncing
+                ? `Syncing ${pending.length} offline sale${pending.length > 1 ? "s" : ""}…`
+                : `${pending.length} local offline sale${pending.length > 1 ? "s" : ""} waiting to sync`}
+            </span>
+            <button
+              type="button"
+              disabled={syncing}
+              onClick={() => void syncNow()}
+              className="font-semibold text-[#6302D1] underline underline-offset-2 hover:text-purple-950 disabled:opacity-50"
+            >
+              Sync now
+            </button>
+          </div>
+        )}
         {entitlements.storageMode === "local" && path !== "/subscription" && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 bg-amber-50/90 px-4 py-2 text-xs text-amber-950 print:hidden md:px-8">
             <span className="flex items-center gap-2 font-medium">
@@ -121,16 +151,16 @@ export function AppShell({ children }: { children: ReactNode }) {
       </main>
 
       {/* Mobile bottom nav */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur print:hidden md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur print:hidden md:hidden">
         {nav.map((n) => {
           const active = path.startsWith(n.to);
           return (
             <Link key={n.to} to={n.to}
-              className={cn("press flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted-foreground", active && "text-accent-foreground")}>
-              <span className={cn("grid h-7 w-12 place-items-center rounded-full", active && "bg-accent")}>
-                <n.icon className="size-5" strokeWidth={active ? 2.4 : 2} />
+              className={cn("press flex h-16 flex-col items-center justify-center gap-1 px-0.5 text-[10px] font-medium text-muted-foreground", active && "text-accent-foreground")}>
+              <span className={cn("grid h-7 w-10 place-items-center rounded-full", active && "bg-accent")}>
+                <n.icon className="size-4.5" strokeWidth={active ? 2.4 : 2} />
               </span>
-              {n.label}
+              <span className="truncate max-w-full">{n.mobileLabel}</span>
             </Link>
           );
         })}

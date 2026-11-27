@@ -15,6 +15,7 @@ describe("App routing", () => {
   });
 
   it.each([
+    ["/dashboard", "/dashboard"],
     ["/sell", "/sell"],
     ["/products", "/products"],
     ["/sales", "/sales"],

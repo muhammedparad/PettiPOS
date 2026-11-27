@@ -25,8 +25,10 @@ import {
   X,
 } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
+import { HighlightText } from "@/components/sello/SmartSearch";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { Customer, PaymentMethod, Sale } from "@/lib/domain/types";
 import { AppError, errorCode, errorMessage } from "@/lib/errors";
 import {
@@ -59,7 +61,9 @@ export function CartPanel({ onClose, onComplete }: { onClose?: () => void; onCom
     lines: cart,
     discount,
     setQty,
+    restoreLine,
     clearCart,
+    restoreSnapshot,
     setDiscount,
     customer,
     setCustomer: setCartCustomer,
@@ -72,13 +76,14 @@ export function CartPanel({ onClose, onComplete }: { onClose?: () => void; onCom
 
   const [step, setStep] = useState<"cart" | "loyalty" | "checkout">("cart");
   const [loyaltySearch, setLoyaltySearch] = useState("");
+  const [loyaltyIdx, setLoyaltyIdx] = useState(0);
   const [loyaltyQuickAdd, setLoyaltyQuickAdd] = useState<{ name: string; phone: string } | null>(null);
   const [loyaltyBusy, setLoyaltyBusy] = useState(false);
 
-  const [confirmClear, setConfirmClear] = useState(false);
   const [section, setSection] = useState<null | "discount" | "customer" | "note">(null);
   const [newCust, setNewCust] = useState<null | { name: string; phone: string; customerCode: string }>(null);
   const [custQuery, setCustQuery] = useState("");
+  const [custIdx, setCustIdx] = useState(0);
   const [savingCust, setSavingCust] = useState(false);
 
   const [pay, setPay] = useState<PaymentMethod>(shop?.defaultPayment ?? "cash");
@@ -382,34 +387,30 @@ export function CartPanel({ onClose, onComplete }: { onClose?: () => void; onCom
         )
       )}
       <h2 className="flex-1 text-base font-semibold">{title}</h2>
-      {!back &&
-        cart.length > 0 &&
-        (confirmClear ? (
-          <div className="flex items-center gap-1 animate-rise">
-            <Button size="sm" variant="ghost" onClick={() => setConfirmClear(false)}>
-              Keep
-            </Button>
-            <Button
-              size="sm"
-              variant="destructive"
-              onClick={() => {
-                clearCart();
-                setConfirmClear(false);
-              }}
-            >
-              Clear all
-            </Button>
-          </div>
-        ) : (
-          <Button
-            size="sm"
-            variant="ghost"
-            className="text-muted-foreground"
-            onClick={() => setConfirmClear(true)}
-          >
-            Clear
-          </Button>
-        ))}
+      {!back && cart.length > 0 && (
+        <Button
+          size="sm"
+          variant="ghost"
+          className="text-muted-foreground"
+          onClick={() => {
+            const snapshot = {
+              lines: cart.map(({ unavailable: _u, ...rest }) => rest),
+              discount,
+              note,
+              customer,
+            };
+            clearCart();
+            toast("Cart cleared", {
+              action: {
+                label: "Undo",
+                onClick: () => restoreSnapshot(snapshot),
+              },
+            });
+          }}
+        >
+          Clear
+        </Button>
+      )}
     </div>
   );
 
@@ -445,7 +446,28 @@ export function CartPanel({ onClose, onComplete }: { onClose?: () => void; onCom
               value={loyaltySearch}
               onChange={(e) => {
                 setLoyaltySearch(e.target.value);
+                setLoyaltyIdx(0);
                 setLoyaltyQuickAdd(null);
+              }}
+              onKeyDown={(e) => {
+                if (suggestions.length > 0 && e.key === "ArrowDown") {
+                  e.preventDefault();
+                  setLoyaltyIdx((i) => Math.min(suggestions.length - 1, i + 1));
+                } else if (suggestions.length > 0 && e.key === "ArrowUp") {
+                  e.preventDefault();
+                  setLoyaltyIdx((i) => Math.max(0, i - 1));
+                } else if (e.key === "Enter" && !loyaltyQuickAdd && suggestions.length > 0) {
+                  e.preventDefault();
+                  const pick = suggestions[Math.min(loyaltyIdx, suggestions.length - 1)];
+                  if (pick) {
+                    toast.success(`Linked ${pick.name}`);
+                    linkCustomer(pick, true);
+                  }
+                } else if (e.key === "Escape" && loyaltySearch) {
+                  e.preventDefault();
+                  setLoyaltySearch("");
+                  setLoyaltyQuickAdd(null);
+                }
               }}
               placeholder="Search name, phone number, or code..."
               className="pl-10 pr-9 h-12"
@@ -455,6 +477,7 @@ export function CartPanel({ onClose, onComplete }: { onClose?: () => void; onCom
                 type="button"
                 onClick={() => {
                   setLoyaltySearch("");
+                  setLoyaltyIdx(0);
                   setLoyaltyQuickAdd(null);
                 }}
                 className="absolute right-3 text-muted-foreground hover:text-foreground"
@@ -471,6 +494,8 @@ export function CartPanel({ onClose, onComplete }: { onClose?: () => void; onCom
               loading={loyaltyCustomersQ.isFetching}
               showPoints={entitlements.loyalty}
               selectedId={cartCustomerId}
+              highlightedIndex={loyaltySearch.trim() ? Math.min(loyaltyIdx, Math.max(0, suggestions.length - 1)) : -1}
+              query={loyaltySearch}
               m={m}
               onSelect={(c) => {
                 toast.success(`Linked ${c.name}`);
@@ -1115,7 +1140,20 @@ export function CartPanel({ onClose, onComplete }: { onClose?: () => void; onCom
               <div className="flex items-center rounded-lg border border-border bg-surface">
                 <button
                   type="button"
-                  onClick={() => setQty(p.id, l.qty - 1)}
+                  onClick={() => {
+                    if (l.qty <= 1) {
+                      const { unavailable: _u, ...removed } = l;
+                      setQty(p.id, 0);
+                      toast(`Removed ${p.name}`, {
+                        action: {
+                          label: "Undo",
+                          onClick: () => restoreLine(removed),
+                        },
+                      });
+                    } else {
+                      setQty(p.id, l.qty - 1);
+                    }
+                  }}
                   className="press grid size-9 place-items-center text-muted-foreground hover:text-foreground"
                   aria-label={l.qty === 1 ? `Remove ${p.name}` : `Decrease ${p.name}`}
                 >
@@ -1261,12 +1299,53 @@ export function CartPanel({ onClose, onComplete }: { onClose?: () => void; onCom
               </form>
             ) : (
               <>
-                <Input
-                  autoFocus
-                  placeholder="Search name, phone number, or code..."
-                  value={custQuery}
-                  onChange={(e) => setCustQuery(e.target.value)}
-                />
+                <div className="relative flex items-center">
+                  <Search className="absolute left-3 size-4 text-muted-foreground pointer-events-none" />
+                  <Input
+                    autoFocus
+                    className="pl-9 pr-8"
+                    placeholder="Search name, phone number, or code..."
+                    value={custQuery}
+                    onChange={(e) => {
+                      setCustQuery(e.target.value);
+                      setCustIdx(0);
+                    }}
+                    onKeyDown={(e) => {
+                      if (filteredCust.length > 0 && e.key === "ArrowDown") {
+                        e.preventDefault();
+                        setCustIdx((i) => Math.min(filteredCust.length - 1, i + 1));
+                      } else if (filteredCust.length > 0 && e.key === "ArrowUp") {
+                        e.preventDefault();
+                        setCustIdx((i) => Math.max(0, i - 1));
+                      } else if (e.key === "Enter" && filteredCust.length > 0) {
+                        e.preventDefault();
+                        const pick = filteredCust[Math.min(custIdx, filteredCust.length - 1)];
+                        if (pick) linkCustomer(pick, false);
+                      } else if (e.key === "Escape") {
+                        e.preventDefault();
+                        if (custQuery) {
+                          setCustQuery("");
+                          setCustIdx(0);
+                        } else {
+                          setSection(null);
+                        }
+                      }
+                    }}
+                  />
+                  {custQuery && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCustQuery("");
+                        setCustIdx(0);
+                      }}
+                      className="absolute right-2.5 text-muted-foreground hover:text-foreground"
+                      aria-label="Clear customer search"
+                    >
+                      <X className="size-3.5" />
+                    </button>
+                  )}
+                </div>
                 {customer && (
                   <button
                     type="button"
@@ -1283,6 +1362,8 @@ export function CartPanel({ onClose, onComplete }: { onClose?: () => void; onCom
                     loading={customersQ.isFetching}
                     showPoints={entitlements.loyalty}
                     selectedId={cartCustomerId}
+                    highlightedIndex={custQuery.trim() ? Math.min(custIdx, Math.max(0, filteredCust.length - 1)) : -1}
+                    query={custQuery}
                     m={m}
                     onSelect={(c) => linkCustomer(c, false)}
                     compact
@@ -1342,6 +1423,8 @@ function CustomerSuggestionList({
   loading,
   showPoints,
   selectedId,
+  highlightedIndex = -1,
+  query = "",
   m,
   onSelect,
   compact = false,
@@ -1350,15 +1433,30 @@ function CustomerSuggestionList({
   loading: boolean;
   showPoints: boolean;
   selectedId?: string | undefined;
+  highlightedIndex?: number;
+  query?: string;
   m: (n: number) => string;
   onSelect: (c: Customer) => void;
   compact?: boolean;
 }) {
   if (loading && items.length === 0) {
     return (
-      <div className="flex items-center justify-center py-4 text-xs text-muted-foreground gap-2">
-        <Loader2 className="size-3.5 animate-spin" />
-        Searching customers…
+      <div className="space-y-1.5" aria-label="Searching customers">
+        {[0, 1].map((i) => (
+          <div
+            key={i}
+            className={cn(
+              "flex items-center justify-between gap-2 rounded-xl border border-border bg-surface",
+              compact ? "px-3 py-2" : "px-3.5 py-2.5",
+            )}
+          >
+            <div className="space-y-1.5 flex-1">
+              <Skeleton className="h-3.5 w-28" />
+              <Skeleton className="h-3 w-40" />
+            </div>
+            <Skeleton className="h-5 w-14 rounded-full" />
+          </div>
+        ))}
       </div>
     );
   }
@@ -1366,10 +1464,11 @@ function CustomerSuggestionList({
 
   return (
     <div className="space-y-1.5">
-      {items.map((c) => {
+      {items.map((c, idx) => {
         const owes = c.outstanding ?? 0;
         const shopOwes = c.changeOwed ?? 0;
         const pts = c.pointsBalance ?? 0;
+        const active = idx === highlightedIndex && c.id !== selectedId;
         return (
           <button
             key={c.id}
@@ -1380,20 +1479,24 @@ function CustomerSuggestionList({
               compact ? "px-3 py-2" : "px-3.5 py-2.5",
               c.id === selectedId
                 ? "border-primary bg-accent text-accent-foreground"
-                : "border-border bg-surface hover:bg-secondary/60",
+                : active
+                  ? "border-primary/40 bg-secondary/70"
+                  : "border-border bg-surface hover:bg-secondary/60",
             )}
           >
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
-                <span className="truncate text-sm font-semibold">{c.name}</span>
+                <span className="truncate text-sm font-semibold">
+                  <HighlightText text={c.name} query={query} />
+                </span>
                 {c.customerCode && (
                   <span className="rounded bg-secondary px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground">
-                    {c.customerCode}
+                    <HighlightText text={c.customerCode} query={query} />
                   </span>
                 )}
               </div>
               <p className="text-xs text-muted-foreground truncate">
-                {c.phone ?? "No phone"}
+                <HighlightText text={c.phone ?? "No phone"} query={query} />
                 {owes === 0 && shopOwes === 0 && " · No outstanding balance"}
               </p>
             </div>

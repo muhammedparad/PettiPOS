@@ -4,26 +4,26 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Award,
   BarChart3,
-  Check,
   Gift,
   HandCoins,
   Loader2,
   Plus,
   Search,
-  Settings2,
   SlidersHorizontal,
-  Sparkles,
   Users,
   Wallet,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell, EmptyState, PageHeader } from "@/components/sello/AppShell";
 import { Field } from "@/components/sello/AuthLayout";
 import { RecordPayment } from "@/components/sello/RecordPayment";
+import { HighlightText } from "@/components/sello/SmartSearch";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import type { CollectMethod, CustomerSegment, OfferType } from "@/lib/domain/types";
+import { Skeleton } from "@/components/ui/skeleton";
+import type { CollectMethod, CustomerSegment } from "@/lib/domain/types";
 import { phoneSchema } from "@/lib/domain/validation";
 import { errorMessage, fieldOf } from "@/lib/errors";
 import {
@@ -71,9 +71,10 @@ function Customers() {
   const m = useMoney();
   const qc = useQueryClient();
 
-  const [view, setView] = useState<"directory" | "rules" | "insights">("directory");
+  const [view, setView] = useState<"directory" | "insights">("directory");
   const [segmentFilter, setSegmentFilter] = useState<CustomerSegment | "All">("All");
   const [q, setQ] = useState("");
+  const [activeIdx, setActiveIdx] = useState(0);
   const [adding, setAdding] = useState(false);
   const [form, setForm] = useState<Form>({ name: "", phone: "", customerCode: "", notes: "" });
   const [errors, setErrors] = useState<{ name?: string; phone?: string }>({});
@@ -230,7 +231,6 @@ function Customers() {
           <div className="flex flex-wrap gap-2">
             {[
               { id: "directory" as const, label: "Customers", icon: Users },
-              { id: "rules" as const, label: "Loyalty Rules & Rewards", icon: Settings2 },
               { id: "insights" as const, label: "Loyalty Insights", icon: BarChart3 },
             ].map((t) => (
               <button
@@ -254,14 +254,47 @@ function Customers() {
         {/* VIEW 1: CUSTOMERS DIRECTORY */}
         {view === "directory" && (
           <div className="space-y-4">
-            <div className="relative">
-              <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <div className="relative flex items-center">
+              <Search className="absolute left-3.5 size-4 text-muted-foreground pointer-events-none" />
               <Input
-                className="pl-10"
+                className="pl-10 pr-9"
                 placeholder="Search name, phone number, or code"
                 value={q}
-                onChange={(e) => setQ(e.target.value)}
+                onChange={(e) => {
+                  setQ(e.target.value);
+                  setActiveIdx(0);
+                }}
+                onKeyDown={(e) => {
+                  if (list.length > 0 && e.key === "ArrowDown") {
+                    e.preventDefault();
+                    setActiveIdx((i) => Math.min(list.length - 1, i + 1));
+                  } else if (list.length > 0 && e.key === "ArrowUp") {
+                    e.preventDefault();
+                    setActiveIdx((i) => Math.max(0, i - 1));
+                  } else if (e.key === "Enter" && q.trim() && list.length > 0) {
+                    e.preventDefault();
+                    const pick = list[Math.min(activeIdx, list.length - 1)];
+                    if (pick) setOpenId(pick.id);
+                  } else if (e.key === "Escape" && q) {
+                    e.preventDefault();
+                    setQ("");
+                    setActiveIdx(0);
+                  }
+                }}
               />
+              {q && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQ("");
+                    setActiveIdx(0);
+                  }}
+                  className="absolute right-3 text-muted-foreground hover:text-foreground"
+                  aria-label="Clear customer search"
+                >
+                  <X className="size-4" />
+                </button>
+              )}
             </div>
 
             {isBusiness && (
@@ -285,9 +318,18 @@ function Customers() {
             )}
 
             {all.isLoading || (filtered.isLoading && !filtered.data) ? (
-              <div className="flex justify-center py-16">
-                <Loader2 className="size-6 animate-spin text-muted-foreground" aria-label="Loading customers" />
-              </div>
+              <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface" aria-label="Loading customers">
+                {[0, 1, 2, 3, 4, 5].map((i) => (
+                  <li key={i} className="flex items-center gap-3.5 px-4 py-3.5">
+                    <Skeleton className="size-10 shrink-0 rounded-full" />
+                    <div className="flex-1 space-y-2">
+                      <Skeleton className="h-4 w-36" />
+                      <Skeleton className="h-3 w-28" />
+                    </div>
+                    <Skeleton className="h-5 w-16 rounded-full" />
+                  </li>
+                ))}
+              </ul>
             ) : filtered.error && !baseList.length ? (
               <EmptyState
                 icon={Users}
@@ -320,26 +362,32 @@ function Customers() {
             ) : (
               <>
                 <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
-                  {list.map((c) => {
+                  {list.map((c, idx) => {
                     const due = c.outstanding;
                     const shopOwes = c.changeOwed ?? 0;
                     const lc = loyaltyById.get(c.id);
                     const pts = c.pointsBalance ?? lc?.pointsBalance ?? 0;
+                    const highlighted = q.trim().length > 0 && idx === Math.min(activeIdx, list.length - 1);
                     return (
                       <li key={c.id}>
                         <button
                           onClick={() => setOpenId(c.id)}
-                          className="flex w-full items-center gap-3.5 px-4 py-3.5 text-left hover:bg-secondary/60"
+                          className={cn(
+                            "flex w-full items-center gap-3.5 px-4 py-3.5 text-left transition-colors hover:bg-secondary/60",
+                            highlighted && "bg-secondary/70 ring-1 ring-inset ring-primary/30",
+                          )}
                         >
                           <div className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-sm font-semibold text-accent-foreground">
                             {c.name.charAt(0).toUpperCase()}
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2">
-                              <p className="truncate font-medium">{c.name}</p>
+                              <p className="truncate font-medium">
+                                <HighlightText text={c.name} query={q} />
+                              </p>
                               {c.customerCode && (
                                 <span className="rounded bg-secondary px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground">
-                                  {c.customerCode}
+                                  <HighlightText text={c.customerCode} query={q} />
                                 </span>
                               )}
                               {isBusiness && lc?.segment && (
@@ -349,7 +397,7 @@ function Customers() {
                               )}
                             </div>
                             <p className="text-xs text-muted-foreground">
-                              {c.phone ?? "No phone"}
+                              <HighlightText text={c.phone ?? "No phone"} query={q} />
                               {c.salesCount > 0 && ` · ${c.salesCount} sale${c.salesCount > 1 ? "s" : ""}`}
                             </p>
                           </div>
@@ -391,20 +439,7 @@ function Customers() {
           </div>
         )}
 
-        {/* VIEW 2: BUSINESS LOYALTY RULES & REWARDS */}
-        {isBusiness && view === "rules" && (
-          <LoyaltyRulesAndRewards
-            settings={settingsQ.data}
-            offers={offersQ.data ?? []}
-            onRefresh={() => {
-              void settingsQ.refetch();
-              void offersQ.refetch();
-            }}
-            m={m}
-          />
-        )}
-
-        {/* VIEW 3: BUSINESS LOYALTY INSIGHTS */}
+        {/* VIEW 2: BUSINESS LOYALTY INSIGHTS */}
         {isBusiness && view === "insights" && (
           <LoyaltyInsights
             customers={loyaltyCustomersQ.data ?? []}
@@ -1030,227 +1065,6 @@ function CustomerLoyaltyPanel({
             ))}
           </ul>
         )}
-      </div>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Business Rules & Rewards Tab inside Customers
-// ---------------------------------------------------------------------------
-function LoyaltyRulesAndRewards({
-  settings,
-  offers,
-  onRefresh,
-  m,
-}: {
-  settings: Awaited<ReturnType<typeof businessService.loyaltySettings>> | undefined;
-  offers: Awaited<ReturnType<typeof businessService.offers>>;
-  onRefresh: () => void;
-  m: (n: number) => string;
-}) {
-  const [enabled, setEnabled] = useState(settings?.enabled ?? true);
-  const [earnAmount, setEarnAmount] = useState(String(settings?.earnAmountPerPoint ?? 100));
-  const [pointVal, setPointVal] = useState(String(settings?.pointValueAmount ?? 1));
-  const [minRedeem, setMinRedeem] = useState(String(settings?.minRedeemPoints ?? 10));
-  const [regOrders, setRegOrders] = useState(String(settings?.regularMinOrders ?? 3));
-  const [highVal, setHighVal] = useState(String(settings?.highValueMinSpent ?? 5000));
-  const [inactiveDays, setInactiveDays] = useState(String(settings?.inactiveDays ?? 30));
-  const [savingRules, setSavingRules] = useState(false);
-
-  const [offerName, setOfferName] = useState("");
-  const [offerType, setOfferType] = useState<OfferType>("loyalty_reward");
-  const [offerVal, setOfferVal] = useState("50");
-  const [pointsCost, setPointsCost] = useState("50");
-  const [savingOffer, setSavingOffer] = useState(false);
-
-  useEffect(() => {
-    if (!settings) return;
-    setEnabled(settings.enabled);
-    setEarnAmount(String(settings.earnAmountPerPoint));
-    setPointVal(String(settings.pointValueAmount));
-    setMinRedeem(String(settings.minRedeemPoints));
-    setRegOrders(String(settings.regularMinOrders));
-    setHighVal(String(settings.highValueMinSpent));
-    setInactiveDays(String(settings.inactiveDays));
-  }, [settings]);
-
-  const saveRules = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (savingRules) return;
-    setSavingRules(true);
-    try {
-      await businessService.saveLoyaltySettings({
-        enabled,
-        earnAmountPerPoint: Number(earnAmount) || 100,
-        pointValueAmount: Number(pointVal) || 1,
-        minRedeemPoints: Number(minRedeem) || 10,
-        regularMinOrders: Number(regOrders) || 3,
-        highValueMinSpent: Number(highVal) || 0,
-        inactiveDays: Number(inactiveDays) || 30,
-      });
-      toast.success("Loyalty rules saved");
-      onRefresh();
-    } catch (err) {
-      toast.error(errorMessage(err));
-    } finally {
-      setSavingRules(false);
-    }
-  };
-
-  const createOffer = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!offerName.trim() || savingOffer) return;
-    setSavingOffer(true);
-    try {
-      await businessService.saveOffer({
-        name: offerName.trim(),
-        offerType,
-        discountValue: Number(offerVal) || 0,
-        ...(offerType === "loyalty_reward" ? { pointsCost: Number(pointsCost) || 10 } : {}),
-        isActive: true,
-      });
-      toast.success("Reward / Offer created");
-      setOfferName("");
-      onRefresh();
-    } catch (err) {
-      toast.error(errorMessage(err));
-    } finally {
-      setSavingOffer(false);
-    }
-  };
-
-  const toggleOffer = async (o: (typeof offers)[number]) => {
-    try {
-      await businessService.saveOffer({
-        id: o.id,
-        name: o.name,
-        offerType: o.offerType,
-        discountValue: o.discountValue,
-        minPurchaseAmount: o.minPurchaseAmount,
-        pointsCost: o.pointsCost,
-        isActive: !o.isActive,
-      });
-      onRefresh();
-    } catch (err) {
-      toast.error(errorMessage(err));
-    }
-  };
-
-  return (
-    <div className="grid gap-6 lg:grid-cols-12">
-      <form onSubmit={saveRules} className="lg:col-span-6 rounded-2xl border border-border bg-surface p-5 space-y-4">
-        <div className="flex items-center justify-between">
-          <h3 className="font-semibold flex items-center gap-2">
-            <Sparkles className="size-4 text-[#6302D1]" />
-            Earning & Redemption Rules
-          </h3>
-          <button
-            type="button"
-            onClick={() => setEnabled((v) => !v)}
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold",
-              enabled ? "bg-purple-100 text-[#6302D1]" : "bg-secondary text-muted-foreground",
-            )}
-          >
-            {enabled && <Check className="size-3.5" />}
-            {enabled ? "Active" : "Paused"}
-          </button>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Spend for 1 point">
-            <Input type="number" min={1} step="0.01" value={earnAmount} onChange={(e) => setEarnAmount(e.target.value)} />
-          </Field>
-          <Field label="1 point value">
-            <Input type="number" min={0.1} step="0.01" value={pointVal} onChange={(e) => setPointVal(e.target.value)} />
-          </Field>
-          <Field label="Min points to redeem">
-            <Input type="number" min={1} value={minRedeem} onChange={(e) => setMinRedeem(e.target.value)} />
-          </Field>
-          <Field label="Regulars min orders">
-            <Input type="number" min={1} value={regOrders} onChange={(e) => setRegOrders(e.target.value)} />
-          </Field>
-          <Field label="High-value min spend">
-            <Input type="number" min={0} value={highVal} onChange={(e) => setHighVal(e.target.value)} />
-          </Field>
-          <Field label="Inactive after (days)">
-            <Input type="number" min={1} value={inactiveDays} onChange={(e) => setInactiveDays(e.target.value)} />
-          </Field>
-        </div>
-
-        <Button type="submit" className="w-full" disabled={savingRules}>
-          {savingRules && <Loader2 className="animate-spin" />}
-          Save rules
-        </Button>
-      </form>
-
-      <div className="lg:col-span-6 space-y-4">
-        <form onSubmit={createOffer} className="rounded-2xl border border-border bg-surface p-5 space-y-3">
-          <h3 className="font-semibold flex items-center gap-2">
-            <Gift className="size-4 text-[#6302D1]" />
-            Eligible Rewards & Offers
-          </h3>
-          <Input
-            placeholder="Reward or offer name (e.g. ₹50 Loyalty Reward)"
-            value={offerName}
-            onChange={(e) => setOfferName(e.target.value)}
-            maxLength={80}
-          />
-          <div className="grid grid-cols-2 gap-2">
-            <select
-              value={offerType}
-              onChange={(e) => setOfferType(e.target.value as OfferType)}
-              className="h-10 rounded-xl border border-border bg-background px-3 text-sm"
-            >
-              <option value="loyalty_reward">Loyalty reward (points)</option>
-              <option value="percentage">Percentage discount (%)</option>
-              <option value="fixed">Fixed discount</option>
-              <option value="min_purchase">Min purchase discount</option>
-            </select>
-            <Input
-              type="number"
-              min={0}
-              step="0.01"
-              value={offerVal}
-              onChange={(e) => setOfferVal(e.target.value)}
-              placeholder={offerType === "percentage" ? "Percent %" : "Discount value"}
-            />
-          </div>
-          {offerType === "loyalty_reward" && (
-            <Input
-              type="number"
-              min={1}
-              value={pointsCost}
-              onChange={(e) => setPointsCost(e.target.value)}
-              placeholder="Points required (e.g. 50)"
-            />
-          )}
-          <Button type="submit" className="w-full" disabled={!offerName.trim() || savingOffer}>
-            {savingOffer && <Loader2 className="animate-spin" />}
-            Create reward / offer
-          </Button>
-        </form>
-
-        <div className="rounded-2xl border border-border bg-surface divide-y divide-border overflow-hidden">
-          {offers.map((o) => (
-            <div key={o.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
-              <div>
-                <p className="font-medium">{o.name}</p>
-                <p className="text-xs text-muted-foreground">
-                  {o.offerType === "percentage" ? `${o.discountValue}% off` : `${m(o.discountValue)} value`}
-                  {o.pointsCost ? ` · ${o.pointsCost} pts` : ""}
-                </p>
-              </div>
-              <Button size="sm" variant={o.isActive ? "outline" : "secondary"} onClick={() => void toggleOffer(o)}>
-                {o.isActive ? "Active" : "Paused"}
-              </Button>
-            </div>
-          ))}
-          {offers.length === 0 && (
-            <p className="p-4 text-center text-xs text-muted-foreground">No rewards or offers configured yet.</p>
-          )}
-        </div>
       </div>
     </div>
   );

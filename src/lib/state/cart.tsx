@@ -18,6 +18,12 @@ import { newId } from "@/lib/id";
 // selected customer is kept in memory only.
 
 type Persisted = { lines: CartLine[]; discount: number; note: string };
+type CartSnapshot = {
+  lines: CartLine[];
+  discount: number;
+  note: string;
+  customer?: SaleCustomer | undefined;
+};
 type Ctx = {
   lines: (CartLine & { unavailable: boolean })[];
   discount: number;
@@ -28,7 +34,9 @@ type Ctx = {
   transactionId: string;
   add: (product: Product, variant?: Variant) => void;
   setQty: (key: string, qty: number) => void;
+  restoreLine: (line: CartLine) => void;
   clearCart: () => void;
+  restoreSnapshot: (snapshot: CartSnapshot) => void;
   setDiscount: (n: number) => void;
   setCustomer: (c: SaleCustomer | undefined) => void;
   setNote: (s: string) => void;
@@ -111,9 +119,31 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
+  const restoreLine = useCallback((line: CartLine) => {
+    setState((s) => {
+      const existing = s.lines.find((l) => l.key === line.key);
+      return {
+        ...s,
+        lines: existing
+          ? s.lines.map((l) => (l.key === line.key ? { ...l, qty: l.qty + line.qty } : l))
+          : [...s.lines, line],
+      };
+    });
+  }, []);
+
   const clearCart = useCallback(() => {
     setState({ lines: [], discount: 0, note: "" });
     setCustomer(undefined);
+    setTransactionId(newId());
+  }, []);
+
+  const restoreSnapshot = useCallback((snapshot: CartSnapshot) => {
+    setState({
+      lines: snapshot.lines,
+      discount: snapshot.discount,
+      note: snapshot.note,
+    });
+    setCustomer(snapshot.customer);
     setTransactionId(newId());
   }, []);
 
@@ -132,7 +162,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       transactionId,
       add,
       setQty,
+      restoreLine,
       clearCart,
+      restoreSnapshot,
       setDiscount: (n) =>
         setState((s) => ({ ...s, discount: Math.max(0, Number.isFinite(n) ? n : 0) })),
       setCustomer,
@@ -140,7 +172,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
       qtyOf: (productId) =>
         state.lines.filter((l) => l.productId === productId).reduce((a, l) => a + l.qty, 0),
     };
-  }, [state, customer, transactionId, byId, complete, add, setQty, clearCart]);
+  }, [
+    state,
+    customer,
+    transactionId,
+    byId,
+    complete,
+    add,
+    setQty,
+    restoreLine,
+    clearCart,
+    restoreSnapshot,
+  ]);
 
   return <CartCtx.Provider value={value}>{children}</CartCtx.Provider>;
 }

@@ -1,14 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Loader2, Receipt, RotateCcw, Search } from "lucide-react";
+import { Loader2, Receipt, RotateCcw, Search, X } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell, EmptyState, PageHeader } from "@/components/sello/AppShell";
 import { ReceiptActions, ReceiptCard } from "@/components/sello/Receipt";
 import { RecordPayment } from "@/components/sello/RecordPayment";
+import { HighlightText } from "@/components/sello/SmartSearch";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { PaymentMethod } from "@/lib/domain/types";
 import { errorMessage } from "@/lib/errors";
 import { invalidateAfterSale, qk, useMoney, useSale, useSales, useSession } from "@/lib/hooks/queries";
@@ -71,18 +73,49 @@ function Sales() {
     <>
       <PageHeader title="Sales" subtitle={`${totalSales} sales`} />
       <div className="mx-auto w-full max-w-5xl space-y-4 p-4 md:p-8">
-        <div className="relative"><Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input className="pl-10" placeholder="Search by sale number or customer" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+        <div className="relative">
+          <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            className="pl-10 pr-9"
+            placeholder="Search by sale number or customer"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape" && q) setQ("");
+            }}
+          />
+          {q && (
+            <button
+              type="button"
+              onClick={() => setQ("")}
+              className="absolute right-2.5 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:bg-secondary"
+              aria-label="Clear search"
+            >
+              <X className="size-4" />
+            </button>
+          )}
+        </div>
         <div className="flex gap-2 overflow-x-auto [scrollbar-width:none]">
           {(["all", "today", "week"] as const).map((r) => <button key={r} className={chip(range === r)} onClick={() => setRange(r)}>{r === "all" ? "All time" : r === "today" ? "Today" : "Last 7 days"}</button>)}
           <span className="mx-1 w-px shrink-0 bg-border" />
           {(["all", "cash", "upi", "card", "credit"] as const).map((p) => <button key={p} className={chip(pay === p)} onClick={() => setPay(p)}>{p === "all" ? "Any payment" : paymentLabel[p]}</button>)}
         </div>
         {allSales.isLoading || (filtered.isLoading && !filtered.data) ? (
-          <div className="flex justify-center py-16"><Loader2 className="size-6 animate-spin text-muted-foreground" aria-label="Loading sales" /></div>
+          <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface" aria-busy="true" aria-label="Loading sales">
+            {Array.from({ length: 6 }, (_, i) => (
+              <li key={i} className="flex items-center justify-between gap-4 px-4 py-3.5">
+                <div className="space-y-1.5 flex-1">
+                  <Skeleton className="h-4 w-44" />
+                  <Skeleton className="h-3 w-56" />
+                </div>
+                <Skeleton className="h-4 w-16" />
+              </li>
+            ))}
+          </ul>
         ) : filtered.error && !list.length ? (
           <EmptyState icon={Receipt} title="Couldn't load sales" text={errorMessage(filtered.error)} action={<Button variant="outline" onClick={() => filtered.refetch()}>Try again</Button>} />
         ) : totalSales === 0 ? (
-          <EmptyState icon={Receipt} title="No sales yet" text="Completed sales will show up here." action={<Button asChild><Link to="/sell">Start selling</Link></Button>} />
+          <EmptyState icon={Receipt} title="No sales yet" text="Your sales activity will appear here." action={<Button asChild><Link to="/sell">Start your first sale</Link></Button>} />
         ) : list.length === 0 ? (
           <EmptyState icon={Search} title="No matching sales" text="Try changing the search or filters." />
         ) : (
@@ -90,9 +123,14 @@ function Sales() {
             <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
               {list.map((s) => (
                 <li key={s.id}>
-                  <button onClick={() => setOpenId(s.id)} className="flex w-full items-center gap-4 px-4 py-3.5 text-left hover:bg-secondary/60">
+                  <button onClick={() => setOpenId(s.id)} className="flex w-full items-center gap-4 px-4 py-3.5 text-left hover:bg-secondary/60 transition-colors">
                     <div className="min-w-0 flex-1">
-                      <p className="font-medium">#{s.number} <span className="font-normal text-muted-foreground">· {s.customerName ?? "Walk-in"}</span></p>
+                      <p className="font-medium">
+                        #<HighlightText text={String(s.number)} query={q} />{" "}
+                        <span className="font-normal text-muted-foreground">
+                          · <HighlightText text={s.customerName ?? "Walk-in"} query={q} />
+                        </span>
+                      </p>
                       <p className="text-xs text-muted-foreground">{new Date(s.date).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })} · {paymentLabel[s.payment]}{s.status === "completed" && s.outstandingAmount > 0 ? ` · ${m(s.outstandingAmount)} due` : ""}</p>
                     </div>
                     {s.status !== "completed" && <span className="rounded-full bg-destructive/10 px-2.5 py-0.5 text-xs font-medium text-destructive">{statusLabel(s.status)}</span>}

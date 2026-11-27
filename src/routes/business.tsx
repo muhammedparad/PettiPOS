@@ -83,7 +83,11 @@ function BusinessHub() {
     enabled: isBusiness && tab === "analytics",
   });
 
+  const [loyaltyEnabled, setLoyaltyEnabled] = useState(true);
   const [earnAmount, setEarnAmount] = useState("");
+  const [pointValue, setPointValue] = useState("");
+  const [minRedeem, setMinRedeem] = useState("");
+  const [savingRules, setSavingRules] = useState(false);
 
   if (!isBusiness) {
     return (
@@ -118,21 +122,24 @@ function BusinessHub() {
   const handleSaveRules = async (e: React.FormEvent) => {
     e.preventDefault();
     const cur = settingsQ.data;
-    if (!cur) return;
+    if (!cur || savingRules) return;
+    setSavingRules(true);
     try {
       await businessService.saveLoyaltySettings({
-        enabled: cur.enabled,
+        enabled: loyaltyEnabled,
         earnAmountPerPoint: Number(earnAmount || cur.earnAmountPerPoint),
-        pointValueAmount: cur.pointValueAmount,
-        minRedeemPoints: cur.minRedeemPoints,
+        pointValueAmount: Number(pointValue || cur.pointValueAmount),
+        minRedeemPoints: Number(minRedeem || cur.minRedeemPoints),
         regularMinOrders: cur.regularMinOrders,
         highValueMinSpent: cur.highValueMinSpent,
         inactiveDays: cur.inactiveDays,
       });
       toast.success("Loyalty rules updated");
-      settingsQ.refetch();
+      void settingsQ.refetch();
     } catch (err) {
       toast.error(errorMessage(err));
+    } finally {
+      setSavingRules(false);
     }
   };
 
@@ -215,21 +222,53 @@ function BusinessHub() {
                 <div className="flex items-center justify-between">
                   <h3 className="font-semibold flex items-center gap-2">
                     <Sparkles className="size-4 text-primary" />
-                    Earn Rule
+                    Loyalty Rules
                   </h3>
-                  <span className="text-xs text-muted-foreground">
-                    Current: ₹{settingsQ.data?.earnAmountPerPoint ?? 100} = 1 pt
-                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setLoyaltyEnabled((v) => !v)}
+                    className={`rounded-full px-3 py-1 text-xs font-semibold ${loyaltyEnabled ? "bg-purple-100 text-[#6302D1]" : "bg-secondary text-muted-foreground"}`}
+                  >
+                    {loyaltyEnabled ? "Active" : "Paused"}
+                  </button>
                 </div>
-                <div className="flex gap-2">
-                  <Input
-                    type="number"
-                    placeholder={`Amount per 1 point (e.g. ${settingsQ.data?.earnAmountPerPoint ?? 100})`}
-                    value={earnAmount}
-                    onChange={(e) => setEarnAmount(e.target.value)}
-                  />
-                  <Button type="submit">Save</Button>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <div>
+                    <label className="text-[11px] font-medium text-muted-foreground">Spend for 1 pt (₹)</label>
+                    <Input
+                      type="number"
+                      min={1}
+                      step="0.01"
+                      placeholder={String(settingsQ.data?.earnAmountPerPoint ?? 100)}
+                      value={earnAmount}
+                      onChange={(e) => setEarnAmount(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-medium text-muted-foreground">1 pt value (₹)</label>
+                    <Input
+                      type="number"
+                      min={0.1}
+                      step="0.01"
+                      placeholder={String(settingsQ.data?.pointValueAmount ?? 1)}
+                      value={pointValue}
+                      onChange={(e) => setPointValue(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-medium text-muted-foreground">Min redeem pts</label>
+                    <Input
+                      type="number"
+                      min={1}
+                      placeholder={String(settingsQ.data?.minRedeemPoints ?? 10)}
+                      value={minRedeem}
+                      onChange={(e) => setMinRedeem(e.target.value)}
+                    />
+                  </div>
                 </div>
+                <Button type="submit" disabled={savingRules} className="w-full sm:w-auto">
+                  {savingRules ? "Saving…" : "Save Loyalty Rules"}
+                </Button>
               </form>
 
               <div className="rounded-2xl border border-border bg-surface overflow-hidden">

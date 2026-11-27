@@ -6,9 +6,11 @@ import { toast } from "sonner";
 import { AppShell, EmptyState, PageHeader } from "@/components/sello/AppShell";
 import { Field } from "@/components/sello/AuthLayout";
 import { Segmented } from "@/components/sello/Choice";
+import { HighlightText } from "@/components/sello/SmartSearch";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Skeleton } from "@/components/ui/skeleton";
 import { previewImport, templateCsv, toCsv, type ImportPreview } from "@/lib/domain/csv";
 import type { Product } from "@/lib/domain/types";
 import { errorCode, errorMessage, fieldOf, isAppError } from "@/lib/errors";
@@ -157,23 +159,60 @@ function Products() {
       />
       <input ref={file} type="file" accept=".csv,text/csv" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void importCsv(f); e.target.value = ""; }} />
       <div className="mx-auto w-full max-w-5xl space-y-4 p-4 md:p-8">
-        <div className="relative"><Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input className="pl-10" placeholder="Search products" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+        <div className="relative">
+          <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            className="pl-10 pr-9"
+            placeholder="Search products by name or barcode"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape" && q) setQ("");
+            }}
+          />
+          {q && (
+            <button
+              type="button"
+              onClick={() => setQ("")}
+              className="absolute right-2.5 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:bg-secondary"
+              aria-label="Clear search"
+            >
+              <X className="size-4" />
+            </button>
+          )}
+        </div>
         <CategoryBar value={cat} onChange={setCat} />
         {isLoading ? (
-          <div className="flex justify-center py-16"><Loader2 className="size-6 animate-spin text-muted-foreground" aria-label="Loading products" /></div>
+          <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface" aria-busy="true" aria-label="Loading products">
+            {Array.from({ length: 6 }, (_, i) => (
+              <li key={i} className="flex items-center gap-4 px-4 py-3.5">
+                <Skeleton className="size-10 rounded-xl shrink-0" />
+                <div className="flex-1 space-y-1.5">
+                  <Skeleton className="h-4 w-44" />
+                  <Skeleton className="h-3 w-28" />
+                </div>
+                <Skeleton className="h-4 w-16" />
+              </li>
+            ))}
+          </ul>
         ) : error && !products.length ? (
           <EmptyState icon={Package} title="Couldn't load products" text={errorMessage(error)} action={<Button variant="outline" onClick={() => refetch()}>Try again</Button>} />
         ) : complete && products.length === 0 ? (
-          <EmptyState icon={Package} title="No products yet" text="Add your first product. Only a name and price are needed." action={<Button onClick={() => openNewProduct()}><Plus />Add product</Button>} />
+          <EmptyState icon={Package} title="No products yet" text="Your products will appear here once added." action={<Button onClick={() => openNewProduct()}><Plus />Add your first product</Button>} />
         ) : list.length === 0 ? (
-          <EmptyState icon={Search} title="No results" text="Try a different search or category." />
+          <EmptyState
+            icon={Search}
+            title="No results"
+            text={q ? `Nothing matches “${q}”.` : "Try a different category."}
+            action={q ? <Button onClick={() => openNewProduct(q)}><Plus />Add “{q}”</Button> : undefined}
+          />
         ) : (
           <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
             {list.map((p) => (
               <li key={p.id}>
-                <button className="flex w-full items-center gap-4 px-4 py-3.5 text-left hover:bg-secondary/60" onClick={() => setDraft(toDraft(p))}>
+                <button className="flex w-full items-center gap-4 px-4 py-3.5 text-left hover:bg-secondary/60 transition-colors" onClick={() => setDraft(toDraft(p))}>
                   <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-sm font-semibold text-muted-foreground">{p.name.charAt(0)}</div>
-                  <div className="min-w-0 flex-1"><p className="truncate font-medium">{p.name}</p><p className="text-xs text-muted-foreground">{catName(p.categoryId) ?? "No category"}{p.variants.length > 0 && ` · ${p.variants.length} option${p.variants.length > 1 ? "s" : ""}`}</p></div>
+                  <div className="min-w-0 flex-1"><p className="truncate font-medium"><HighlightText text={p.name} query={q} /></p><p className="text-xs text-muted-foreground">{catName(p.categoryId) ?? "No category"}{p.variants.length > 0 && ` · ${p.variants.length} option${p.variants.length > 1 ? "s" : ""}`}</p></div>
                   {shop?.trackStock && p.trackStock && p.stock !== undefined && (
                     <span className={cn("hidden text-sm sm:block", entitlements.stockAlerts && p.stock <= 3 ? "text-destructive" : "text-muted-foreground")}>
                       {formatQty(p.stock)} in stock

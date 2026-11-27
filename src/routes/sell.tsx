@@ -6,6 +6,7 @@ import { AppShell, EmptyState } from "@/components/sello/AppShell";
 import { CartPanel } from "@/components/sello/Cart";
 import { SaleSuccess } from "@/components/sello/Receipt";
 import { Scanner, useBarcodeWedge, useBarcodeLookup } from "@/components/sello/Scanner";
+import { HighlightText, pushRecentSearch, readRecentSearches } from "@/components/sello/SmartSearch";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -44,12 +45,18 @@ function Sell() {
   const [flash, setFlash] = useState<string | null>(null);
   const [bump, setBump] = useState(0);
   const [picker, setPicker] = useState<Product | null>(null);
+  const [activeIdx, setActiveIdx] = useState(-1);
+  const [recentQueries, setRecentQueries] = useState<string[]>(() => readRecentSearches("sell"));
   const search = useRef<HTMLInputElement>(null);
   const t = cart.totals;
   const debouncedQ = useDebounced(q, 200);
   const { list, products, categories, isLoading, error, refetch, complete, offline } = useFilteredProducts(q, cat, debouncedQ);
   const trackStock = !!shop?.trackStock;
   const lookup = useBarcodeLookup();
+
+  useEffect(() => {
+    setActiveIdx(-1);
+  }, [q, cat]);
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -73,7 +80,11 @@ function Sell() {
     setBump((b) => b + 1);
     setTimeout(() => setFlash((f) => (f === p.id ? null : f)), 450);
   };
-  const tap = (p: Product) => (p.variants.length ? setPicker(p) : addToCart(p));
+  const tap = (p: Product) => {
+    if (q.trim().length >= 2) setRecentQueries(pushRecentSearch("sell", q));
+    if (p.variants.length) setPicker(p);
+    else addToCart(p);
+  };
 
   // Barcode via search box (Enter), USB/Bluetooth keyboard scanners, or camera.
   const scanned = async (code: string) => {
@@ -99,14 +110,49 @@ function Sell() {
           <div className="flex gap-2">
             <div className="relative flex-1">
               <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <input ref={search} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products"
-                onKeyDown={(e) => { if (e.key === "Enter" && q.trim()) { e.preventDefault(); void scanned(q.trim()).then((ok) => ok && setQ("")); } }}
+              <input ref={search} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products or scan barcode"
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowDown") {
+                    e.preventDefault();
+                    setActiveIdx((i) => (list.length ? Math.min(list.length - 1, i + 1) : -1));
+                  } else if (e.key === "ArrowUp") {
+                    e.preventDefault();
+                    setActiveIdx((i) => Math.max(-1, i - 1));
+                  } else if (e.key === "Enter") {
+                    if (activeIdx >= 0 && list[activeIdx]) {
+                      e.preventDefault();
+                      tap(list[activeIdx]!);
+                    } else if (q.trim()) {
+                      e.preventDefault();
+                      setRecentQueries(pushRecentSearch("sell", q));
+                      void scanned(q.trim()).then((ok) => ok && setQ(""));
+                    }
+                  } else if (e.key === "Escape") {
+                    setQ("");
+                    setActiveIdx(-1);
+                  }
+                }}
                 className="h-12 w-full rounded-xl border border-border bg-surface pl-10 pr-10 text-base shadow-soft outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20" />
               {q ? <button onClick={() => setQ("")} className="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground hover:bg-secondary" aria-label="Clear search"><X className="size-4" /></button>
                 : <kbd className="absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-border px-1.5 text-xs text-muted-foreground lg:block">/</kbd>}
             </div>
             {shop?.useBarcode && <Button variant="outline" className="size-12 rounded-xl" onClick={() => setScan(true)} aria-label="Scan barcode"><ScanLine className="size-5" /></Button>}
           </div>
+          {!q && recentQueries.length > 0 && (
+            <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] text-xs">
+              <span className="shrink-0 text-muted-foreground">Recent:</span>
+              {recentQueries.map((term) => (
+                <button
+                  key={term}
+                  type="button"
+                  onClick={() => setQ(term)}
+                  className="shrink-0 rounded-full border border-border bg-surface px-2.5 py-0.5 text-muted-foreground hover:text-foreground"
+                >
+                  {term}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none] md:-mx-6 md:px-6">
             {[{ id: null, name: "All" }, ...categories].map((c) => (
               <button key={c.id ?? "all"} onClick={() => setCat(c.id)} aria-pressed={cat === c.id}
@@ -130,20 +176,35 @@ function Sell() {
           ) : error && !products.length ? (
             <EmptyState icon={SearchX} title="Couldn't load products" text={errorMessage(error)} action={<Button variant="outline" onClick={() => refetch()}>Try again</Button>} />
           ) : complete && products.length === 0 ? (
-            <EmptyState icon={PackagePlus} title="No products yet" text="Add your first product to start selling." action={<Button asChild><Link to="/products" search={{ new: "" }}>Add product</Link></Button>} />
+            <EmptyState icon={PackagePlus} title="No products yet" text="Your products will appear here once added." action={<Button asChild><Link to="/products" search={{ new: "" }}>+ Add your first product</Link></Button>} />
           ) : list.length === 0 ? (
-            <EmptyState icon={SearchX} title="No results" text={q ? `Nothing matches “${q}”.` : "No products in this category."} action={<Button variant="outline" onClick={() => { setQ(""); setCat(null); }}>Show all products</Button>} />
+            <EmptyState
+              icon={SearchX}
+              title="No results"
+              text={q ? `Nothing matches “${q}”.` : "No products in this category."}
+              action={
+                <div className="flex flex-wrap justify-center gap-2">
+                  <Button variant="outline" onClick={() => { setQ(""); setCat(null); }}>Show all products</Button>
+                  {q.trim() && (
+                    <Button asChild>
+                      <Link to="/products" search={{ new: q.trim() }}>Add “{q.trim()}”</Link>
+                    </Button>
+                  )}
+                </div>
+              }
+            />
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-              {list.map((p) => {
+              {list.map((p, idx) => {
                 const qty = qtyOf(p.id);
                 const left = stockLeft(p, trackStock);
                 const out = left !== undefined && left <= 0;
+                const isSelected = idx === activeIdx;
                 return (
                   <button key={p.id} onClick={() => tap(p)} disabled={out}
                     className={cn("press relative flex min-h-28 flex-col justify-between rounded-2xl border bg-surface p-4 text-left shadow-soft hover:border-muted-foreground/30 disabled:opacity-50",
-                      qty > 0 ? "border-primary/50 ring-1 ring-primary/30" : "border-border", flash === p.id && "bg-accent")}>
-                    <span className="line-clamp-2 pr-6 text-sm font-medium leading-snug">{p.name}</span>
+                      qty > 0 ? "border-primary/50 ring-1 ring-primary/30" : isSelected ? "border-[#6302D1] ring-2 ring-[#6302D1]/30" : "border-border", flash === p.id && "bg-accent")}>
+                    <span className="line-clamp-2 pr-6 text-sm font-medium leading-snug"><HighlightText text={p.name} query={q} /></span>
                     <span className="mt-3 flex items-end justify-between gap-2">
                       <span className="text-base font-semibold tabular">{m(p.price)}</span>
                       {left !== undefined && <span className={cn("text-xs", left <= 3 ? "text-destructive" : "text-muted-foreground")}>{out ? "Out of stock" : `${formatQty(left)} left`}</span>}

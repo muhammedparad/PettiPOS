@@ -14,6 +14,7 @@ import { Route as AccountStatusRouteImport } from './routes/account-status'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BusinessRouteImport } from './routes/business'
 import { Route as CustomersRouteImport } from './routes/customers'
+import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as InstallRouteImport } from './routes/install'
 import { Route as MoreRouteImport } from './routes/more'
 import { Route as PendingRouteImport } from './routes/pending'
@@ -51,6 +52,11 @@ const BusinessRoute = BusinessRouteImport.update({
 const CustomersRoute = CustomersRouteImport.update({
   id: '/customers',
   path: '/customers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InstallRoute = InstallRouteImport.update({
@@ -125,6 +131,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/business': typeof BusinessRoute
   '/customers': typeof CustomersRoute
+  '/dashboard': typeof DashboardRoute
   '/install': typeof InstallRoute
   '/more': typeof MoreRoute
   '/pending': typeof PendingRoute
@@ -145,6 +152,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/business': typeof BusinessRoute
   '/customers': typeof CustomersRoute
+  '/dashboard': typeof DashboardRoute
   '/install': typeof InstallRoute
   '/more': typeof MoreRoute
   '/pending': typeof PendingRoute
@@ -166,6 +174,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/business': typeof BusinessRoute
   '/customers': typeof CustomersRoute
+  '/dashboard': typeof DashboardRoute
   '/install': typeof InstallRoute
   '/more': typeof MoreRoute
   '/pending': typeof PendingRoute
@@ -188,6 +197,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/business'
     | '/customers'
+    | '/dashboard'
     | '/install'
     | '/more'
     | '/pending'
@@ -208,6 +218,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/business'
     | '/customers'
+    | '/dashboard'
     | '/install'
     | '/more'
     | '/pending'
@@ -228,6 +239,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/business'
     | '/customers'
+    | '/dashboard'
     | '/install'
     | '/more'
     | '/pending'
@@ -249,6 +261,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   BusinessRoute: typeof BusinessRoute
   CustomersRoute: typeof CustomersRoute
+  DashboardRoute: typeof DashboardRoute
   InstallRoute: typeof InstallRoute
   MoreRoute: typeof MoreRoute
   PendingRoute: typeof PendingRoute
@@ -299,6 +312,13 @@ declare module '@tanstack/react-router' {
       path: '/customers'
       fullPath: '/customers'
       preLoaderRoute: typeof CustomersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/install': {
@@ -401,6 +421,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   BusinessRoute: BusinessRoute,
   CustomersRoute: CustomersRoute,
+  DashboardRoute: DashboardRoute,
   InstallRoute: InstallRoute,
   MoreRoute: MoreRoute,
   PendingRoute: PendingRoute,
