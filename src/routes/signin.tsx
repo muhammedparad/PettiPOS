@@ -7,8 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AuthLayout, Field } from "@/components/sello/AuthLayout";
 import { errorCode, errorMessage, fieldOf } from "@/lib/errors";
-import { useSession } from "@/lib/hooks/queries";
-import { authService } from "@/lib/services";
+import { useAccountContext, useSession } from "@/lib/hooks/queries";
+import { authService, platformService } from "@/lib/services";
+import { resetLaunchIntro } from "@/components/sello/LaunchIntro";
 
 export const Route = createFileRoute("/signin")({
   head: () => ({
@@ -30,6 +31,7 @@ const emailOk = (e: string) => /^\S+@\S+\.\S+$/.test(e);
 
 function SignIn() {
   const { status, setSession } = useSession();
+  const { data: ctx } = useAccountContext(status !== "signedOut" && status !== "loading");
   const qc = useQueryClient();
   const navigate = useNavigate();
   const search = Route.useSearch();
@@ -42,9 +44,32 @@ function SignIn() {
   const [busy, setBusy] = useState(false);
   const [unconfirmed, setUnconfirmed] = useState(false);
 
+  const routeByContext = (c: Awaited<ReturnType<typeof platformService.accountContext>>) => {
+    if (!c) return;
+    if (c.profile.isSuperAdmin && !c.membership) {
+      navigate({ to: "/admin" });
+      return;
+    }
+    const ap = c.profile.approvalStatus;
+    if (ap === "pending" && !c.profile.isSuperAdmin) {
+      navigate({ to: "/pending" });
+    } else if (ap === "rejected" || ap === "suspended") {
+      navigate({ to: "/account-status" });
+    } else if (!c.membership) {
+      navigate({ to: "/setup" });
+    } else if (c.subscription && ["expired", "suspended", "cancelled"].includes(c.subscription.status)) {
+      navigate({ to: "/account-status" });
+    } else {
+      resetLaunchIntro();
+      navigate({ to: "/sell" });
+    }
+  };
+
   useEffect(() => {
-    if (status === "ready") navigate({ to: "/sell" });
-  }, [status, navigate]);
+    if (status !== "signedOut" && status !== "loading" && ctx) {
+      routeByContext(ctx);
+    }
+  }, [status, ctx]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,7 +88,8 @@ function SignIn() {
       const session = await authService.signIn({ email, password });
       qc.clear();
       setSession(session);
-      navigate({ to: session.membership ? "/sell" : "/setup" });
+      const accountCtx = await platformService.accountContext();
+      routeByContext(accountCtx);
     } catch (err) {
       const code = errorCode(err);
       if (code === "AUTH_EMAIL_NOT_CONFIRMED") {

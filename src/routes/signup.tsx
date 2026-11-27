@@ -1,14 +1,14 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Eye, EyeOff, Loader2, Lock, Mail, MailCheck, User } from "lucide-react";
+import { Eye, EyeOff, Loader2, Lock, Mail, MailCheck, Sparkles, User } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AuthLayout, Field } from "@/components/sello/AuthLayout";
 import { errorCode, errorMessage, fieldOf } from "@/lib/errors";
-import { useSession } from "@/lib/hooks/queries";
-import { authService } from "@/lib/services";
+import { usePublicPlans, useSession } from "@/lib/hooks/queries";
+import { authService, platformService } from "@/lib/services";
 
 export const Route = createFileRoute("/signup")({
   head: () => ({
@@ -21,13 +21,19 @@ export const Route = createFileRoute("/signup")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
+  validateSearch: (s: Record<string, unknown>): { plan?: string | undefined } =>
+    typeof s["plan"] === "string" ? { plan: s["plan"] } : {},
   component: SignUp,
 });
 
 function SignUp() {
   const { setSession } = useSession();
+  const { data: plans } = usePublicPlans();
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const search = Route.useSearch();
+  const selectedPlan = plans?.find((p) => p.slug === search.plan) ?? plans?.[0];
+
   const [f, setF] = useState({ name: "", email: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<Partial<typeof f>>({});
@@ -44,11 +50,23 @@ function SignUp() {
     if (Object.keys(er).length) return;
     setBusy(true);
     try {
-      const res = await authService.signUp({ name: f.name.trim(), email: f.email, password: f.password });
+      const res = await authService.signUp({
+        name: f.name.trim(),
+        email: f.email,
+        password: f.password,
+        planSlug: selectedPlan?.slug ?? search.plan,
+      });
       if (res.needsConfirmation || !res.session) return setSent(true);
       qc.clear();
       setSession(res.session);
-      navigate({ to: res.session.membership ? "/sell" : "/setup" });
+      const ctx = await platformService.accountContext();
+      if (ctx?.profile.isSuperAdmin) {
+        navigate({ to: "/admin" });
+      } else if (ctx?.profile.approvalStatus === "approved") {
+        navigate({ to: res.session.membership ? "/sell" : "/setup" });
+      } else {
+        navigate({ to: "/pending" });
+      }
     } catch (err) {
       const code = errorCode(err);
       const field = fieldOf(err);
@@ -84,9 +102,9 @@ function SignUp() {
   return (
     <AuthLayout
       title="Create Account"
-      subtitle="Start managing your store with PettiPOS."
+      subtitle="Register your shop account to get started."
       panelTitle="Start Selling Today"
-      panelSubtitle="Create your shop account and get your counter running in minutes."
+      panelSubtitle="Select your plan, register your account, and get approved to launch your store."
       panelActionLabel="Sign In"
       panelActionTo="/signin"
       footer={
@@ -98,6 +116,18 @@ function SignUp() {
         </p>
       }
     >
+      {selectedPlan && (
+        <div className="mb-4 flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-xs">
+          <div className="flex items-center gap-2 font-semibold text-emerald-900">
+            <Sparkles className="size-3.5 text-emerald-600" />
+            <span>Plan: {selectedPlan.name}</span>
+          </div>
+          <Link to="/" className="font-medium text-emerald-700 hover:underline">
+            Change
+          </Link>
+        </div>
+      )}
+
       <form onSubmit={submit} className="space-y-4" noValidate>
         <Field label="Your Name" error={errors.name}>
           <div className="group relative flex items-center">

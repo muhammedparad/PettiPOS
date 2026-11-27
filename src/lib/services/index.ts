@@ -6,8 +6,10 @@ import * as shop from "@/lib/api/shop.functions";
 import * as catalog from "@/lib/api/catalog.functions";
 import * as customers from "@/lib/api/customers.functions";
 import * as sales from "@/lib/api/sales.functions";
+import * as platform from "@/lib/api/platform.functions";
 
 export type { SessionInfo } from "@/lib/api/auth.functions";
+export type { UpsertPlanInput } from "@/lib/api/platform.functions";
 export type { CheckoutInput, ListSalesInput } from "@/lib/api/sales.functions";
 export type {
   SaveProductInput,
@@ -20,7 +22,7 @@ export type { CustomerInput } from "@/lib/api/customers.functions";
 
 export const authService = {
   session: () => unwrap(auth.getSessionFn()),
-  signUp: (data: { name: string; email: string; password: string }) =>
+  signUp: (data: { name: string; email: string; password: string; planSlug?: string | undefined }) =>
     unwrap(auth.signUpFn({ data })),
   signIn: (data: { email: string; password: string }) => unwrap(auth.signInFn({ data })),
   signOut: () => unwrap(auth.signOutFn()),
@@ -107,4 +109,31 @@ export const reportService = {
 export const importExportService = {
   importProducts: (data: catalog.ImportInput) => unwrap(catalog.importProductsFn({ data })),
   exportProducts: () => unwrap(catalog.exportProductsFn()),
+};
+
+export const platformService = {
+  publicPlans: () => unwrap(platform.getPublicPlansFn()),
+  accountContext: () => unwrap(platform.getAccountContextFn()),
+  registerIntent: (data: { planSlug?: string | undefined; fullName?: string | undefined }) =>
+    unwrap(platform.registerAccountIntentFn({ data })),
+  activateInitialSubscription: (shopId: string) =>
+    unwrap(platform.activateInitialSubscriptionFn({ data: { shopId } })),
+  adminListRegistrations: () => unwrap(platform.adminListRegistrationsFn()),
+  adminReviewUser: (data: {
+    userId: string;
+    decision: "approve" | "reject" | "suspend" | "reactivate";
+    reason?: string | undefined;
+  }) => unwrap(platform.adminReviewUserFn({ data })),
+  adminListPlans: () => unwrap(platform.adminListPlansFn()),
+  adminUpsertPlan: (data: platform.UpsertPlanInput) =>
+    unwrap(platform.adminUpsertPlanFn({ data })),
+  adminListSubscriptions: () => unwrap(platform.adminListSubscriptionsFn()),
+  adminUpdateSubscription: (data: {
+    shopId: string;
+    planId: string;
+    status: "free" | "trial" | "pending" | "active" | "expired" | "cancelled" | "suspended";
+    reason?: string | undefined;
+  }) => unwrap(platform.adminUpdateSubscriptionFn({ data })),
+  adminListAuditLogs: (limit?: number) =>
+    unwrap(platform.adminListAuditLogsFn({ data: limit ? { limit } : {} })),
 };

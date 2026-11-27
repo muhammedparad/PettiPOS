@@ -1,0 +1,19 @@
+{
+  "name": "PettiPOS",
+  "short_name": "PettiPOS",
+  "description": "Your shop. Your sales. Simplified. Modern point of sale for small retail shops.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#041a0f",
+  "background_color": "#041a0f",
+  "icons": [
+    {
+      "src": "/pettipos-logo.png",
+      "sizes": "756x757",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

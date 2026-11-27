@@ -3,9 +3,10 @@ import { ScanLine, Package, Receipt, Users, Menu, WifiOff } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/errors";
-import { useSession } from "@/lib/hooks/queries";
+import { useAccountContext, useSession } from "@/lib/hooks/queries";
 import { useOffline } from "@/lib/state/offline";
 import { cn } from "@/lib/utils";
+import { LaunchIntroGate } from "./LaunchIntro";
 import { Logo, LogoMark } from "./Logo";
 
 const nav = [
@@ -18,20 +19,40 @@ const nav = [
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { status, user, shop, error, refetch } = useSession();
+  const { data: accountCtx } = useAccountContext(status !== "signedOut" && status !== "loading");
   const { online, pending } = useOffline();
   const navigate = useNavigate();
   const path = useRouterState({ select: (s) => s.location.pathname });
 
-  // UX redirect only — every server function independently requires a valid session and shop.
+  // UX redirect only — every server function independently requires a valid session, approval, and shop.
   useEffect(() => {
-    if (status === "signedOut") navigate({ to: "/" });
-    else if (status === "needsShop") navigate({ to: "/setup" });
-  }, [status, navigate]);
+    if (status === "signedOut") {
+      navigate({ to: "/signin" });
+      return;
+    }
+    if (accountCtx) {
+      const approval = accountCtx.profile.approvalStatus;
+      if (approval === "pending" && !accountCtx.profile.isSuperAdmin) {
+        navigate({ to: "/pending" });
+        return;
+      }
+      if (approval === "rejected" || approval === "suspended") {
+        navigate({ to: "/account-status" });
+        return;
+      }
+      const subStatus = accountCtx.subscription?.status;
+      if (subStatus === "expired" || subStatus === "suspended" || subStatus === "cancelled") {
+        navigate({ to: "/account-status" });
+        return;
+      }
+    }
+    if (status === "needsShop") navigate({ to: "/setup" });
+  }, [status, accountCtx, navigate]);
 
   if (status === "error" && !user) {
     return (
       <div className="grid min-h-screen place-items-center bg-background">
-        <EmptyState icon={WifiOff} title="Can't reach SELLO" text={errorMessage(error)} action={<Button onClick={() => refetch()}>Try again</Button>} />
+        <EmptyState icon={WifiOff} title="Can't reach PettiPOS" text={errorMessage(error)} action={<Button onClick={() => refetch()}>Try again</Button>} />
       </div>
     );
   }
@@ -40,6 +61,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen bg-background">
+      <LaunchIntroGate />
       {/* Tablet rail + desktop sidebar */}
       <aside className="sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-sidebar print:hidden md:flex md:w-20 lg:w-60">
         <div className="flex h-16 items-center px-5 lg:px-5">

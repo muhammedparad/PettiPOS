@@ -1,25 +1,41 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
-import { AnimatedLogoMark, LogoMark } from "@/components/sello/Logo";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import {
-  ShopfrontComposition,
-  BillingComposition,
-  AnalyticsComposition,
-} from "@/components/sello/OnboardingIllustrations";
-import { useSession } from "@/lib/hooks/queries";
+  ArrowRight,
+  BarChart3,
+  Check,
+  ChevronDown,
+  CreditCard,
+  Menu,
+  Package,
+  Receipt,
+  ScanLine,
+  ShieldCheck,
+  Smartphone,
+  Store,
+  Users,
+  X,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { AnimatedLogoMark, Logo } from "@/components/sello/Logo";
+import { resetLaunchIntro } from "@/components/sello/LaunchIntro";
+import { useAccountContext, usePublicPlans, useSession } from "@/lib/hooks/queries";
+import type { Plan } from "@/lib/domain/types";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "PettiPOS — Run Your Store Effortlessly" },
+      { title: "PettiPOS — Your shop. Your sales. Simplified." },
       {
         name: "description",
         content:
-          "A simple and powerful POS to manage sales, inventory, and more.",
+          "PettiPOS helps small businesses manage daily sales, products, customers, and shop operations without unnecessary complexity.",
       },
-      { property: "og:title", content: "PettiPOS" },
-      { property: "og:description", content: "Sell in seconds. Stay in control." },
+      { property: "og:title", content: "PettiPOS — Your shop. Your sales. Simplified." },
+      {
+        property: "og:description",
+        content: "Fast billing, inventory, customers, and digital receipts for small retail shops.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -27,403 +43,586 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const SLIDES = [
+const FEATURES = [
   {
-    step: "01",
-    label: "Storefront",
-    title: "Run Your Store Effortlessly",
-    description:
-      "A simple and powerful POS to manage sales, inventory, and more.",
-    Illustration: ShopfrontComposition,
+    icon: ScanLine,
+    title: "Fast billing & checkout",
+    description: "Tap products, scan barcodes, apply discounts, and complete sales in seconds.",
   },
   {
-    step: "02",
-    label: "Billing",
-    title: "Faster Sales & Billing",
-    description:
-      "Create bills, accept payments, and keep your customers happy.",
-    Illustration: BillingComposition,
+    icon: Package,
+    title: "Product & inventory management",
+    description: "Organize categories, variants, and optional stock tracking with automatic updates.",
   },
   {
-    step: "03",
-    label: "Insights",
-    title: "Stay in Control",
-    description:
-      "Track inventory, view reports, and grow your business with real insights.",
-    Illustration: AnalyticsComposition,
+    icon: Receipt,
+    title: "Sales history & refunds",
+    description: "Look up any past bill, inspect line items, and process clean, audited refunds.",
+  },
+  {
+    icon: Users,
+    title: "Customer management",
+    description: "Keep customer profiles, purchase history, and outstanding balances in one place.",
+  },
+  {
+    icon: CreditCard,
+    title: "Payment recording",
+    description: "Accept cash, UPI, card, or store credit and record partial payments effortlessly.",
+  },
+  {
+    icon: BarChart3,
+    title: "Digital receipts & insights",
+    description: "Share instant digital receipt links via QR and review daily sales summaries.",
+  },
+];
+
+const SHOWCASE_TABS = [
+  {
+    id: "sell",
+    label: "Sell Counter",
+    icon: ScanLine,
+    headline: "Built for fast counter checkout",
+    points: [
+      "Quick product grid with instant search & barcode scan",
+      "Slide-out cart with quantity controls & discount support",
+      "Cash, UPI, Card, and Credit payment recording",
+    ],
+  },
+  {
+    id: "products",
+    label: "Products",
+    icon: Package,
+    headline: "Clean catalog & stock control",
+    points: [
+      "Categories, variants, and barcode support",
+      "Optional per-product stock tracking",
+      "Bulk CSV import and export",
+    ],
+  },
+  {
+    id: "sales",
+    label: "Sales History",
+    icon: Receipt,
+    headline: "Every bill searchable & auditable",
+    points: [
+      "Filter by date, payment status, or customer",
+      "One-tap digital receipt sharing & 80mm thermal print",
+      "Controlled refunds with optional restock",
+    ],
+  },
+  {
+    id: "customers",
+    label: "Customers",
+    icon: Users,
+    headline: "Know your regular buyers",
+    points: [
+      "Track total spent, visit count, and credit balances",
+      "Record repayments directly against customer accounts",
+      "Attach customers to any sale in one tap",
+    ],
   },
 ] as const;
 
-const ONBOARDED_KEY = "pettipos_has_onboarded";
+const FAQS = [
+  {
+    q: "How do I get started with PettiPOS?",
+    a: "Choose a plan, create your account, and wait for Super Admin verification. Once approved, a quick 3-step setup configures your shop and currency so you can start selling right away.",
+  },
+  {
+    q: "What types of shops does PettiPOS support?",
+    a: "PettiPOS is built for small retail shops including grocery, clothing, electronics, pharmacy, stationery, footwear, and general retail counters.",
+  },
+  {
+    q: "Can I install PettiPOS as an app on my phone or PC?",
+    a: "Yes. After shop setup, you can install PettiPOS directly as a Progressive Web App (PWA) on Android, iOS, or desktop, or continue using it in your browser.",
+  },
+  {
+    q: "How do pricing and trials work?",
+    a: "Plans are managed transparently. Free plans let you start immediately with core limits, while paid plans include their configured trial period before billing is required.",
+  },
+  {
+    q: "Is my shop data safe if my plan expires or I cancel?",
+    a: "Yes. Your products, sales history, and customer records are safely preserved and isolated per shop with Postgres Row-Level Security.",
+  },
+];
+
+function formatPrice(plan: Plan) {
+  if (plan.billingCycle === "free" || plan.priceAmount === 0) return "Free";
+  const sym = plan.currency === "INR" ? "₹" : plan.currency === "USD" ? "$" : `${plan.currency} `;
+  return `${sym}${plan.priceAmount}`;
+}
 
 function Index() {
   const { status } = useSession();
+  const signedIn = status !== "signedOut" && status !== "loading";
+  const { data: ctx } = useAccountContext(signedIn);
+  const { data: plans, isLoading: plansLoading } = usePublicPlans();
   const navigate = useNavigate();
 
-  const [phase, setPhase] = useState<"splash" | "exiting-splash" | "onboarding" | "exiting-onboarding">("splash");
-  const [slide, setSlide] = useState(0);
-  const [direction, setDirection] = useState<"forward" | "backward">("forward");
-  const touchStartX = useRef<number | null>(null);
-  const touchStartY = useRef<number | null>(null);
+  const [mobileMenu, setMobileMenu] = useState(false);
+  const [activeTab, setActiveTab] = useState<(typeof SHOWCASE_TABS)[number]["id"]>("sell");
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  const signedIn = status === "ready" || status === "needsShop";
-
+  // Returning / authorized users never see the marketing page:
+  // App Launch -> Session Validation -> Access Validation -> Logo Intro -> POS
   useEffect(() => {
-    if (signedIn) {
+    if (!signedIn || !ctx) return undefined;
+    const ap = ctx.profile.approvalStatus;
+    if (ctx.profile.isSuperAdmin && !ctx.membership) {
+      navigate({ to: "/admin" });
+      return undefined;
+    }
+    if (ap === "pending" && !ctx.profile.isSuperAdmin) {
+      navigate({ to: "/pending" });
+      return undefined;
+    } else if (ap === "rejected" || ap === "suspended") {
+      navigate({ to: "/account-status" });
+      return undefined;
+    } else if (!ctx.membership) {
+      navigate({ to: "/setup" });
+      return undefined;
+    } else if (ctx.subscription && ["expired", "suspended", "cancelled"].includes(ctx.subscription.status)) {
+      navigate({ to: "/account-status" });
+      return undefined;
+    } else {
       const t = setTimeout(() => {
-        navigate({ to: status === "ready" ? "/sell" : "/setup" });
+        resetLaunchIntro();
+        navigate({ to: "/sell" });
       }, 1500);
       return () => clearTimeout(t);
     }
+  }, [signedIn, ctx, navigate]);
 
-    const seenOnboarding =
-      typeof window !== "undefined" && localStorage.getItem(ONBOARDED_KEY) === "true";
-
-    // Stage 1-5 (~2500ms) -> Stage 6 smooth transition (450ms)
-    const splashTimer = setTimeout(() => {
-      if (seenOnboarding) {
-        navigate({ to: "/signin" });
-      } else {
-        setPhase("exiting-splash");
-        setTimeout(() => setPhase("onboarding"), 450);
-      }
-    }, 2800);
-
-    return () => clearTimeout(splashTimer);
-  }, [signedIn, status, navigate]);
-
-  const finishOnboarding = () => {
-    try {
-      localStorage.setItem(ONBOARDED_KEY, "true");
-    } catch {
-      // ignore storage errors
-    }
-    setPhase("exiting-onboarding");
-    setTimeout(() => {
-      navigate({ to: "/signin" });
-    }, 300);
-  };
-
-  const goToSlide = (target: number) => {
-    if (target === slide || target < 0 || target >= SLIDES.length) return;
-    setDirection(target > slide ? "forward" : "backward");
-    setSlide(target);
-  };
-
-  const handleNext = () => {
-    if (slide < SLIDES.length - 1) {
-      goToSlide(slide + 1);
-    } else {
-      finishOnboarding();
-    }
-  };
-
-  const handlePrev = () => {
-    if (slide > 0) goToSlide(slide - 1);
-  };
-
-  useEffect(() => {
-    if (phase !== "onboarding") return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") handleNext();
-      else if (e.key === "ArrowLeft") handlePrev();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
-
-  // ----------------------------------------------------
-  // STAGE 1–6: SIGNATURE PETTIPOS LOGO LAUNCH ANIMATION
-  // ----------------------------------------------------
-  if (phase === "splash" || phase === "exiting-splash") {
+  // Persistent Logo Intro for authenticated users on entry
+  if (signedIn) {
     return (
-      <div
-        className={`relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-hidden bg-[#041a0f] text-white select-none transition-all duration-400 ease-out ${
-          phase === "exiting-splash" ? "opacity-0 scale-95" : "opacity-100 scale-100"
-        }`}
-      >
-        <div className="relative z-10 flex flex-col items-center text-center">
-          <AnimatedLogoMark size={102} />
-
-          {/* Stage 5: PettiPOS wordmark reveals smoothly */}
-          <div
-            className="mt-6 flex items-baseline tracking-tight"
-            style={{
-              opacity: 0,
-              animation: "rise 650ms cubic-bezier(0.22, 1, 0.36, 1) 1850ms forwards",
-            }}
-          >
-            <span className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
-              Petti<span className="text-[#a3e635]">POS</span>
-            </span>
-          </div>
+      <div className="flex min-h-[100dvh] w-full flex-col items-center justify-center bg-[#041a0f] text-white select-none">
+        <AnimatedLogoMark size={96} />
+        <div
+          className="mt-6 flex items-baseline tracking-tight"
+          style={{
+            opacity: 0,
+            animation: "rise 550ms cubic-bezier(0.22, 1, 0.36, 1) 1050ms forwards",
+          }}
+        >
+          <span className="text-3xl font-extrabold tracking-tight text-white">
+            Petti<span className="text-[#a3e635]">POS</span>
+          </span>
         </div>
       </div>
     );
   }
 
-  const current = SLIDES[slide] ?? SLIDES[0];
-  const CurrentIllustration = current.Illustration;
-  const slideAnim = direction === "forward" ? "animate-slide-right" : "animate-slide-left";
-  const isLast = slide === SLIDES.length - 1;
+  const currentTab = SHOWCASE_TABS.find((t) => t.id === activeTab) ?? SHOWCASE_TABS[0];
 
   return (
-    <div
-      className={`min-h-[100dvh] w-full bg-[#041a0f] text-white select-none transition-opacity duration-300 ${
-        phase === "exiting-onboarding" ? "opacity-0" : "opacity-100"
-      }`}
-      onTouchStart={(e) => {
-        touchStartX.current = e.touches[0]?.clientX ?? null;
-        touchStartY.current = e.touches[0]?.clientY ?? null;
-      }}
-      onTouchEnd={(e) => {
-        if (touchStartX.current === null || touchStartY.current === null) return;
-        const dx = (e.changedTouches[0]?.clientX ?? 0) - touchStartX.current;
-        const dy = (e.changedTouches[0]?.clientY ?? 0) - touchStartY.current;
-        if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 42) {
-          if (dx < 0) handleNext();
-          else handlePrev();
-        }
-        touchStartX.current = null;
-        touchStartY.current = null;
-      }}
-    >
-      {/* =================================================================
-          MOBILE VIEW (< 768px): Dedicated compact full-screen mobile flow
-      ================================================================= */}
-      <div className="flex md:hidden min-h-[100dvh] flex-col justify-between px-6 pt-6 pb-9">
-        <header className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <LogoMark size={38} />
-            <span className="text-base font-bold tracking-tight text-white">
-              Petti<span className="text-[#a3e635]">POS</span>
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={finishOnboarding}
-            className="rounded-full px-4 py-2 text-sm font-medium text-emerald-100/80 hover:text-white hover:bg-white/10 active:scale-95 transition-all"
-          >
-            Skip
-          </button>
-        </header>
+    <div className="min-h-screen bg-white text-slate-900">
+      {/* ===================================================================
+          1. NAVIGATION
+      =================================================================== */}
+      <header className="sticky top-0 z-40 border-b border-emerald-950/10 bg-[#041a0f]/95 text-white backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+          <Link to="/" className="flex items-center">
+            <Logo markSize={34} textSize="text-lg" />
+          </Link>
 
-        <main className="flex flex-1 flex-col items-center justify-center py-4">
-          <div key={`m-art-${slide}`} className={`flex items-center justify-center ${slideAnim}`}>
-            <CurrentIllustration />
-          </div>
+          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-emerald-100/80">
+            <a href="#features" className="hover:text-white transition-colors">Features</a>
+            <a href="#how-it-works" className="hover:text-white transition-colors">How It Works</a>
+            <a href="#pricing" className="hover:text-white transition-colors">Pricing</a>
+            <a href="#about" className="hover:text-white transition-colors">About</a>
+          </nav>
 
-          <div key={`m-txt-${slide}`} className="w-full max-w-[340px] mt-7 text-left animate-rise">
-            <h1 className="text-[28px] font-extrabold tracking-tight text-white leading-[1.18]">
-              {current.title}
-            </h1>
-            <p className="mt-3 text-[15px] text-emerald-100/80 leading-relaxed">
-              {current.description}
-            </p>
-          </div>
-        </main>
-
-        <footer className="flex items-center justify-between pt-3">
-          <div className="flex items-center gap-2.5" aria-label="Progress">
-            {SLIDES.map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                onClick={() => goToSlide(i)}
-                aria-label={`Slide ${i + 1}`}
-                className={`h-2.5 rounded-full transition-all duration-300 ${
-                  i === slide
-                    ? "w-8 bg-[#a3e635] shadow-[0_0_10px_rgba(163,230,53,0.45)]"
-                    : "w-2.5 bg-emerald-800/80 hover:bg-emerald-700"
-                }`}
-              />
-            ))}
+          <div className="hidden md:flex items-center gap-3">
+            <Button asChild variant="ghost" className="text-emerald-100 hover:text-white hover:bg-white/10">
+              <Link to="/signin">Sign In</Link>
+            </Button>
+            <Button asChild className="rounded-full bg-[#a3e635] hover:bg-[#bef264] text-[#041a0f] font-semibold px-5">
+              <Link to="/signup">Start Free</Link>
+            </Button>
           </div>
 
           <button
             type="button"
-            onClick={handleNext}
-            aria-label={isLast ? "Get Started" : "Next Slide"}
-            className="flex h-13 items-center justify-center gap-2 rounded-full bg-[#a3e635] px-6 text-[#041a0f] font-semibold text-[15px] shadow-[0_4px_20px_rgba(163,230,53,0.38)] hover:bg-[#bef264] active:scale-95 transition-all"
+            onClick={() => setMobileMenu((v) => !v)}
+            aria-label="Toggle menu"
+            className="md:hidden p-2 rounded-lg text-emerald-100 hover:bg-white/10"
           >
-            {isLast && <span>Get Started</span>}
-            <ArrowRight className="size-5" strokeWidth={2.5} />
+            {mobileMenu ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
-        </footer>
-      </div>
+        </div>
 
-      {/* =================================================================
-          TABLET VIEW (768px - 1023px): Balanced tablet presentation
-      ================================================================= */}
-      <div className="hidden md:flex lg:hidden min-h-screen flex-col justify-between px-10 py-8">
-        <header className="flex items-center justify-between max-w-2xl mx-auto w-full">
-          <div className="flex items-center gap-2.5">
-            <LogoMark size={34} />
-            <span className="text-base font-bold tracking-tight text-white">
-              Petti<span className="text-[#a3e635]">POS</span>
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={finishOnboarding}
-            className="rounded-full px-4 py-1.5 text-sm font-medium text-emerald-100/80 hover:text-white hover:bg-white/10 active:scale-95 transition-all"
-          >
-            Skip
-          </button>
-        </header>
-
-        <main className="flex-1 flex flex-col items-center justify-center max-w-lg mx-auto w-full py-8 text-center">
-          <div
-            key={`t-art-${slide}`}
-            className={`flex items-center justify-center rounded-3xl bg-[#072918]/80 border border-emerald-500/15 p-8 shadow-xl ${slideAnim}`}
-          >
-            <CurrentIllustration />
-          </div>
-
-          <div key={`t-txt-${slide}`} className="mt-8 animate-rise">
-            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#a3e635]">
-              {current.step} · {current.label}
-            </span>
-            <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white">
-              {current.title}
-            </h1>
-            <p className="mt-3 text-base text-emerald-100/75 leading-relaxed max-w-md mx-auto">
-              {current.description}
-            </p>
-          </div>
-        </main>
-
-        <footer className="flex items-center justify-between max-w-2xl mx-auto w-full pt-4">
-          <button
-            type="button"
-            onClick={handlePrev}
-            disabled={slide === 0}
-            className="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium text-emerald-100/80 hover:text-white hover:bg-white/10 disabled:opacity-0 disabled:pointer-events-none transition-all"
-          >
-            <ArrowLeft className="size-4" />
-            Back
-          </button>
-
-          <div className="flex items-center gap-2">
-            {SLIDES.map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                onClick={() => goToSlide(i)}
-                aria-label={`Slide ${i + 1}`}
-                className={`h-2.5 rounded-full transition-all duration-300 ${
-                  i === slide
-                    ? "w-8 bg-[#a3e635] shadow-[0_0_12px_rgba(163,230,53,0.45)]"
-                    : "w-2.5 bg-emerald-800/80 hover:bg-emerald-700"
-                }`}
-              />
-            ))}
-          </div>
-
-          <button
-            type="button"
-            onClick={handleNext}
-            className="inline-flex items-center gap-2 rounded-full bg-[#a3e635] px-6 py-3 text-sm font-semibold text-[#041a0f] shadow-[0_4px_20px_rgba(163,230,53,0.38)] hover:bg-[#bef264] active:scale-95 transition-all"
-          >
-            <span>{isLast ? "Get Started" : "Next"}</span>
-            <ArrowRight className="size-4" strokeWidth={2.5} />
-          </button>
-        </footer>
-      </div>
-
-      {/* =================================================================
-          DESKTOP / PC VIEW (>= 1024px): True widescreen two-column layout
-      ================================================================= */}
-      <div className="hidden lg:grid lg:grid-cols-12 min-h-screen w-full">
-        {/* Left Column: Editorial Content & Stepper */}
-        <div className="col-span-6 flex flex-col justify-between px-14 xl:px-20 py-12 bg-[#041a0f]">
-          <header className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <LogoMark size={38} />
-              <span className="text-xl font-bold tracking-tight text-white">
-                Petti<span className="text-[#a3e635]">POS</span>
-              </span>
+        {mobileMenu && (
+          <div className="md:hidden border-t border-emerald-800/60 bg-[#041a0f] px-4 py-4 space-y-3 text-sm">
+            <a href="#features" onClick={() => setMobileMenu(false)} className="block py-1.5 text-emerald-100">Features</a>
+            <a href="#how-it-works" onClick={() => setMobileMenu(false)} className="block py-1.5 text-emerald-100">How It Works</a>
+            <a href="#pricing" onClick={() => setMobileMenu(false)} className="block py-1.5 text-emerald-100">Pricing</a>
+            <a href="#about" onClick={() => setMobileMenu(false)} className="block py-1.5 text-emerald-100">About</a>
+            <div className="pt-2 flex gap-2">
+              <Button asChild variant="outline" className="flex-1 border-emerald-700 bg-transparent text-white">
+                <Link to="/signin">Sign In</Link>
+              </Button>
+              <Button asChild className="flex-1 bg-[#a3e635] text-[#041a0f] font-semibold">
+                <Link to="/signup">Start Free</Link>
+              </Button>
             </div>
-            <button
-              type="button"
-              onClick={finishOnboarding}
-              className="rounded-full px-4 py-2 text-sm font-medium text-emerald-100/70 hover:text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
-            >
-              Skip intro
-            </button>
-          </header>
+          </div>
+        )}
+      </header>
 
-          <main className="my-auto max-w-md py-10">
-            {/* Step Tabs */}
-            <div className="flex items-center gap-3 mb-8">
-              {SLIDES.map((s, i) => (
-                <button
-                  key={s.step}
-                  type="button"
-                  onClick={() => goToSlide(i)}
-                  className={`flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
-                    i === slide
-                      ? "bg-[#a3e635] text-[#041a0f] shadow-[0_0_16px_rgba(163,230,53,0.3)]"
-                      : "bg-emerald-950/80 text-emerald-200/70 border border-emerald-800/60 hover:text-white"
-                  }`}
-                >
-                  <span>{s.step}</span>
-                  <span>{s.label}</span>
-                </button>
-              ))}
+      {/* ===================================================================
+          2. HERO SECTION
+      =================================================================== */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#041a0f] via-[#062a18] to-[#083820] text-white">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-16 sm:py-24 grid lg:grid-cols-12 gap-12 items-center">
+          <div className="lg:col-span-6 space-y-6">
+            <div className="inline-flex items-center gap-2 rounded-full bg-emerald-900/70 border border-emerald-500/30 px-3.5 py-1 text-xs font-semibold text-[#bef264]">
+              <Store className="size-3.5" />
+              <span>Built for modern small retail shops</span>
             </div>
 
-            <div key={`d-txt-${slide}`} className="animate-rise min-h-[150px]">
-              <h1 className="text-4xl xl:text-5xl font-extrabold tracking-tight text-white leading-[1.12]">
-                {current.title}
-              </h1>
-              <p className="mt-4 text-base xl:text-lg text-emerald-100/75 leading-relaxed">
-                {current.description}
+            <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight leading-[1.08]">
+              Your shop. Your sales.{" "}
+              <span className="text-[#a3e635]">Simplified.</span>
+            </h1>
+
+            <p className="text-base sm:text-lg text-emerald-100/80 leading-relaxed max-w-xl">
+              PettiPOS helps small businesses manage daily sales, products, customers, and shop operations without unnecessary complexity.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <Button asChild size="xl" className="rounded-full bg-[#a3e635] hover:bg-[#bef264] text-[#041a0f] font-bold px-8">
+                <Link to="/signup">
+                  Start Free
+                  <ArrowRight className="size-4" />
+                </Link>
+              </Button>
+              <Button asChild size="xl" variant="outline" className="rounded-full border-emerald-600/70 bg-transparent text-white hover:bg-white/10 px-7">
+                <a href="#features">Explore Features</a>
+              </Button>
+            </div>
+          </div>
+
+          {/* Live POS Architecture Preview */}
+          <div className="lg:col-span-6">
+            <div className="rounded-3xl border border-emerald-500/25 bg-[#052113]/90 p-5 sm:p-6 shadow-2xl">
+              <div className="flex items-center justify-between border-b border-emerald-800/60 pb-3.5 mb-4">
+                <Logo markSize={26} textSize="text-sm" />
+                <span className="text-xs font-medium text-[#a3e635] bg-emerald-950 px-2.5 py-1 rounded-full">
+                  Counter Ready
+                </span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                {[
+                  { name: "Cotton T-Shirt", price: "₹499" },
+                  { name: "Running Shoes", price: "₹1,499" },
+                  { name: "Denim Jacket", price: "₹1,899" },
+                  { name: "Canvas Cap", price: "₹299" },
+                  { name: "Leather Belt", price: "₹650" },
+                  { name: "Socks Pack", price: "₹199" },
+                ].map((item) => (
+                  <div key={item.name} className="rounded-xl bg-[#09321e] border border-emerald-700/40 p-3">
+                    <p className="text-xs font-medium text-emerald-100 truncate">{item.name}</p>
+                    <p className="mt-1 text-sm font-bold text-[#a3e635] tabular">{item.price}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-4 flex items-center justify-between rounded-xl bg-[#a3e635] px-4 py-3 text-[#041a0f]">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-wider opacity-75">Current Bill</p>
+                  <p className="text-base font-extrabold tabular">3 items · ₹2,197</p>
+                </div>
+                <span className="rounded-full bg-[#041a0f] text-[#a3e635] px-3.5 py-1.5 text-xs font-bold">
+                  Charge →
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===================================================================
+          3. FEATURES
+      =================================================================== */}
+      <section id="features" className="py-20 bg-slate-50">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="max-w-2xl">
+            <span className="text-xs font-bold uppercase tracking-widest text-emerald-700">Capabilities</span>
+            <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+              Everything your shop counter needs
+            </h2>
+            <p className="mt-3 text-slate-600">
+              Practical, fast tools designed for daily retail operations — zero clutter.
+            </p>
+          </div>
+
+          <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {FEATURES.map((f) => {
+              const Icon = f.icon;
+              return (
+                <div key={f.title} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+                  <div className="grid size-11 place-items-center rounded-xl bg-emerald-100 text-emerald-800">
+                    <Icon className="size-5" />
+                  </div>
+                  <h3 className="mt-4 text-lg font-bold text-slate-900">{f.title}</h3>
+                  <p className="mt-2 text-sm text-slate-600 leading-relaxed">{f.description}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ===================================================================
+          4. HOW IT WORKS
+      =================================================================== */}
+      <section id="how-it-works" className="py-20 bg-white">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="text-center max-w-2xl mx-auto">
+            <span className="text-xs font-bold uppercase tracking-widest text-emerald-700">How It Works</span>
+            <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+              From signup to your first sale in minutes
+            </h2>
+          </div>
+
+          <div className="mt-12 grid md:grid-cols-3 gap-6">
+            {[
+              { step: "01", title: "Create your shop", desc: "Register, get verified, and set your shop name, currency, and preferences." },
+              { step: "02", title: "Add your products", desc: "Add items manually or import via CSV with optional stock and barcode tracking." },
+              { step: "03", title: "Start selling & tracking", desc: "Bill customers in seconds, share digital receipts, and monitor daily insights." },
+            ].map((item) => (
+              <div key={item.step} className="rounded-2xl border border-emerald-100 bg-emerald-50/40 p-6">
+                <span className="inline-flex rounded-full bg-[#062d1b] px-3 py-1 text-xs font-bold text-[#a3e635]">
+                  Step {item.step}
+                </span>
+                <h3 className="mt-4 text-lg font-bold text-slate-900">{item.title}</h3>
+                <p className="mt-2 text-sm text-slate-600 leading-relaxed">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ===================================================================
+          5. PRODUCT SHOWCASE
+      =================================================================== */}
+      <section className="py-20 bg-[#041a0f] text-white">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-widest text-[#a3e635]">Product Tour</span>
+              <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight">
+                Built for speed at the counter
+              </h2>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {SHOWCASE_TABS.map((t) => {
+                const Icon = t.icon;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setActiveTab(t.id)}
+                    className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                      activeTab === t.id
+                        ? "bg-[#a3e635] text-[#041a0f]"
+                        : "bg-emerald-950 text-emerald-100/80 border border-emerald-800/60 hover:text-white"
+                    }`}
+                  >
+                    <Icon className="size-3.5" />
+                    {t.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="mt-10 rounded-3xl border border-emerald-800/60 bg-[#072918] p-8 grid md:grid-cols-12 gap-8 items-center">
+            <div className="md:col-span-7 space-y-4">
+              <h3 className="text-2xl font-bold text-white">{currentTab.headline}</h3>
+              <ul className="space-y-3">
+                {currentTab.points.map((pt) => (
+                  <li key={pt} className="flex items-start gap-2.5 text-sm text-emerald-100/85">
+                    <Check className="size-4 text-[#a3e635] shrink-0 mt-0.5" />
+                    <span>{pt}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="md:col-span-5 flex items-center justify-center">
+              <div className="w-full rounded-2xl bg-[#041a0f] border border-emerald-700/40 p-6 text-center">
+                <currentTab.icon className="size-10 text-[#a3e635] mx-auto" />
+                <p className="mt-3 text-sm font-semibold text-white">{currentTab.label} Module</p>
+                <p className="mt-1 text-xs text-emerald-200/70">
+                  Included in PettiPOS web & installable PWA
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===================================================================
+          6. PRICING (Sourced directly from backend plans table)
+      =================================================================== */}
+      <section id="pricing" className="py-20 bg-slate-50">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="text-center max-w-2xl mx-auto">
+            <span className="text-xs font-bold uppercase tracking-widest text-emerald-700">Plans & Pricing</span>
+            <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+              Simple, transparent plans
+            </h2>
+            <p className="mt-3 text-slate-600">
+              Select a plan to begin registration. Plans and limits are enforced directly by your shop subscription.
+            </p>
+          </div>
+
+          <div className="mt-12 grid md:grid-cols-3 gap-6">
+            {plansLoading
+              ? [1, 2, 3].map((k) => (
+                  <div key={k} className="h-80 rounded-3xl border border-slate-200 bg-white animate-pulse p-6" />
+                ))
+              : (plans ?? []).map((plan, idx) => {
+                  const featured = idx === 1;
+                  return (
+                    <div
+                      key={plan.id}
+                      className={`rounded-3xl p-7 flex flex-col justify-between transition-shadow ${
+                        featured
+                          ? "bg-[#041a0f] text-white border-2 border-[#a3e635] shadow-xl"
+                          : "bg-white text-slate-900 border border-slate-200 shadow-xs"
+                      }`}
+                    >
+                      <div>
+                        <div className="flex items-center justify-between">
+                          <h3 className="text-lg font-bold">{plan.name}</h3>
+                          {plan.trialDays > 0 && (
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                                featured ? "bg-[#a3e635] text-[#041a0f]" : "bg-emerald-100 text-emerald-800"
+                              }`}
+                            >
+                              {plan.trialDays}-day trial
+                            </span>
+                          )}
+                        </div>
+
+                        <p className={`mt-2 text-sm ${featured ? "text-emerald-100/75" : "text-slate-500"}`}>
+                          {plan.description}
+                        </p>
+
+                        <div className="mt-5 flex items-baseline gap-1.5">
+                          <span className="text-4xl font-extrabold tabular">{formatPrice(plan)}</span>
+                          {plan.billingCycle !== "free" && (
+                            <span className={`text-sm ${featured ? "text-emerald-200/70" : "text-slate-500"}`}>
+                              / {plan.billingCycle}
+                            </span>
+                          )}
+                        </div>
+
+                        <ul className="mt-6 space-y-2.5 text-sm">
+                          {(plan.features ?? []).map((feat) => (
+                            <li key={feat} className="flex items-start gap-2.5">
+                              <Check className={`size-4 shrink-0 mt-0.5 ${featured ? "text-[#a3e635]" : "text-emerald-600"}`} />
+                              <span>{feat}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <Button
+                        asChild
+                        size="xl"
+                        className={`mt-8 w-full rounded-xl font-semibold ${
+                          featured
+                            ? "bg-[#a3e635] hover:bg-[#bef264] text-[#041a0f]"
+                            : "bg-[#062d1b] hover:bg-[#041d11] text-white"
+                        }`}
+                      >
+                        <Link to="/signup" search={{ plan: plan.slug }}>
+                          {plan.priceAmount === 0 ? "Start Free" : `Choose ${plan.name}`}
+                        </Link>
+                      </Button>
+                    </div>
+                  );
+                })}
+          </div>
+        </div>
+      </section>
+
+      {/* ===================================================================
+          7. ABOUT & FAQ
+      =================================================================== */}
+      <section id="about" className="py-20 bg-white">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6">
+          <div className="rounded-3xl bg-emerald-50/70 border border-emerald-100 p-8 mb-14 flex flex-col sm:flex-row items-start sm:items-center gap-5">
+            <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#062d1b] text-[#a3e635]">
+              <ShieldCheck className="size-6" />
+            </div>
+            <div>
+              <h3 className="text-lg font-bold text-slate-900">Built with security & reliability first</h3>
+              <p className="mt-1 text-sm text-slate-600 leading-relaxed">
+                Every shop on PettiPOS is strictly isolated with database-level Row-Level Security, server-verified sessions, and audited transactions.
               </p>
             </div>
+          </div>
 
-            <div className="mt-10 flex items-center gap-4">
-              {slide > 0 && (
-                <button
-                  type="button"
-                  onClick={handlePrev}
-                  className="inline-flex items-center gap-2 rounded-full border border-emerald-700/70 px-5 py-3 text-sm font-medium text-emerald-100 hover:bg-emerald-900/40 active:scale-95 transition-all cursor-pointer"
-                >
-                  <ArrowLeft className="size-4" />
-                  Previous
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={handleNext}
-                className="inline-flex items-center gap-2.5 rounded-full bg-[#a3e635] px-7 py-3.5 text-sm font-semibold text-[#041a0f] shadow-[0_6px_24px_rgba(163,230,53,0.32)] hover:bg-[#bef264] active:scale-95 transition-all cursor-pointer"
-              >
-                <span>{isLast ? "Get Started" : "Continue"}</span>
-                <ArrowRight className="size-4" strokeWidth={2.5} />
-              </button>
-            </div>
-          </main>
-
-          <footer className="flex items-center justify-between text-xs text-emerald-200/50">
-            <span>Point of Sale for Modern Retail</span>
-            <span>Use arrow keys ← → to navigate</span>
-          </footer>
-        </div>
-
-        {/* Right Column: Artistic Stage */}
-        <div className="col-span-6 relative flex items-center justify-center bg-gradient-to-br from-[#072b19] via-[#052113] to-[#03150c] border-l border-emerald-900/40 overflow-hidden p-12">
-          <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
-          <div className="absolute bottom-1/4 right-1/4 w-72 h-72 rounded-full bg-lime-400/10 blur-3xl pointer-events-none" />
-
-          <div
-            key={`d-art-${slide}`}
-            className={`relative z-10 flex items-center justify-center rounded-[32px] bg-[#041a0f]/75 border border-emerald-500/20 px-14 py-12 shadow-[0_24px_64px_rgba(0,0,0,0.4)] ${slideAnim}`}
-          >
-            <CurrentIllustration className="scale-110" />
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 text-center">
+            Frequently asked questions
+          </h2>
+          <div className="mt-8 divide-y divide-slate-200 border-y border-slate-200">
+            {FAQS.map((item, idx) => {
+              const open = openFaq === idx;
+              return (
+                <div key={item.q} className="py-4">
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(open ? null : idx)}
+                    className="flex w-full items-center justify-between text-left font-semibold text-slate-900 cursor-pointer"
+                  >
+                    <span>{item.q}</span>
+                    <ChevronDown className={`size-4 text-slate-400 transition-transform ${open ? "rotate-180" : ""}`} />
+                  </button>
+                  {open && <p className="mt-2 text-sm text-slate-600 leading-relaxed">{item.a}</p>}
+                </div>
+              );
+            })}
           </div>
         </div>
-      </div>
+      </section>
+
+      {/* ===================================================================
+          8. FINAL CTA
+      =================================================================== */}
+      <section className="py-16 bg-[#062d1b] text-white text-center">
+        <div className="mx-auto max-w-2xl px-4 sm:px-6 space-y-5">
+          <Smartphone className="size-9 text-[#a3e635] mx-auto" />
+          <h2 className="text-3xl font-extrabold tracking-tight">Ready to simplify your counter?</h2>
+          <p className="text-emerald-100/80 text-sm sm:text-base">
+            Create your PettiPOS account today and manage your shop from any device.
+          </p>
+          <Button asChild size="xl" className="rounded-full bg-[#a3e635] hover:bg-[#bef264] text-[#041a0f] font-bold px-8">
+            <Link to="/signup">Create Your Shop</Link>
+          </Button>
+        </div>
+      </section>
+
+      {/* ===================================================================
+          9. FOOTER
+      =================================================================== */}
+      <footer className="bg-[#041a0f] text-emerald-100/70 py-10 border-t border-emerald-900/60">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-6">
+          <Logo markSize={28} textSize="text-base" />
+          <div className="flex flex-wrap items-center justify-center gap-6 text-xs font-medium">
+            <a href="#about" className="hover:text-white">About</a>
+            <a href="#pricing" className="hover:text-white">Pricing</a>
+            <a href="#features" className="hover:text-white">Features</a>
+            <a href="mailto:support@pettipos.app" className="hover:text-white">Contact / Support</a>
+            <Link to="/signin" className="hover:text-white">Sign In</Link>
+          </div>
+          <p className="text-xs text-emerald-200/40">© {new Date().getFullYear()} PettiPOS</p>
+        </div>
+      </footer>
     </div>
   );
 }

@@ -20,7 +20,7 @@ export const createShopFn = createServerFn({ method: "POST" })
     run(async () => {
       const input = parseInput(createShopSchema, data);
       const { supabase } = await requireUser();
-      return check(
+      const membership = check(
         await supabase.rpc("create_shop", {
           p_name: input.name,
           p_currency: input.currency,
@@ -31,6 +31,10 @@ export const createShopFn = createServerFn({ method: "POST" })
           p_phone: input.phone ?? null,
         }),
       ) as Membership;
+      await supabase.rpc("activate_initial_shop_subscription", {
+        p_shop_id: membership.shop.id,
+      });
+      return membership;
     }),
   );
 

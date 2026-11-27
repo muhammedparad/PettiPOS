@@ -202,6 +202,104 @@ export type PublicReceipt = {
 export type Paged<T> = { total: number; items: T[] };
 
 // ---------------------------------------------------------------------------
+// SaaS Platform: Plans, Approval, Subscriptions & Super Admin
+// ---------------------------------------------------------------------------
+export type ApprovalStatus = "pending" | "approved" | "rejected" | "suspended";
+export type SubscriptionStatus =
+  | "free"
+  | "trial"
+  | "pending"
+  | "active"
+  | "expired"
+  | "cancelled"
+  | "suspended";
+export type BillingCycle = "free" | "monthly" | "yearly";
+
+export type PlanLimits = {
+  max_products?: number | undefined;
+  max_monthly_sales?: number | undefined;
+  max_staff?: number | undefined;
+};
+
+export type Plan = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  priceAmount: number;
+  currency: string;
+  billingCycle: BillingCycle;
+  trialDays: number;
+  features: string[];
+  limits: PlanLimits;
+  isActive: boolean;
+  isPublic: boolean;
+  sortOrder: number;
+};
+
+export type AccountProfile = {
+  userId: string;
+  email: string;
+  fullName: string;
+  approvalStatus: ApprovalStatus;
+  selectedPlanId?: string | undefined;
+  rejectionReason?: string | undefined;
+  isSuperAdmin: boolean;
+  createdAt?: string | undefined;
+};
+
+export type ShopSubscription = {
+  id: string;
+  shopId: string;
+  planId: string;
+  status: SubscriptionStatus;
+  trialEndsAt?: string | undefined;
+  currentPeriodStart: string;
+  currentPeriodEnd?: string | undefined;
+  plan: Plan;
+};
+
+export type AccountContext = {
+  profile: AccountProfile;
+  membership: Membership | null;
+  subscription: ShopSubscription | null;
+};
+
+export type AdminRegistration = {
+  userId: string;
+  email: string;
+  fullName: string;
+  approvalStatus: ApprovalStatus;
+  rejectionReason?: string | undefined;
+  isSuperAdmin: boolean;
+  selectedPlanId?: string | undefined;
+  selectedPlanName?: string | undefined;
+  reviewedAt?: string | undefined;
+  createdAt: string;
+};
+
+export type AdminSubscriptionRow = {
+  shopId: string;
+  shopName: string;
+  ownerEmail?: string | undefined;
+  planId: string;
+  planName: string;
+  status: SubscriptionStatus;
+  trialEndsAt?: string | undefined;
+  updatedAt: string;
+};
+
+export type PlatformAuditLog = {
+  id: string;
+  actorId?: string | undefined;
+  targetUserId?: string | undefined;
+  targetShopId?: string | undefined;
+  action: string;
+  metadata: Record<string, string | number | boolean | null | undefined>;
+  createdAt: string;
+};
+
+// ---------------------------------------------------------------------------
 // null → undefined normalisation (Postgres JSON uses null; UI types use undefined)
 // ---------------------------------------------------------------------------
 type Nullable<T> = { [K in keyof T]: T[K] extends infer V ? V | null : never };

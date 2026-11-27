@@ -62,22 +62,28 @@ export const getSessionFn = createServerFn({ method: "POST" }).handler(() =>
 );
 
 export const signUpFn = createServerFn({ method: "POST" })
-  .validator((d: { name: string; email: string; password: string }) => d)
+  .validator((d: { name: string; email: string; password: string; planSlug?: string | undefined }) => d)
   .handler(({ data }) =>
     run(async () => {
       const input = parseInput(signUpSchema, data);
       const supabase = getSupabaseServerClient();
+      const planParam = data.planSlug ? `&plan=${encodeURIComponent(data.planSlug)}` : "";
       const { data: res, error } = await supabase.auth.signUp({
         email: input.email,
         password: input.password,
         options: {
-          data: { full_name: input.name },
-          emailRedirectTo: `${siteOrigin()}/auth/callback?next=/setup`,
+          data: { full_name: input.name, selected_plan: data.planSlug ?? "starter-free" },
+          emailRedirectTo: `${siteOrigin()}/auth/callback?next=/pending${planParam}`,
         },
       });
       if (error) throw mapAuthError(error);
       // With email confirmation on, Supabase returns no session (and hides whether the email exists).
       if (!res.session) return { needsConfirmation: true as const, session: null };
+      // Register account intent + selected plan on backend immediately
+      await supabase.rpc("register_account_intent", {
+        p_plan_slug: data.planSlug ?? null,
+        p_full_name: input.name,
+      });
       return { needsConfirmation: false as const, session: await sessionInfo(supabase) };
     }),
   );

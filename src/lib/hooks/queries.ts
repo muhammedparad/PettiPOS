@@ -19,6 +19,7 @@ import {
   authService,
   categoryService,
   customerService,
+  platformService,
   productService,
   reportService,
   salesService,
@@ -33,6 +34,8 @@ export const PAGE_SIZE = 50;
 
 export const qk = {
   session: ["session"] as const,
+  accountContext: ["accountContext"] as const,
+  publicPlans: ["publicPlans"] as const,
   products: (shopId?: string) => ["products", shopId] as const,
   productSearch: (shopId: string | undefined, q: string, cat: string | null) =>
     ["products", shopId, "search", q, cat] as const,
@@ -80,6 +83,24 @@ export function useSession() {
     refetch: q.refetch,
     setSession,
   };
+}
+
+export function usePublicPlans() {
+  return useQuery({
+    queryKey: qk.publicPlans,
+    queryFn: platformService.publicPlans,
+    staleTime: 60_000,
+  });
+}
+
+export function useAccountContext(enabled = true) {
+  return useQuery({
+    queryKey: qk.accountContext,
+    queryFn: platformService.accountContext,
+    enabled,
+    staleTime: 30_000,
+    refetchOnWindowFocus: true,
+  });
 }
 
 export function useMoney() {
