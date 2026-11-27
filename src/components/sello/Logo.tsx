@@ -73,7 +73,7 @@ export function AnimatedLogoMark({
           strokeWidth="1.5"
         />
 
-        {/* Stage 2: White lower smile draws itself (750ms) */}
+        {/* Stage 2: White lower smile draws itself (1050ms) */}
         <path
           d="M 27 54 C 31 74, 69 74, 73 54"
           stroke="#ffffff"
@@ -82,11 +82,11 @@ export function AnimatedLogoMark({
           strokeDasharray="90"
           strokeDashoffset="90"
           style={{
-            animation: "draw-path 780ms cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards",
+            animation: "draw-path 1050ms cubic-bezier(0.22, 1, 0.36, 1) 150ms forwards",
           }}
         />
 
-        {/* Stage 3: Upper lime receipt-fold arch reveals (550ms) */}
+        {/* Stage 3: Upper lime receipt-fold arch reveals (800ms) */}
         <path
           d="M 32 45 L 32 34 C 32 27, 37 23, 45 23 L 58 23 L 68 34 L 68 45"
           stroke="#a3e635"
@@ -97,7 +97,7 @@ export function AnimatedLogoMark({
           strokeDashoffset="110"
           style={{
             filter: "drop-shadow(0 0 6px rgba(163, 230, 53, 0.45))",
-            animation: "draw-path 560ms cubic-bezier(0.22, 1, 0.36, 1) 760ms forwards",
+            animation: "draw-path 800ms cubic-bezier(0.22, 1, 0.36, 1) 1050ms forwards",
           }}
         />
       </svg>
@@ -111,7 +111,7 @@ export function AnimatedLogoMark({
         className="relative z-10 w-full h-full object-contain pointer-events-none drop-shadow-[0_10px_28px_rgba(16,185,129,0.3)]"
         style={{
           opacity: 0,
-          animation: "logo-settle 480ms cubic-bezier(0.22, 1, 0.36, 1) 1180ms forwards",
+          animation: "logo-settle 850ms cubic-bezier(0.22, 1, 0.36, 1) 1650ms forwards",
         }}
       />
     </div>

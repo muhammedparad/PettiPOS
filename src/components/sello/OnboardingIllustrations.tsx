@@ -10,7 +10,7 @@ export function ShopfrontComposition({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "relative w-[220px] h-[190px] sm:w-[250px] sm:h-[210px] flex items-center justify-center select-none",
+        "relative w-[255px] h-[220px] sm:w-[275px] sm:h-[235px] flex items-center justify-center select-none",
         className
       )}
     >
@@ -99,7 +99,7 @@ export function BillingComposition({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "relative w-[220px] h-[190px] sm:w-[250px] sm:h-[210px] flex items-center justify-center select-none",
+        "relative w-[255px] h-[220px] sm:w-[275px] sm:h-[235px] flex items-center justify-center select-none",
         className
       )}
     >
@@ -202,7 +202,7 @@ export function AnalyticsComposition({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "relative w-[220px] h-[190px] sm:w-[250px] sm:h-[210px] flex items-center justify-center select-none",
+        "relative w-[255px] h-[220px] sm:w-[275px] sm:h-[235px] flex items-center justify-center select-none",
         className
       )}
     >

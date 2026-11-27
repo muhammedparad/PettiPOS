@@ -72,22 +72,22 @@ function Index() {
     if (signedIn) {
       const t = setTimeout(() => {
         navigate({ to: status === "ready" ? "/sell" : "/setup" });
-      }, 950);
+      }, 1500);
       return () => clearTimeout(t);
     }
 
     const seenOnboarding =
       typeof window !== "undefined" && localStorage.getItem(ONBOARDED_KEY) === "true";
 
-    // Stage 1-5 (~1650ms) -> Stage 6 smooth transition (400ms)
+    // Stage 1-5 (~2500ms) -> Stage 6 smooth transition (450ms)
     const splashTimer = setTimeout(() => {
       if (seenOnboarding) {
         navigate({ to: "/signin" });
       } else {
         setPhase("exiting-splash");
-        setTimeout(() => setPhase("onboarding"), 380);
+        setTimeout(() => setPhase("onboarding"), 450);
       }
-    }, 1700);
+    }, 2800);
 
     return () => clearTimeout(splashTimer);
   }, [signedIn, status, navigate]);
@@ -143,17 +143,17 @@ function Index() {
         }`}
       >
         <div className="relative z-10 flex flex-col items-center text-center">
-          <AnimatedLogoMark size={92} />
+          <AnimatedLogoMark size={102} />
 
           {/* Stage 5: PettiPOS wordmark reveals smoothly */}
           <div
             className="mt-6 flex items-baseline tracking-tight"
             style={{
               opacity: 0,
-              animation: "rise 480ms cubic-bezier(0.22, 1, 0.36, 1) 1280ms forwards",
+              animation: "rise 650ms cubic-bezier(0.22, 1, 0.36, 1) 1850ms forwards",
             }}
           >
-            <span className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            <span className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
               Petti<span className="text-[#a3e635]">POS</span>
             </span>
           </div>
@@ -191,18 +191,18 @@ function Index() {
       {/* =================================================================
           MOBILE VIEW (< 768px): Dedicated compact full-screen mobile flow
       ================================================================= */}
-      <div className="flex md:hidden min-h-[100dvh] flex-col justify-between px-6 pt-6 pb-8">
+      <div className="flex md:hidden min-h-[100dvh] flex-col justify-between px-6 pt-6 pb-9">
         <header className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <LogoMark size={30} />
-            <span className="text-sm font-bold tracking-tight text-white">
+          <div className="flex items-center gap-2.5">
+            <LogoMark size={38} />
+            <span className="text-base font-bold tracking-tight text-white">
               Petti<span className="text-[#a3e635]">POS</span>
             </span>
           </div>
           <button
             type="button"
             onClick={finishOnboarding}
-            className="rounded-full px-3.5 py-1.5 text-xs font-medium text-emerald-100/75 hover:text-white hover:bg-white/10 active:scale-95 transition-all"
+            className="rounded-full px-4 py-2 text-sm font-medium text-emerald-100/80 hover:text-white hover:bg-white/10 active:scale-95 transition-all"
           >
             Skip
           </button>
@@ -213,28 +213,28 @@ function Index() {
             <CurrentIllustration />
           </div>
 
-          <div key={`m-txt-${slide}`} className="w-full max-w-xs mt-6 text-left animate-rise">
-            <h1 className="text-2xl font-extrabold tracking-tight text-white leading-tight">
+          <div key={`m-txt-${slide}`} className="w-full max-w-[340px] mt-7 text-left animate-rise">
+            <h1 className="text-[28px] font-extrabold tracking-tight text-white leading-[1.18]">
               {current.title}
             </h1>
-            <p className="mt-2.5 text-sm text-emerald-100/75 leading-relaxed">
+            <p className="mt-3 text-[15px] text-emerald-100/80 leading-relaxed">
               {current.description}
             </p>
           </div>
         </main>
 
-        <footer className="flex items-center justify-between pt-2">
-          <div className="flex items-center gap-2" aria-label="Progress">
+        <footer className="flex items-center justify-between pt-3">
+          <div className="flex items-center gap-2.5" aria-label="Progress">
             {SLIDES.map((_, i) => (
               <button
                 key={i}
                 type="button"
                 onClick={() => goToSlide(i)}
                 aria-label={`Slide ${i + 1}`}
-                className={`h-2 rounded-full transition-all duration-300 ${
+                className={`h-2.5 rounded-full transition-all duration-300 ${
                   i === slide
-                    ? "w-7 bg-[#a3e635] shadow-[0_0_10px_rgba(163,230,53,0.45)]"
-                    : "w-2 bg-emerald-800/80 hover:bg-emerald-700"
+                    ? "w-8 bg-[#a3e635] shadow-[0_0_10px_rgba(163,230,53,0.45)]"
+                    : "w-2.5 bg-emerald-800/80 hover:bg-emerald-700"
                 }`}
               />
             ))}
@@ -244,7 +244,7 @@ function Index() {
             type="button"
             onClick={handleNext}
             aria-label={isLast ? "Get Started" : "Next Slide"}
-            className="flex h-12 items-center justify-center gap-2 rounded-full bg-[#a3e635] px-5 text-[#041a0f] font-semibold text-sm shadow-[0_4px_20px_rgba(163,230,53,0.38)] hover:bg-[#bef264] active:scale-95 transition-all"
+            className="flex h-13 items-center justify-center gap-2 rounded-full bg-[#a3e635] px-6 text-[#041a0f] font-semibold text-[15px] shadow-[0_4px_20px_rgba(163,230,53,0.38)] hover:bg-[#bef264] active:scale-95 transition-all"
           >
             {isLast && <span>Get Started</span>}
             <ArrowRight className="size-5" strokeWidth={2.5} />
