@@ -771,11 +771,22 @@ end;
 $$;
 
 -- Anonymous entry points: ONLY public pricing & public receipt lookup
+-- Split plans policy so anon never invokes is_super_admin() inside RLS evaluation
+drop policy if exists plans_public_select on public.plans;
+drop policy if exists plans_admin_select on public.plans;
+create policy plans_public_select on public.plans
+  for select to anon, authenticated
+  using (is_active = true and is_public = true);
+create policy plans_admin_select on public.plans
+  for select to authenticated
+  using (public.is_super_admin());
+
 grant execute on function public.get_public_plans() to anon, authenticated;
 grant execute on function public.get_public_receipt(text) to anon, authenticated;
 
--- Authenticated-only RPCs
+-- Authenticated-only RPCs & RLS helpers
 grant execute on function public.is_account_approved() to authenticated;
+grant execute on function public.is_super_admin() to authenticated;
 grant execute on function public.register_account_intent(text, text) to authenticated;
 grant execute on function public.get_my_account_context() to authenticated;
 grant execute on function public.activate_initial_shop_subscription(uuid) to authenticated;

@@ -156,7 +156,12 @@ function Index() {
   const { status } = useSession();
   const signedIn = status !== "signedOut" && status !== "loading";
   const { data: ctx } = useAccountContext(signedIn);
-  const { data: plans, isLoading: plansLoading } = usePublicPlans();
+  const {
+    data: plans,
+    isLoading: plansLoading,
+    isError: plansError,
+    refetch: refetchPlans,
+  } = usePublicPlans();
   const navigate = useNavigate();
 
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -478,11 +483,24 @@ function Index() {
           </div>
 
           <div className="mt-12 grid md:grid-cols-3 gap-6">
-            {plansLoading
-              ? [1, 2, 3].map((k) => (
-                  <div key={k} className="h-80 rounded-3xl border border-slate-200 bg-white animate-pulse p-6" />
-                ))
-              : (plans ?? []).map((plan) => {
+            {plansLoading ? (
+              [1, 2, 3].map((k) => (
+                <div key={k} className="h-80 rounded-3xl border border-slate-200 bg-white animate-pulse p-6" />
+              ))
+            ) : plansError || !plans?.length ? (
+              <div className="md:col-span-3 rounded-3xl border border-slate-200 bg-white p-8 text-center space-y-3">
+                <p className="text-base font-semibold text-slate-900">
+                  Couldn&apos;t load subscription plans right now
+                </p>
+                <p className="text-sm text-slate-600">
+                  Live plans are loaded directly from the backend database. Please try again.
+                </p>
+                <Button type="button" variant="outline" onClick={() => void refetchPlans()}>
+                  Try again
+                </Button>
+              </div>
+            ) : (
+              plans.map((plan) => {
                   const featured = plan.slug === "pro";
                   const tierLabel =
                     plan.slug === "starter-free"
@@ -549,7 +567,8 @@ function Index() {
                       </Button>
                     </div>
                   );
-                })}
+                })
+            )}
           </div>
         </div>
       </section>
