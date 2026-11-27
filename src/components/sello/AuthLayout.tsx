@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { CheckCircle2 } from "lucide-react";
 import { LogoMark } from "./Logo";
 
 interface AuthLayoutProps {
@@ -14,81 +15,176 @@ interface AuthLayoutProps {
 }
 
 /**
- * Cohesive Authentication Layout matching PettiPOS onboarding:
- * - Deep forest green header with exact PettiPOS logo (no outer wrapper box)
- * - Subtle slow-drifting organic wave transition into crisp white form card
+ * Cohesive Responsive Auth Layout (Separate Mobile, Tablet & Desktop compositions)
+ * - Mobile (< 768px): Deep forest green artistic header + subtle slow organic wave into clean white form card
+ * - Tablet & Desktop (>= 768px): Widescreen split-screen with deep green brand panel, organic SVG wave divider, and crisp white form panel
  */
 export function AuthLayout({
   title,
   subtitle,
+  panelTitle = "Welcome Back",
+  panelSubtitle = "Sign in to manage your counter, inventory, and daily sales in seconds.",
+  panelActionLabel,
+  panelActionTo,
   children,
   footer,
 }: AuthLayoutProps) {
   return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-[#03190e] sm:p-6 select-none">
-      <div className="relative flex min-h-[100dvh] sm:min-h-[740px] sm:max-h-[90vh] w-full max-w-[410px] flex-col overflow-hidden bg-white sm:rounded-[36px] sm:border sm:border-emerald-500/15 shadow-[0_24px_80px_rgba(0,0,0,0.5)]">
-        {/* Deep Green Header */}
-        <header className="relative w-full bg-gradient-to-b from-[#041d11] via-[#062919] to-[#083822] pt-10 pb-12 px-6 flex flex-col items-center justify-center text-center overflow-hidden shrink-0">
-          {/* Restrained ambient contour lines */}
+    <div className="relative min-h-[100dvh] w-full bg-white flex flex-col md:grid md:grid-cols-12 overflow-x-hidden select-none">
+      {/* ===================================================================
+          MOBILE HEADER (< 768px): Deep green header + subtle organic wave
+      =================================================================== */}
+      <header className="relative md:hidden w-full bg-[#041d11] pt-10 pb-12 px-6 flex flex-col items-center justify-center text-center overflow-hidden">
+        {/* Subtle restrained ambient glow */}
+        <div className="absolute -top-12 right-0 w-48 h-48 rounded-full bg-emerald-500/15 blur-2xl pointer-events-none" />
+
+        {/* Subtle slow contour lines */}
+        <svg
+          className="absolute inset-0 w-full h-full opacity-20 pointer-events-none animate-wave-drift"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <path d="M-40,35 Q120,10 280,50 T580,25" fill="none" stroke="#a3e635" strokeWidth="1.2" />
+          <path d="M-40,75 Q160,40 340,90 T620,60" fill="none" stroke="#10b981" strokeWidth="1.2" />
+        </svg>
+
+        <Link to="/" className="relative z-10 flex flex-col items-center gap-2.5 active:scale-95 transition-transform">
+          <LogoMark size={58} />
+          <span className="text-xl font-extrabold tracking-tight text-white">
+            Petti<span className="text-[#a3e635]">POS</span>
+          </span>
+        </Link>
+
+        {/* Minimal artistic wave transition */}
+        <div className="absolute -bottom-px inset-x-0 w-full leading-none pointer-events-none">
           <svg
-            className="absolute inset-0 w-full h-full opacity-20 pointer-events-none animate-wave-drift"
+            viewBox="0 0 1440 100"
+            preserveAspectRatio="none"
+            className="w-full h-9 text-white"
+            fill="none"
             xmlns="http://www.w3.org/2000/svg"
           >
-            <path d="M-40,36 Q120,10 280,48 T560,24" fill="none" stroke="#a3e635" strokeWidth="1.2" />
-            <path d="M-40,78 Q160,44 340,90 T600,62" fill="none" stroke="#10b981" strokeWidth="1.2" />
+            <path
+              d="M0,45 C320,105 560,5 840,50 C1100,90 1280,20 1440,42 L1440,100 L0,100 Z"
+              fill="#ffffff"
+            />
           </svg>
+        </div>
+      </header>
 
-          {/* Exact PettiPOS Logo — no extra outer box */}
-          <Link
-            to="/"
-            className="relative z-10 flex flex-col items-center active:scale-95 transition-transform"
-          >
-            <LogoMark size={64} className="drop-shadow-[0_8px_22px_rgba(6,40,22,0.5)]" />
-            <span className="mt-3 text-2xl font-extrabold tracking-tight text-white">
+      {/* ===================================================================
+          TABLET & DESKTOP LEFT PANEL (>= 768px): Split-screen brand panel
+      =================================================================== */}
+      <aside className="hidden md:flex md:col-span-5 lg:col-span-6 relative flex-col justify-between bg-gradient-to-br from-[#041d11] via-[#062d1b] to-[#083f26] text-white px-10 lg:px-16 py-12 overflow-hidden">
+        {/* Ambient glows */}
+        <div className="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-emerald-500/15 blur-3xl pointer-events-none" />
+        <div className="absolute bottom-12 left-1/3 w-72 h-72 rounded-full bg-lime-400/10 blur-3xl pointer-events-none" />
+
+        {/* Subtle slow contour pattern */}
+        <svg
+          className="absolute inset-0 w-full h-full opacity-20 pointer-events-none animate-wave-drift"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <path d="M-50,140 Q180,60 400,160 T850,120" fill="none" stroke="#a3e635" strokeWidth="1.2" />
+          <path d="M-50,240 Q200,150 450,260 T900,210" fill="none" stroke="#10b981" strokeWidth="1.2" />
+          <path d="M-50,350 Q160,280 420,380 T850,320" fill="none" stroke="#059669" strokeWidth="1.2" />
+        </svg>
+
+        {/* Top Brand Mark — Exact PettiPOS logo at full scale */}
+        <div className="relative z-10">
+          <Link to="/" className="inline-flex items-center gap-3 group active:scale-95 transition-transform">
+            <LogoMark size={44} />
+            <span className="text-xl font-extrabold tracking-tight text-white">
               Petti<span className="text-[#a3e635]">POS</span>
             </span>
           </Link>
+        </div>
 
-          {/* Minimal Organic Wave Transition into White Form */}
-          <div className="absolute -bottom-px inset-x-0 w-full leading-none z-10 pointer-events-none">
-            <svg
-              viewBox="0 0 410 44"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              className="w-full h-9 block"
-              preserveAspectRatio="none"
-            >
-              <path
-                d="M0,22 C95,46 165,4 255,22 C330,36 375,14 410,18 L410,44 L0,44 Z"
-                fill="#ffffff"
-              />
-            </svg>
+        {/* Middle Editorial Value Prop */}
+        <div className="relative z-10 max-w-md space-y-5 my-auto py-8 animate-rise">
+          <div className="inline-flex items-center gap-2 rounded-full bg-emerald-900/60 border border-emerald-500/25 px-3.5 py-1 text-xs font-medium text-[#bef264]">
+            <span>Smart Retail POS</span>
           </div>
-        </header>
 
-        {/* Clean White Form Section */}
-        <main className="relative z-20 flex-1 bg-white text-slate-900 px-7 pt-2 pb-8 flex flex-col justify-between">
-          <div className="w-full animate-rise">
-            <div className="text-left mb-6">
-              <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
-                {title}
-              </h1>
-              <div className="h-1 w-11 bg-[#a3e635] rounded-full mt-1.5" />
-              {subtitle && (
-                <p className="mt-2 text-xs sm:text-sm text-slate-500">{subtitle}</p>
-              )}
+          <h2 className="text-3xl lg:text-4xl font-extrabold tracking-tight text-white leading-tight">
+            {panelTitle}
+          </h2>
+          <p className="text-sm lg:text-base leading-relaxed text-emerald-100/80">
+            {panelSubtitle}
+          </p>
+
+          <ul className="space-y-2.5 pt-2 text-sm text-emerald-100/85">
+            <li className="flex items-center gap-2.5">
+              <CheckCircle2 className="size-4 text-[#a3e635] shrink-0" />
+              <span>Fast counter checkout & digital receipts</span>
+            </li>
+            <li className="flex items-center gap-2.5">
+              <CheckCircle2 className="size-4 text-[#a3e635] shrink-0" />
+              <span>Real-time stock & multi-shop sync</span>
+            </li>
+            <li className="flex items-center gap-2.5">
+              <CheckCircle2 className="size-4 text-[#a3e635] shrink-0" />
+              <span>Works reliably even offline</span>
+            </li>
+          </ul>
+
+          {panelActionLabel && panelActionTo && (
+            <div className="pt-3">
+              <Link
+                to={panelActionTo}
+                className="inline-flex items-center justify-center rounded-full border border-emerald-400/40 px-7 py-2.5 text-xs font-semibold uppercase tracking-widest text-white hover:bg-white/10 active:scale-95 transition-all"
+              >
+                {panelActionLabel}
+              </Link>
             </div>
+          )}
+        </div>
 
-            <div>{children}</div>
+        <p className="relative z-10 text-xs text-emerald-200/50">
+          PettiPOS • Built for small-shop owners
+        </p>
+
+        {/* Smooth organic vertical wave on the right edge transitioning to white */}
+        <svg
+          viewBox="0 0 80 800"
+          preserveAspectRatio="none"
+          className="absolute top-0 -right-px h-full w-10 lg:w-14 text-white pointer-events-none"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <path
+            d="M45,0 C10,180 75,320 35,500 C5,640 60,730 40,800 L80,800 L80,0 Z"
+            fill="#ffffff"
+          />
+        </svg>
+      </aside>
+
+      {/* ===================================================================
+          FORM SECTION (Clean white card on Mobile, Tablet & Desktop)
+      =================================================================== */}
+      <main className="relative md:col-span-7 lg:col-span-6 flex-1 flex flex-col items-center justify-center px-6 py-8 sm:px-10 lg:px-16 bg-white">
+        <div className="w-full max-w-[360px] animate-rise">
+          <div className="text-left mb-7">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+              {title}
+            </h1>
+            <div className="h-1 w-12 bg-[#a3e635] rounded-full mt-2" />
+            {subtitle && (
+              <p className="mt-2.5 text-sm text-slate-500">{subtitle}</p>
+            )}
           </div>
+
+          <div>{children}</div>
 
           {footer && (
-            <div className="mt-6 pt-2 text-center text-xs sm:text-sm text-slate-500">
+            <div className="mt-7 text-center text-sm text-slate-500">
               {footer}
             </div>
           )}
-        </main>
-      </div>
+        </div>
+      </main>
     </div>
   );
 }
@@ -99,14 +195,16 @@ export function Field({
   hint,
   children,
 }: {
-  label: string;
+  label?: string | undefined;
   error?: string | undefined;
   hint?: string | undefined;
   children: ReactNode;
 }) {
   return (
     <label className="block space-y-1.5 text-left">
-      <span className="text-xs font-semibold text-slate-700">{label}</span>
+      {label && (
+        <span className="text-xs font-semibold text-slate-700">{label}</span>
+      )}
       {children}
       {error ? (
         <span className="block text-xs font-medium text-rose-600 animate-rise">

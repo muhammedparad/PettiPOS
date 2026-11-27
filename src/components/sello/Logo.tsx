@@ -1,8 +1,8 @@
 import { cn } from "@/lib/utils";
 
 /**
- * Exact supplied PettiPOS logo asset (`/pettipos-logo.png`).
- * Never redrawn, approximated, or wrapped in redundant boxes.
+ * PettiPOS Exact Real Brand Logo Asset:
+ * Renders `/pettipos-logo.png` cleanly without redrawing or reinterpreting.
  */
 export function LogoMark({
   className,
@@ -18,25 +18,26 @@ export function LogoMark({
       width={size}
       height={size}
       style={{ width: size, height: size }}
-      className={cn("shrink-0 select-none object-contain pointer-events-none", className)}
+      className={cn(
+        "shrink-0 select-none object-contain pointer-events-none drop-shadow-[0_4px_14px_rgba(4,26,15,0.28)]",
+        className
+      )}
     />
   );
 }
 
 /**
- * Signature PettiPOS Launch Logo Animation using ONLY the exact `/pettipos-logo.png` asset:
- * - Stage 1: Dark canvas + subtle emerald ambient glow fades in
- * - Stage 2 (150ms–900ms): Lower white smile region reveals smoothly left-to-right via clip-path
- * - Stage 3 (750ms–1200ms): Upper lime symbol region reveals smoothly with subtle lime glow
- * - Stage 4 (1100ms–1500ms): Full rounded-square badge settles (0.92 -> 1.0) as glow softens
+ * Signature 6-stage PettiPOS Launch Logo Animation:
+ * 1. Dark canvas + ambient emerald glow
+ * 2. White lower smile draws itself (~750ms) with rounded caps
+ * 3. Upper lime receipt-fold arch draws smoothly (~550ms)
+ * 4. Exact supplied `/pettipos-logo.png` asset settles (0.92 -> 1.0) seamlessly
  */
 export function AnimatedLogoMark({
-  size = 96,
-  onComplete,
+  size = 88,
   className,
 }: {
   size?: number;
-  onComplete?: () => void;
   className?: string;
 }) {
   return (
@@ -44,50 +45,73 @@ export function AnimatedLogoMark({
       className={cn("relative flex items-center justify-center select-none", className)}
       style={{ width: size, height: size }}
     >
-      {/* Stage 1 & 4: Restrained ambient green glow */}
+      {/* Stage 1: Restrained ambient green glow */}
       <div
-        className="absolute -inset-3 rounded-[32%] bg-emerald-500/30 blur-xl pointer-events-none"
-        style={{ animation: "glow-settle 1600ms cubic-bezier(0.22, 1, 0.36, 1) forwards" }}
+        className="absolute -inset-4 rounded-full bg-emerald-500/20 blur-2xl pointer-events-none"
+        style={{ animation: "soft-pulse 3.2s ease-in-out infinite" }}
       />
 
-      {/* Stage 4: Full exact badge settles (0.92 -> 1.0) */}
+      {/* Stage 2 & 3: SVG Stroke Draw-In matching exact PettiPOS geometry */}
+      <svg
+        viewBox="0 0 100 100"
+        className="absolute inset-0 w-full h-full pointer-events-none"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        {/* Rounded container subtle outline */}
+        <rect
+          x="6"
+          y="6"
+          width="88"
+          height="88"
+          rx="24"
+          fill="#066a33"
+          fillOpacity="0.18"
+          stroke="#34d399"
+          strokeOpacity="0.25"
+          strokeWidth="1.5"
+        />
+
+        {/* Stage 2: White lower smile draws itself (750ms) */}
+        <path
+          d="M 27 54 C 31 74, 69 74, 73 54"
+          stroke="#ffffff"
+          strokeWidth="9.5"
+          strokeLinecap="round"
+          strokeDasharray="90"
+          strokeDashoffset="90"
+          style={{
+            animation: "draw-path 780ms cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards",
+          }}
+        />
+
+        {/* Stage 3: Upper lime receipt-fold arch reveals (550ms) */}
+        <path
+          d="M 32 45 L 32 34 C 32 27, 37 23, 45 23 L 58 23 L 68 34 L 68 45"
+          stroke="#a3e635"
+          strokeWidth="8.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeDasharray="110"
+          strokeDashoffset="110"
+          style={{
+            filter: "drop-shadow(0 0 6px rgba(163, 230, 53, 0.45))",
+            animation: "draw-path 560ms cubic-bezier(0.22, 1, 0.36, 1) 760ms forwards",
+          }}
+        />
+      </svg>
+
+      {/* Stage 4: Exact supplied PettiPOS raster logo settles smoothly (0.92 -> 1.0) */}
       <img
         src="/pettipos-logo.png"
         alt="PettiPOS"
         width={size}
         height={size}
-        onAnimationEnd={onComplete}
-        className="relative z-10 w-full h-full object-contain pointer-events-none drop-shadow-[0_10px_28px_rgba(6,40,22,0.55)]"
+        className="relative z-10 w-full h-full object-contain pointer-events-none drop-shadow-[0_10px_28px_rgba(16,185,129,0.3)]"
         style={{
-          animation: "logo-settle 450ms cubic-bezier(0.22, 1, 0.36, 1) 1050ms both",
-        }}
-      />
-
-      {/* Stage 2: Exact lower smile region revealed left-to-right before badge settles */}
-      <img
-        src="/pettipos-logo.png"
-        alt=""
-        aria-hidden="true"
-        width={size}
-        height={size}
-        className="absolute inset-0 z-20 w-full h-full object-contain pointer-events-none"
-        style={{
-          clipPath: "inset(48% 18% 20% 18%)",
-          animation: "mask-reveal-x 780ms cubic-bezier(0.4, 0, 0.2, 1) 150ms both",
-        }}
-      />
-
-      {/* Stage 3: Exact upper lime symbol region revealed smoothly */}
-      <img
-        src="/pettipos-logo.png"
-        alt=""
-        aria-hidden="true"
-        width={size}
-        height={size}
-        className="absolute inset-0 z-20 w-full h-full object-contain pointer-events-none drop-shadow-[0_0_8px_rgba(163,230,53,0.45)]"
-        style={{
-          clipPath: "inset(18% 20% 52% 20%)",
-          animation: "mask-reveal-x 480ms cubic-bezier(0.22, 1, 0.36, 1) 720ms both",
+          opacity: 0,
+          animation: "logo-settle 480ms cubic-bezier(0.22, 1, 0.36, 1) 1180ms forwards",
         }}
       />
     </div>
@@ -96,7 +120,7 @@ export function AnimatedLogoMark({
 
 export function Logo({
   className,
-  markSize = 34,
+  markSize = 36,
   textSize = "text-xl",
   theme = "dark",
 }: {

@@ -1,212 +1,308 @@
+import { CreditCard, Package, Store, Tag, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
- * Compact, minimal, artistic SVG compositions for PettiPOS Onboarding.
- * Restrained palette: deep forest green (#051c11), emerald (#10b981 / #0f5132),
- * bright lime (#a3e635 / #bef264), and crisp off-white (#f8fafc).
- * Consistent 2px stroke weight and ~220x170 compact viewport.
+ * Compact, artistic SVG + Lucide compositions for PettiPOS onboarding.
+ * Restrained dimensions, layered organic waves, and sequential micro-animations.
  */
 
-/**
- * Slide 1 — Run Your Store Effortlessly
- * Miniature storefront awning, counter, sequential merchandise cards, and organic wave.
- */
-export function ShopkeeperIllustration({ className }: { className?: string }) {
+export function ShopfrontComposition({ className }: { className?: string }) {
   return (
-    <div className={cn("relative w-full max-w-[230px] h-[175px] flex items-center justify-center select-none", className)}>
-      <div className="absolute inset-4 rounded-full bg-emerald-500/12 blur-2xl pointer-events-none" />
-      <svg viewBox="0 0 240 180" fill="none" className="w-full h-full relative z-10" xmlns="http://www.w3.org/2000/svg">
-        {/* Layered Organic Waves */}
+    <div
+      className={cn(
+        "relative w-[220px] h-[190px] sm:w-[250px] sm:h-[210px] flex items-center justify-center select-none",
+        className
+      )}
+    >
+      {/* Subtle ambient glow */}
+      <div className="absolute inset-4 rounded-full bg-emerald-500/15 blur-2xl pointer-events-none" />
+
+      {/* Organic wave backdrop */}
+      <svg
+        viewBox="0 0 240 200"
+        className="w-full h-full relative z-10 overflow-visible"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        {/* Layered organic waves */}
         <path
-          d="M16 146 Q72 126 128 142 T224 134 L224 168 L16 168 Z"
-          fill="#0b3b24"
+          d="M 10 155 Q 70 120 130 148 T 230 135 L 230 185 L 10 185 Z"
+          fill="#0d4a2b"
+          fillOpacity="0.65"
           className="animate-wave-drift"
         />
         <path
-          d="M16 156 Q96 142 160 156 T224 148 L224 168 L16 168 Z"
-          fill="#135d39"
-          opacity="0.7"
+          d="M 15 168 Q 90 142 155 164 T 230 156 L 230 190 L 15 190 Z"
+          fill="#15803d"
+          fillOpacity="0.45"
         />
 
-        {/* Compact Storefront Structure */}
-        <g style={{ animation: "logo-settle 480ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both" }}>
-          {/* Shop Body */}
-          <rect x="64" y="64" width="112" height="82" rx="12" fill="#072e1c" stroke="#34d399" strokeOpacity="0.45" strokeWidth="2" />
-          {/* Striped Awning */}
-          <path d="M56 54 C56 46 62 42 70 42 H170 C178 42 184 46 184 54 L188 70 C188 76 181 80 175 76 C170 72 164 76 159 76 C153 76 148 72 142 76 C136 76 130 72 124 76 C118 76 112 72 106 76 C100 76 94 72 88 76 C82 76 76 72 70 76 C64 80 52 76 52 70 Z" fill="#106b3f" stroke="#a3e635" strokeOpacity="0.5" strokeWidth="1.8" />
-          <path d="M84 42 L80 74 M120 42 V74 M156 42 L160 74" stroke="#a3e635" strokeWidth="2" strokeLinecap="round" opacity="0.65" />
-
-          {/* Minimal Window & Counter */}
-          <rect x="80" y="90" width="44" height="30" rx="6" fill="#0b3f27" stroke="#6ee7b7" strokeOpacity="0.4" strokeWidth="1.6" />
-          <line x1="88" y1="100" x2="104" y2="100" stroke="#a3e635" strokeWidth="2" strokeLinecap="round" />
-          <line x1="88" y1="108" x2="114" y2="108" stroke="#6ee7b7" strokeOpacity="0.5" strokeWidth="2" strokeLinecap="round" />
-
-          {/* Shop Door */}
-          <rect x="136" y="90" width="24" height="56" rx="5" fill="#0d4a2d" stroke="#a3e635" strokeOpacity="0.6" strokeWidth="1.6" />
-          <circle cx="154" cy="118" r="2" fill="#bef264" />
+        {/* Compact storefront card */}
+        <g style={{ animation: "logo-settle 500ms cubic-bezier(0.22, 1, 0.36, 1) both" }}>
+          <rect
+            x="56"
+            y="42"
+            width="128"
+            height="112"
+            rx="22"
+            fill="#072b1a"
+            stroke="#34d399"
+            strokeOpacity="0.35"
+            strokeWidth="1.5"
+          />
+          {/* Minimalist awning */}
+          <path
+            d="M 68 58 L 172 58 L 168 74 C 165 78, 158 78, 155 74 C 151 78, 144 78, 140 74 C 136 78, 129 78, 125 74 C 121 78, 114 78, 110 74 C 106 78, 99 78, 95 74 C 91 78, 84 78, 80 74 C 77 78, 70 78, 68 74 Z"
+            fill="#a3e635"
+            fillOpacity="0.9"
+          />
+          {/* Store counter lines */}
+          <rect x="76" y="92" width="88" height="10" rx="5" fill="#10b981" fillOpacity="0.25" />
+          <rect x="76" y="110" width="56" height="8" rx="4" fill="#34d399" fillOpacity="0.2" />
         </g>
 
-        {/* Floating Merchandise Card (left) */}
-        <g className="animate-float" style={{ animationDelay: "180ms" }}>
-          <rect x="30" y="96" width="42" height="34" rx="8" fill="#0d472b" stroke="#a3e635" strokeWidth="1.8" />
-          <circle cx="43" cy="108" r="4" fill="#a3e635" />
-          <line x1="38" y1="119" x2="62" y2="119" stroke="#f8fafc" strokeOpacity="0.75" strokeWidth="2" strokeLinecap="round" />
-        </g>
-
-        {/* Floating Lime Tag Accent (top right) */}
-        <g style={{ animation: "rise 420ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both" }}>
-          <circle cx="196" cy="96" r="14" fill="#a3e635" fillOpacity="0.16" stroke="#a3e635" strokeWidth="1.8" />
-          <path d="M191 96 L195 100 L202 92" stroke="#bef264" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-        </g>
+        {/* Subtle lime accent dot */}
+        <circle cx="42" cy="52" r="4" fill="#a3e635" className="animate-soft-pulse" />
+        <circle cx="196" cy="46" r="2.5" fill="#6ee7b7" className="animate-soft-pulse" />
       </svg>
+
+      {/* Center Lucide Store badge */}
+      <div
+        className="absolute z-20 flex size-12 items-center justify-center rounded-2xl bg-[#0e5733] border border-lime-400/35 text-[#bef264] shadow-lg"
+        style={{ top: "48%", left: "50%", transform: "translate(-50%, -20%)" }}
+      >
+        <Store className="size-5" strokeWidth={2} />
+      </div>
+
+      {/* Floating mini product cards */}
+      <div
+        className="absolute z-20 left-1 top-12 flex items-center gap-1.5 rounded-xl bg-[#0a3c23]/95 border border-emerald-400/25 px-2.5 py-1.5 shadow-lg animate-float"
+        style={{ animationDelay: "150ms" }}
+      >
+        <Package className="size-3.5 text-[#a3e635]" />
+        <span className="text-[11px] font-medium text-emerald-50">Stock</span>
+      </div>
+
+      <div
+        className="absolute z-20 right-1 bottom-10 flex items-center gap-1.5 rounded-xl bg-[#0a3c23]/95 border border-lime-400/30 px-2.5 py-1.5 shadow-lg animate-float"
+        style={{ animationDelay: "450ms" }}
+      >
+        <Tag className="size-3.5 text-[#a3e635]" />
+        <span className="text-[11px] font-medium text-emerald-50">Ready</span>
+      </div>
     </div>
   );
 }
 
-/**
- * Slide 2 — Faster Sales & Billing
- * Minimal unfolding receipt, sequential lines, self-drawing lime checkmark, and subtle pulse.
- */
-export function ReceiptIllustration({ className }: { className?: string }) {
+export function BillingComposition({ className }: { className?: string }) {
   return (
-    <div className={cn("relative w-full max-w-[230px] h-[175px] flex items-center justify-center select-none", className)}>
-      <div className="absolute inset-4 rounded-full bg-emerald-500/12 blur-2xl pointer-events-none" />
-      <svg viewBox="0 0 240 180" fill="none" className="w-full h-full relative z-10" xmlns="http://www.w3.org/2000/svg">
-        {/* Layered Organic Wave */}
+    <div
+      className={cn(
+        "relative w-[220px] h-[190px] sm:w-[250px] sm:h-[210px] flex items-center justify-center select-none",
+        className
+      )}
+    >
+      <div className="absolute inset-4 rounded-full bg-emerald-500/15 blur-2xl pointer-events-none" />
+
+      <svg
+        viewBox="0 0 240 200"
+        className="w-full h-full relative z-10 overflow-visible"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        {/* Minimal green wave */}
         <path
-          d="M16 146 Q84 128 142 144 T224 136 L224 168 L16 168 Z"
-          fill="#0b3b24"
+          d="M 10 158 Q 80 128 150 152 T 230 140 L 230 185 L 10 185 Z"
+          fill="#0d4a2b"
+          fillOpacity="0.6"
           className="animate-wave-drift"
         />
 
-        {/* Subtle Payment Card Behind Receipt */}
-        <g style={{ animation: "rise 420ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both" }}>
-          <rect x="44" y="64" width="66" height="44" rx="8" fill="#0d4a2d" stroke="#34d399" strokeOpacity="0.5" strokeWidth="1.8" transform="rotate(-8 44 64)" />
-          <line x1="50" y1="78" x2="96" y2="71" stroke="#a3e635" strokeOpacity="0.6" strokeWidth="2.5" strokeLinecap="round" />
-        </g>
-
-        {/* Minimal Unfolding Receipt */}
-        <g style={{ animation: "logo-settle 460ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both" }}>
+        {/* Compact minimal receipt */}
+        <g style={{ animation: "rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both" }}>
           <path
-            d="M84 30 C84 24 89 20 95 20 H153 C159 20 164 24 164 30 V136 L156 130 L148 136 L140 130 L132 136 L124 130 L116 136 L108 130 L100 136 L92 130 L84 136 Z"
+            d="M 74 28 C 74 22, 79 18, 84 18 L 156 18 C 161 18, 166 22, 166 28 L 166 154 L 158 147 L 150 154 L 142 147 L 134 154 L 126 147 L 118 154 L 110 147 L 102 154 L 94 147 L 86 154 L 74 147 Z"
             fill="#f8fafc"
-            stroke="#d1fae5"
+          />
+          {/* Sequential receipt lines */}
+          <rect
+            x="90"
+            y="42"
+            width="60"
+            height="6"
+            rx="3"
+            fill="#064e3b"
+            fillOpacity="0.22"
+            style={{ animation: "rise 320ms ease 120ms both" }}
+          />
+          <rect
+            x="90"
+            y="58"
+            width="44"
+            height="5"
+            rx="2.5"
+            fill="#94a3b8"
+            fillOpacity="0.45"
+            style={{ animation: "rise 320ms ease 220ms both" }}
+          />
+          <rect
+            x="90"
+            y="71"
+            width="54"
+            height="5"
+            rx="2.5"
+            fill="#94a3b8"
+            fillOpacity="0.35"
+            style={{ animation: "rise 320ms ease 300ms both" }}
+          />
+          <line
+            x1="90"
+            y1="92"
+            x2="150"
+            y2="92"
+            stroke="#cbd5e1"
             strokeWidth="1.5"
+            strokeDasharray="4 4"
           />
-          {/* Receipt Header Mark */}
-          <rect x="112" y="32" width="24" height="6" rx="3" fill="#0b462a" />
-
-          {/* Sequential Receipt Lines */}
-          <line
-            x1="98" y1="54" x2="150" y2="54"
-            stroke="#94a3b8" strokeWidth="2.5" strokeLinecap="round"
-            strokeDasharray="60"
-            style={{ animation: "draw-stroke 420ms ease-out 220ms both" }}
-          />
-          <line
-            x1="98" y1="68" x2="138" y2="68"
-            stroke="#cbd5e1" strokeWidth="2.5" strokeLinecap="round"
-            strokeDasharray="60"
-            style={{ animation: "draw-stroke 420ms ease-out 320ms both" }}
-          />
-          <line
-            x1="98" y1="82" x2="144" y2="82"
-            stroke="#cbd5e1" strokeWidth="2.5" strokeLinecap="round"
-            strokeDasharray="60"
-            style={{ animation: "draw-stroke 420ms ease-out 420ms both" }}
-          />
-          <line x1="98" y1="98" x2="150" y2="98" stroke="#e2e8f0" strokeDasharray="3 3" strokeWidth="1.5" />
-          <rect x="98" y="108" width="24" height="6" rx="3" fill="#0b462a" />
-          <rect x="134" y="108" width="16" height="6" rx="3" fill="#10b981" />
+          <rect x="90" y="106" width="28" height="6" rx="3" fill="#065f46" fillOpacity="0.4" />
+          <rect x="130" y="105" width="20" height="8" rx="4" fill="#065f46" />
         </g>
 
-        {/* Self-Drawing Lime Checkmark Badge with Gentle Pulse */}
-        <g transform="translate(144, 88)">
-          <circle cx="20" cy="20" r="20" fill="#a3e635" fillOpacity="0.2" className="animate-soft-pulse" />
-          <circle cx="20" cy="20" r="16" fill="#a3e635" />
+        {/* Self-drawing lime checkmark badge */}
+        <g transform="translate(142, 108)">
+          <circle cx="22" cy="22" r="22" fill="#a3e635" className="animate-soft-pulse" />
           <path
-            d="M13 20 L18 25 L27 15"
+            d="M 13 22 L 19 28 L 31 16"
             stroke="#051c11"
-            strokeWidth="3"
+            strokeWidth="3.5"
             strokeLinecap="round"
             strokeLinejoin="round"
             strokeDasharray="36"
-            style={{ animation: "draw-stroke 480ms cubic-bezier(0.22, 1, 0.36, 1) 460ms both" }}
+            strokeDashoffset="36"
+            style={{ animation: "draw-path 480ms cubic-bezier(0.22, 1, 0.36, 1) 340ms forwards" }}
           />
         </g>
       </svg>
+
+      {/* Subtle payment card accent */}
+      <div
+        className="absolute z-20 left-2 bottom-10 flex items-center gap-1.5 rounded-xl bg-[#0a3c23]/95 border border-emerald-400/25 px-2.5 py-1.5 shadow-lg animate-float"
+        style={{ animationDelay: "250ms" }}
+      >
+        <CreditCard className="size-3.5 text-[#a3e635]" />
+        <span className="text-[11px] font-medium text-emerald-50">Paid</span>
+      </div>
     </div>
   );
 }
 
-/**
- * Slide 3 — Stay in Control
- * Staggered inventory boxes, progressive bar chart, and self-drawing upward trend line.
- */
-export function AnalyticsIllustration({ className }: { className?: string }) {
+export function AnalyticsComposition({ className }: { className?: string }) {
   return (
-    <div className={cn("relative w-full max-w-[230px] h-[175px] flex items-center justify-center select-none", className)}>
-      <div className="absolute inset-4 rounded-full bg-emerald-500/12 blur-2xl pointer-events-none" />
-      <svg viewBox="0 0 240 180" fill="none" className="w-full h-full relative z-10" xmlns="http://www.w3.org/2000/svg">
-        {/* Organic Wave Base */}
+    <div
+      className={cn(
+        "relative w-[220px] h-[190px] sm:w-[250px] sm:h-[210px] flex items-center justify-center select-none",
+        className
+      )}
+    >
+      <div className="absolute inset-4 rounded-full bg-emerald-500/15 blur-2xl pointer-events-none" />
+
+      <svg
+        viewBox="0 0 240 200"
+        className="w-full h-full relative z-10 overflow-visible"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        {/* Organic wave */}
         <path
-          d="M16 146 Q78 124 140 144 T224 134 L224 168 L16 168 Z"
-          fill="#0b3b24"
+          d="M 10 156 Q 75 124 140 150 T 230 138 L 230 185 L 10 185 Z"
+          fill="#0d4a2b"
+          fillOpacity="0.6"
           className="animate-wave-drift"
         />
 
-        {/* Staggered Inventory Boxes (Left) */}
-        <g style={{ animation: "rise 380ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both" }}>
-          <rect x="36" y="102" width="34" height="32" rx="6" fill="#0d4a2d" stroke="#34d399" strokeOpacity="0.6" strokeWidth="1.8" />
-          <line x1="48" y1="102" x2="58" y2="102" stroke="#a3e635" strokeWidth="3" strokeLinecap="round" />
-        </g>
-        <g style={{ animation: "rise 380ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both" }}>
-          <rect x="74" y="108" width="30" height="26" rx="6" fill="#093821" stroke="#34d399" strokeOpacity="0.5" strokeWidth="1.8" />
-          <line x1="84" y1="108" x2="94" y2="108" stroke="#a3e635" strokeWidth="3" strokeLinecap="round" />
-        </g>
-        <g style={{ animation: "rise 380ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both" }}>
-          <rect x="52" y="70" width="32" height="28" rx="6" fill="#115c38" stroke="#a3e635" strokeOpacity="0.7" strokeWidth="1.8" />
-          <line x1="63" y1="70" x2="73" y2="70" stroke="#bef264" strokeWidth="3" strokeLinecap="round" />
-        </g>
+        {/* Compact analytics panel */}
+        <rect
+          x="52"
+          y="34"
+          width="138"
+          height="112"
+          rx="20"
+          fill="#072b1a"
+          stroke="#34d399"
+          strokeOpacity="0.32"
+          strokeWidth="1.5"
+        />
 
-        {/* Minimal Analytics Card (Right) */}
-        <g style={{ animation: "logo-settle 440ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both" }}>
-          <rect x="118" y="42" width="88" height="86" rx="14" fill="#072e1c" stroke="#34d399" strokeOpacity="0.5" strokeWidth="1.8" />
+        {/* Progressive bar chart */}
+        <rect
+          x="74"
+          y="94"
+          width="16"
+          height="32"
+          rx="5"
+          fill="#15803d"
+          style={{ transformOrigin: "82px 126px", animation: "bar-grow 420ms ease 100ms both" }}
+        />
+        <rect
+          x="102"
+          y="78"
+          width="16"
+          height="48"
+          rx="5"
+          fill="#22c55e"
+          style={{ transformOrigin: "110px 126px", animation: "bar-grow 420ms ease 220ms both" }}
+        />
+        <rect
+          x="130"
+          y="60"
+          width="16"
+          height="66"
+          rx="5"
+          fill="#a3e635"
+          style={{ transformOrigin: "138px 126px", animation: "bar-grow 420ms ease 340ms both" }}
+        />
+        <rect
+          x="158"
+          y="48"
+          width="16"
+          height="78"
+          rx="5"
+          fill="#bef264"
+          style={{ transformOrigin: "166px 126px", animation: "bar-grow 420ms ease 460ms both" }}
+        />
 
-          {/* Progressive Bars */}
-          <rect
-            x="134" y="92" width="12" height="22" rx="4" fill="#15803d"
-            style={{ transformOrigin: "140px 114px", animation: "bar-grow 380ms ease-out 280ms both" }}
-          />
-          <rect
-            x="154" y="78" width="12" height="36" rx="4" fill="#22c55e"
-            style={{ transformOrigin: "160px 114px", animation: "bar-grow 380ms ease-out 380ms both" }}
-          />
-          <rect
-            x="174" y="62" width="12" height="52" rx="4" fill="#a3e635"
-            style={{ transformOrigin: "180px 114px", animation: "bar-grow 380ms ease-out 480ms both" }}
-          />
-
-          {/* Self-Drawing Upward Trend Line */}
-          <path
-            d="M132 82 C148 76 164 66 184 52"
-            stroke="#bef264"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeDasharray="80"
-            style={{ animation: "draw-stroke 520ms cubic-bezier(0.22, 1, 0.36, 1) 520ms both" }}
-          />
-          <path
-            d="M176 51 L185 51 L184 60"
-            stroke="#bef264"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeDasharray="30"
-            style={{ animation: "draw-stroke 260ms ease-out 820ms both" }}
-          />
-        </g>
+        {/* Self-drawing upward trend line */}
+        <path
+          d="M 74 82 L 108 66 L 136 52 L 168 38"
+          stroke="#ffffff"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeDasharray="130"
+          strokeDashoffset="130"
+          style={{ animation: "draw-path 650ms cubic-bezier(0.22, 1, 0.36, 1) 400ms forwards" }}
+        />
       </svg>
+
+      {/* Staggered inventory & trend mini-badges */}
+      <div
+        className="absolute z-20 left-2 bottom-9 flex items-center gap-1.5 rounded-xl bg-[#0a3c23]/95 border border-emerald-400/25 px-2.5 py-1.5 shadow-lg animate-float"
+        style={{ animationDelay: "180ms" }}
+      >
+        <Package className="size-3.5 text-[#a3e635]" />
+        <span className="text-[11px] font-medium text-emerald-50">In Stock</span>
+      </div>
+
+      <div
+        className="absolute z-20 right-1 top-6 flex items-center gap-1 rounded-xl bg-[#0a3c23]/95 border border-lime-400/30 px-2.5 py-1.5 shadow-lg animate-float"
+        style={{ animationDelay: "400ms" }}
+      >
+        <TrendingUp className="size-3.5 text-[#a3e635]" />
+        <span className="text-[11px] font-semibold text-[#bef264]">+24%</span>
+      </div>
     </div>
   );
 }

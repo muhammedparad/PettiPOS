@@ -1,11 +1,11 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { AnimatedLogoMark, LogoMark } from "@/components/sello/Logo";
 import {
-  ShopkeeperIllustration,
-  ReceiptIllustration,
-  AnalyticsIllustration,
+  ShopfrontComposition,
+  BillingComposition,
+  AnalyticsComposition,
 } from "@/components/sello/OnboardingIllustrations";
 import { useSession } from "@/lib/hooks/queries";
 
@@ -29,104 +29,85 @@ export const Route = createFileRoute("/")({
 
 const SLIDES = [
   {
-    title: "Run Your Store\nEffortlessly",
+    step: "01",
+    label: "Storefront",
+    title: "Run Your Store Effortlessly",
     description:
       "A simple and powerful POS to manage sales, inventory, and more.",
-    Illustration: ShopkeeperIllustration,
+    Illustration: ShopfrontComposition,
   },
   {
-    title: "Faster Sales\n& Billing",
+    step: "02",
+    label: "Billing",
+    title: "Faster Sales & Billing",
     description:
       "Create bills, accept payments, and keep your customers happy.",
-    Illustration: ReceiptIllustration,
+    Illustration: BillingComposition,
   },
   {
+    step: "03",
+    label: "Insights",
     title: "Stay in Control",
     description:
       "Track inventory, view reports, and grow your business with real insights.",
-    Illustration: AnalyticsIllustration,
+    Illustration: AnalyticsComposition,
   },
 ] as const;
 
 const ONBOARDED_KEY = "pettipos_has_onboarded";
-const SPLASH_PLAYED_KEY = "pettipos_splash_played";
 
 function Index() {
   const { status } = useSession();
   const navigate = useNavigate();
 
-  const [phase, setPhase] = useState<"splash" | "onboarding">("splash");
-  const [exiting, setExiting] = useState(false);
+  const [phase, setPhase] = useState<"splash" | "exiting-splash" | "onboarding" | "exiting-onboarding">("splash");
   const [slide, setSlide] = useState(0);
   const [direction, setDirection] = useState<"forward" | "backward">("forward");
-  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const touchStartX = useRef<number | null>(null);
+  const touchStartY = useRef<number | null>(null);
 
   const signedIn = status === "ready" || status === "needsShop";
 
   useEffect(() => {
     if (signedIn) {
-      const timer = setTimeout(() => {
+      const t = setTimeout(() => {
         navigate({ to: status === "ready" ? "/sell" : "/setup" });
       }, 950);
-      return () => clearTimeout(timer);
+      return () => clearTimeout(t);
     }
 
     const seenOnboarding =
       typeof window !== "undefined" && localStorage.getItem(ONBOARDED_KEY) === "true";
-    const splashAlreadyPlayed =
-      typeof window !== "undefined" && sessionStorage.getItem(SPLASH_PLAYED_KEY) === "true";
-    const reducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (splashAlreadyPlayed) {
+    // Stage 1-5 (~1650ms) -> Stage 6 smooth transition (400ms)
+    const splashTimer = setTimeout(() => {
       if (seenOnboarding) {
         navigate({ to: "/signin" });
       } else {
-        setPhase("onboarding");
+        setPhase("exiting-splash");
+        setTimeout(() => setPhase("onboarding"), 380);
       }
-      return;
-    }
+    }, 1700);
 
-    // Stage 6: Smooth transition after signature logo reveal (~1950ms, or 400ms for reduced motion)
-    const delay = reducedMotion ? 400 : 1950;
-    const fadeTimer = setTimeout(() => setExiting(true), Math.max(0, delay - 320));
-    const navTimer = setTimeout(() => {
-      try {
-        sessionStorage.setItem(SPLASH_PLAYED_KEY, "true");
-      } catch {
-        // ignore storage errors
-      }
-      if (seenOnboarding) {
-        navigate({ to: "/signin" });
-      } else {
-        setExiting(false);
-        setPhase("onboarding");
-      }
-    }, delay);
-
-    return () => {
-      clearTimeout(fadeTimer);
-      clearTimeout(navTimer);
-    };
+    return () => clearTimeout(splashTimer);
   }, [signedIn, status, navigate]);
 
   const finishOnboarding = () => {
-    setExiting(true);
     try {
       localStorage.setItem(ONBOARDED_KEY, "true");
     } catch {
       // ignore storage errors
     }
+    setPhase("exiting-onboarding");
     setTimeout(() => {
       navigate({ to: "/signin" });
-    }, 280);
+    }, 300);
   };
 
-  const goToSlide = (nextIdx: number) => {
-    if (nextIdx === slide || nextIdx < 0 || nextIdx >= SLIDES.length) return;
-    setDirection(nextIdx > slide ? "forward" : "backward");
-    setSlide(nextIdx);
+  const goToSlide = (target: number) => {
+    if (target === slide || target < 0 || target >= SLIDES.length) return;
+    setDirection(target > slide ? "forward" : "backward");
+    setSlide(target);
   };
 
   const handleNext = () => {
@@ -141,7 +122,6 @@ function Index() {
     if (slide > 0) goToSlide(slide - 1);
   };
 
-  // Keyboard navigation
   useEffect(() => {
     if (phase !== "onboarding") return;
     const onKey = (e: KeyboardEvent) => {
@@ -155,20 +135,23 @@ function Index() {
   // ----------------------------------------------------
   // STAGE 1–6: SIGNATURE PETTIPOS LOGO LAUNCH ANIMATION
   // ----------------------------------------------------
-  if (phase === "splash") {
+  if (phase === "splash" || phase === "exiting-splash") {
     return (
       <div
-        className={`relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-[#041d11] text-white select-none transition-all duration-300 ${
-          exiting ? "opacity-0 scale-[0.98]" : "opacity-100 scale-100"
+        className={`relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-hidden bg-[#041a0f] text-white select-none transition-all duration-400 ease-out ${
+          phase === "exiting-splash" ? "opacity-0 scale-95" : "opacity-100 scale-100"
         }`}
       >
         <div className="relative z-10 flex flex-col items-center text-center">
-          <AnimatedLogoMark size={88} />
+          <AnimatedLogoMark size={92} />
 
-          {/* Stage 5: PettiPOS Wordmark soft reveal */}
+          {/* Stage 5: PettiPOS wordmark reveals smoothly */}
           <div
-            className="mt-5 flex items-baseline tracking-tight"
-            style={{ animation: "rise 480ms cubic-bezier(0.22, 1, 0.36, 1) 1300ms both" }}
+            className="mt-6 flex items-baseline tracking-tight"
+            style={{
+              opacity: 0,
+              animation: "rise 480ms cubic-bezier(0.22, 1, 0.36, 1) 1280ms forwards",
+            }}
           >
             <span className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
               Petti<span className="text-[#a3e635]">POS</span>
@@ -179,70 +162,59 @@ function Index() {
     );
   }
 
-  // ----------------------------------------------------
-  // 3 ARTISTIC, MINIMAL ONBOARDING SLIDES
-  // ----------------------------------------------------
   const current = SLIDES[slide] ?? SLIDES[0];
   const CurrentIllustration = current.Illustration;
-  const slideAnimClass = direction === "forward" ? "animate-slide-right" : "animate-slide-left";
+  const slideAnim = direction === "forward" ? "animate-slide-right" : "animate-slide-left";
+  const isLast = slide === SLIDES.length - 1;
 
   return (
     <div
-      className={`flex min-h-screen w-full items-center justify-center bg-[#03190e] sm:p-6 select-none transition-opacity duration-300 ${
-        exiting ? "opacity-0" : "opacity-100"
+      className={`min-h-[100dvh] w-full bg-[#041a0f] text-white select-none transition-opacity duration-300 ${
+        phase === "exiting-onboarding" ? "opacity-0" : "opacity-100"
       }`}
+      onTouchStart={(e) => {
+        touchStartX.current = e.touches[0]?.clientX ?? null;
+        touchStartY.current = e.touches[0]?.clientY ?? null;
+      }}
+      onTouchEnd={(e) => {
+        if (touchStartX.current === null || touchStartY.current === null) return;
+        const dx = (e.changedTouches[0]?.clientX ?? 0) - touchStartX.current;
+        const dy = (e.changedTouches[0]?.clientY ?? 0) - touchStartY.current;
+        if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 42) {
+          if (dx < 0) handleNext();
+          else handlePrev();
+        }
+        touchStartX.current = null;
+        touchStartY.current = null;
+      }}
     >
-      <div
-        className="relative flex h-[100dvh] sm:h-[780px] sm:max-h-[90vh] w-full max-w-[410px] flex-col justify-between overflow-hidden bg-gradient-to-b from-[#041d11] via-[#062818] to-[#041b10] text-white sm:rounded-[36px] sm:border sm:border-emerald-500/15 shadow-[0_24px_80px_rgba(0,0,0,0.5)]"
-        onTouchStart={(e) => {
-          const t = e.touches[0];
-          if (t) touchStart.current = { x: t.clientX, y: t.clientY };
-        }}
-        onTouchEnd={(e) => {
-          if (!touchStart.current) return;
-          const t = e.changedTouches[0];
-          if (!t) return;
-          const dx = t.clientX - touchStart.current.x;
-          const dy = t.clientY - touchStart.current.y;
-          touchStart.current = null;
-          // Prevent vertical scroll from triggering horizontal swipe
-          if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-            if (dx < 0) handleNext();
-            else handlePrev();
-          }
-        }}
-      >
-        {/* Subtle restrained ambient background glow */}
-        <div className="pointer-events-none absolute -top-24 -right-20 w-72 h-72 rounded-full bg-emerald-500/10 blur-3xl" />
-
-        {/* Header: Small PettiPOS logo + Skip button */}
-        <header className="relative z-20 flex items-center justify-between px-6 pt-6 pb-2">
+      {/* =================================================================
+          MOBILE VIEW (< 768px): Dedicated compact full-screen mobile flow
+      ================================================================= */}
+      <div className="flex md:hidden min-h-[100dvh] flex-col justify-between px-6 pt-6 pb-8">
+        <header className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <LogoMark size={26} />
-            <span className="text-sm font-bold tracking-tight text-white/95">
+            <LogoMark size={30} />
+            <span className="text-sm font-bold tracking-tight text-white">
               Petti<span className="text-[#a3e635]">POS</span>
             </span>
           </div>
-
           <button
             type="button"
             onClick={finishOnboarding}
-            className="rounded-full px-3.5 py-1.5 text-xs font-semibold text-emerald-100/75 hover:text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
+            className="rounded-full px-3.5 py-1.5 text-xs font-medium text-emerald-100/75 hover:text-white hover:bg-white/10 active:scale-95 transition-all"
           >
             Skip
           </button>
         </header>
 
-        {/* Main Content Area: Compact Illustration + Heading & Description */}
-        <main className="relative z-10 flex flex-1 flex-col items-center justify-center px-7 py-2 min-h-0">
-          {/* Compact artistic SVG stage (consistent size, zero clipping) */}
-          <div key={`art-${slide}`} className={`w-full flex items-center justify-center ${slideAnimClass}`}>
+        <main className="flex flex-1 flex-col items-center justify-center py-4">
+          <div key={`m-art-${slide}`} className={`flex items-center justify-center ${slideAnim}`}>
             <CurrentIllustration />
           </div>
 
-          {/* Text Content */}
-          <div key={`text-${slide}`} className={`w-full mt-5 text-left ${slideAnimClass}`}>
-            <h1 className="text-2xl sm:text-[28px] font-extrabold tracking-tight text-white leading-[1.18] whitespace-pre-line">
+          <div key={`m-txt-${slide}`} className="w-full max-w-xs mt-6 text-left animate-rise">
+            <h1 className="text-2xl font-extrabold tracking-tight text-white leading-tight">
               {current.title}
             </h1>
             <p className="mt-2.5 text-sm text-emerald-100/75 leading-relaxed">
@@ -251,19 +223,15 @@ function Index() {
           </div>
         </main>
 
-        {/* Bottom Navigation Footer */}
-        <footer className="relative z-20 flex items-center justify-between px-7 pb-8 pt-4">
-          {/* Animated Capsule Progress Indicators */}
-          <div className="flex items-center gap-2" role="tablist" aria-label="Onboarding slides">
+        <footer className="flex items-center justify-between pt-2">
+          <div className="flex items-center gap-2" aria-label="Progress">
             {SLIDES.map((_, i) => (
               <button
                 key={i}
                 type="button"
-                role="tab"
-                aria-selected={i === slide}
                 onClick={() => goToSlide(i)}
                 aria-label={`Slide ${i + 1}`}
-                className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                className={`h-2 rounded-full transition-all duration-300 ${
                   i === slide
                     ? "w-7 bg-[#a3e635] shadow-[0_0_10px_rgba(163,230,53,0.45)]"
                     : "w-2 bg-emerald-800/80 hover:bg-emerald-700"
@@ -272,17 +240,189 @@ function Index() {
             ))}
           </div>
 
-          {/* Consistent Lime Next / Get Started Button */}
           <button
             type="button"
             onClick={handleNext}
-            aria-label={slide === SLIDES.length - 1 ? "Get Started" : "Next slide"}
-            className="group flex h-12 items-center justify-center gap-2 rounded-full bg-[#a3e635] px-5 text-[#041d11] font-bold text-sm shadow-[0_4px_18px_rgba(163,230,53,0.35)] transition-all duration-200 hover:bg-[#bef264] active:scale-95 cursor-pointer"
+            aria-label={isLast ? "Get Started" : "Next Slide"}
+            className="flex h-12 items-center justify-center gap-2 rounded-full bg-[#a3e635] px-5 text-[#041a0f] font-semibold text-sm shadow-[0_4px_20px_rgba(163,230,53,0.38)] hover:bg-[#bef264] active:scale-95 transition-all"
           >
-            {slide === SLIDES.length - 1 && <span>Get Started</span>}
-            <ArrowRight className="size-5 transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={2.5} />
+            {isLast && <span>Get Started</span>}
+            <ArrowRight className="size-5" strokeWidth={2.5} />
           </button>
         </footer>
+      </div>
+
+      {/* =================================================================
+          TABLET VIEW (768px - 1023px): Balanced tablet presentation
+      ================================================================= */}
+      <div className="hidden md:flex lg:hidden min-h-screen flex-col justify-between px-10 py-8">
+        <header className="flex items-center justify-between max-w-2xl mx-auto w-full">
+          <div className="flex items-center gap-2.5">
+            <LogoMark size={34} />
+            <span className="text-base font-bold tracking-tight text-white">
+              Petti<span className="text-[#a3e635]">POS</span>
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={finishOnboarding}
+            className="rounded-full px-4 py-1.5 text-sm font-medium text-emerald-100/80 hover:text-white hover:bg-white/10 active:scale-95 transition-all"
+          >
+            Skip
+          </button>
+        </header>
+
+        <main className="flex-1 flex flex-col items-center justify-center max-w-lg mx-auto w-full py-8 text-center">
+          <div
+            key={`t-art-${slide}`}
+            className={`flex items-center justify-center rounded-3xl bg-[#072918]/80 border border-emerald-500/15 p-8 shadow-xl ${slideAnim}`}
+          >
+            <CurrentIllustration />
+          </div>
+
+          <div key={`t-txt-${slide}`} className="mt-8 animate-rise">
+            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#a3e635]">
+              {current.step} · {current.label}
+            </span>
+            <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white">
+              {current.title}
+            </h1>
+            <p className="mt-3 text-base text-emerald-100/75 leading-relaxed max-w-md mx-auto">
+              {current.description}
+            </p>
+          </div>
+        </main>
+
+        <footer className="flex items-center justify-between max-w-2xl mx-auto w-full pt-4">
+          <button
+            type="button"
+            onClick={handlePrev}
+            disabled={slide === 0}
+            className="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium text-emerald-100/80 hover:text-white hover:bg-white/10 disabled:opacity-0 disabled:pointer-events-none transition-all"
+          >
+            <ArrowLeft className="size-4" />
+            Back
+          </button>
+
+          <div className="flex items-center gap-2">
+            {SLIDES.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => goToSlide(i)}
+                aria-label={`Slide ${i + 1}`}
+                className={`h-2.5 rounded-full transition-all duration-300 ${
+                  i === slide
+                    ? "w-8 bg-[#a3e635] shadow-[0_0_12px_rgba(163,230,53,0.45)]"
+                    : "w-2.5 bg-emerald-800/80 hover:bg-emerald-700"
+                }`}
+              />
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={handleNext}
+            className="inline-flex items-center gap-2 rounded-full bg-[#a3e635] px-6 py-3 text-sm font-semibold text-[#041a0f] shadow-[0_4px_20px_rgba(163,230,53,0.38)] hover:bg-[#bef264] active:scale-95 transition-all"
+          >
+            <span>{isLast ? "Get Started" : "Next"}</span>
+            <ArrowRight className="size-4" strokeWidth={2.5} />
+          </button>
+        </footer>
+      </div>
+
+      {/* =================================================================
+          DESKTOP / PC VIEW (>= 1024px): True widescreen two-column layout
+      ================================================================= */}
+      <div className="hidden lg:grid lg:grid-cols-12 min-h-screen w-full">
+        {/* Left Column: Editorial Content & Stepper */}
+        <div className="col-span-6 flex flex-col justify-between px-14 xl:px-20 py-12 bg-[#041a0f]">
+          <header className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <LogoMark size={38} />
+              <span className="text-xl font-bold tracking-tight text-white">
+                Petti<span className="text-[#a3e635]">POS</span>
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={finishOnboarding}
+              className="rounded-full px-4 py-2 text-sm font-medium text-emerald-100/70 hover:text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
+            >
+              Skip intro
+            </button>
+          </header>
+
+          <main className="my-auto max-w-md py-10">
+            {/* Step Tabs */}
+            <div className="flex items-center gap-3 mb-8">
+              {SLIDES.map((s, i) => (
+                <button
+                  key={s.step}
+                  type="button"
+                  onClick={() => goToSlide(i)}
+                  className={`flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                    i === slide
+                      ? "bg-[#a3e635] text-[#041a0f] shadow-[0_0_16px_rgba(163,230,53,0.3)]"
+                      : "bg-emerald-950/80 text-emerald-200/70 border border-emerald-800/60 hover:text-white"
+                  }`}
+                >
+                  <span>{s.step}</span>
+                  <span>{s.label}</span>
+                </button>
+              ))}
+            </div>
+
+            <div key={`d-txt-${slide}`} className="animate-rise min-h-[150px]">
+              <h1 className="text-4xl xl:text-5xl font-extrabold tracking-tight text-white leading-[1.12]">
+                {current.title}
+              </h1>
+              <p className="mt-4 text-base xl:text-lg text-emerald-100/75 leading-relaxed">
+                {current.description}
+              </p>
+            </div>
+
+            <div className="mt-10 flex items-center gap-4">
+              {slide > 0 && (
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  className="inline-flex items-center gap-2 rounded-full border border-emerald-700/70 px-5 py-3 text-sm font-medium text-emerald-100 hover:bg-emerald-900/40 active:scale-95 transition-all cursor-pointer"
+                >
+                  <ArrowLeft className="size-4" />
+                  Previous
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={handleNext}
+                className="inline-flex items-center gap-2.5 rounded-full bg-[#a3e635] px-7 py-3.5 text-sm font-semibold text-[#041a0f] shadow-[0_6px_24px_rgba(163,230,53,0.32)] hover:bg-[#bef264] active:scale-95 transition-all cursor-pointer"
+              >
+                <span>{isLast ? "Get Started" : "Continue"}</span>
+                <ArrowRight className="size-4" strokeWidth={2.5} />
+              </button>
+            </div>
+          </main>
+
+          <footer className="flex items-center justify-between text-xs text-emerald-200/50">
+            <span>Point of Sale for Modern Retail</span>
+            <span>Use arrow keys ← → to navigate</span>
+          </footer>
+        </div>
+
+        {/* Right Column: Artistic Stage */}
+        <div className="col-span-6 relative flex items-center justify-center bg-gradient-to-br from-[#072b19] via-[#052113] to-[#03150c] border-l border-emerald-900/40 overflow-hidden p-12">
+          <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
+          <div className="absolute bottom-1/4 right-1/4 w-72 h-72 rounded-full bg-lime-400/10 blur-3xl pointer-events-none" />
+
+          <div
+            key={`d-art-${slide}`}
+            className={`relative z-10 flex items-center justify-center rounded-[32px] bg-[#041a0f]/75 border border-emerald-500/20 px-14 py-12 shadow-[0_24px_64px_rgba(0,0,0,0.4)] ${slideAnim}`}
+          >
+            <CurrentIllustration className="scale-110" />
+          </div>
+        </div>
       </div>
     </div>
   );

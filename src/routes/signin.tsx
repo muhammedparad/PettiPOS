@@ -48,7 +48,6 @@ function SignIn() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (busy) return;
     const er: typeof errors = {};
     if (!emailOk(email)) er.email = "Enter a valid email address";
     if (view === "signin" && password.length < 6) er.password = "Password must be at least 6 characters";
@@ -89,13 +88,20 @@ function SignIn() {
 
   if (view === "sent") {
     return (
-      <AuthLayout title="Check your email" subtitle={`If an account exists for ${email}, we sent it a reset link.`}>
+      <AuthLayout
+        title="Check your email"
+        subtitle={`If an account exists for ${email}, we sent it a reset link.`}
+        panelTitle="Welcome Back!"
+        panelSubtitle="Sign in to manage your counter, inventory, and daily sales."
+        panelActionLabel="Create Account"
+        panelActionTo="/signup"
+      >
         <div className="mb-6 grid size-14 place-items-center rounded-2xl bg-emerald-100 text-emerald-800 animate-pop">
           <MailCheck className="size-7" />
         </div>
         <Button
           size="xl"
-          className="w-full h-12 rounded-xl bg-[#051c11] hover:bg-[#082e1c] text-white active:scale-[0.98] transition-all"
+          className="w-full h-12 rounded-xl bg-[#062d1b] hover:bg-[#041d11] text-white font-semibold"
           onClick={() => setView("signin")}
         >
           Back to sign in
@@ -105,10 +111,15 @@ function SignIn() {
   }
 
   const forgot = view === "forgot";
+
   return (
     <AuthLayout
       title={forgot ? "Reset Password" : "Sign In"}
-      subtitle={forgot ? "Enter your email to receive a password reset link." : undefined}
+      subtitle={forgot ? "Enter your email and we'll send you a reset link." : "Sign in to continue to your shop."}
+      panelTitle="Welcome Back!"
+      panelSubtitle="Sign in to manage your counter, inventory, and daily sales in seconds."
+      panelActionLabel="Create Account"
+      panelActionTo="/signup"
       footer={
         forgot ? (
           <button
@@ -120,9 +131,9 @@ function SignIn() {
             Back to sign in
           </button>
         ) : (
-          <p>
+          <p className="text-slate-500">
             Don't have an account?{" "}
-            <Link to="/signup" className="font-semibold text-emerald-700 hover:underline">
+            <Link to="/signup" className="font-semibold text-emerald-700 hover:text-emerald-800 hover:underline">
               Sign Up
             </Link>
           </p>
@@ -132,7 +143,7 @@ function SignIn() {
       <form onSubmit={submit} className="space-y-4" noValidate>
         <Field label="Email" error={errors.email}>
           <div className="group relative flex items-center">
-            <Mail className="absolute left-3.5 size-4 text-slate-400 group-focus-within:text-emerald-700 transition-colors pointer-events-none" />
+            <Mail className="absolute left-3.5 size-4 text-slate-400 group-focus-within:text-emerald-600 transition-colors pointer-events-none" />
             <Input
               type="email"
               autoComplete="email"
@@ -141,7 +152,7 @@ function SignIn() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@business.com"
               aria-invalid={!!errors.email}
-              className="pl-10 h-12 bg-slate-50 border-slate-200 focus:bg-white focus:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-500/20 text-slate-900 rounded-xl transition-all"
+              className="pl-10 h-12 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-500/15 text-slate-900 transition-all"
             />
           </div>
         </Field>
@@ -149,7 +160,7 @@ function SignIn() {
         {!forgot && (
           <Field label="Password" error={errors.password}>
             <div className="group relative flex items-center">
-              <Lock className="absolute left-3.5 size-4 text-slate-400 group-focus-within:text-emerald-700 transition-colors pointer-events-none" />
+              <Lock className="absolute left-3.5 size-4 text-slate-400 group-focus-within:text-emerald-600 transition-colors pointer-events-none" />
               <Input
                 type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
@@ -157,13 +168,13 @@ function SignIn() {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
                 aria-invalid={!!errors.password}
-                className="pl-10 pr-10 h-12 bg-slate-50 border-slate-200 focus:bg-white focus:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-500/20 text-slate-900 rounded-xl transition-all"
+                className="pl-10 pr-10 h-12 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-500/15 text-slate-900 transition-all"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((s) => !s)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-3 text-slate-400 hover:text-slate-700 p-1.5 rounded-lg transition-colors cursor-pointer"
+                className="absolute right-3 text-slate-400 hover:text-slate-600 p-1.5 rounded-lg transition-colors cursor-pointer"
               >
                 {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
               </button>
@@ -180,7 +191,9 @@ function SignIn() {
                 aria-checked={rememberMe}
                 onClick={() => setRememberMe((r) => !r)}
                 className={`size-4 rounded flex items-center justify-center border transition-colors cursor-pointer ${
-                  rememberMe ? "bg-[#a3e635] border-[#84cc16] text-[#051c11]" : "border-slate-300 bg-white"
+                  rememberMe
+                    ? "bg-[#a3e635] border-[#84cc16] text-[#041d11]"
+                    : "border-slate-300 bg-white"
                 }`}
               >
                 {rememberMe && <Check className="size-3 stroke-[3]" />}
@@ -214,9 +227,9 @@ function SignIn() {
           type="submit"
           size="xl"
           disabled={busy}
-          className="w-full mt-3 h-12 rounded-xl bg-[#051c11] hover:bg-[#082e1c] text-white font-semibold text-sm shadow-[0_4px_16px_rgba(5,28,17,0.28)] active:scale-[0.98] transition-all cursor-pointer"
+          className="w-full mt-2 h-12 rounded-xl bg-[#062d1b] hover:bg-[#041d11] text-white font-semibold text-sm shadow-[0_6px_18px_rgba(6,45,27,0.22)] active:scale-[0.98] transition-all cursor-pointer"
         >
-          {busy ? <Loader2 className="animate-spin size-5" /> : forgot ? "Send Reset Link" : "Sign In"}
+          {busy ? <Loader2 className="animate-spin size-4" /> : forgot ? "Send Reset Link" : "Sign In"}
         </Button>
       </form>
     </AuthLayout>
