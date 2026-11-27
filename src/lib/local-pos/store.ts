@@ -79,14 +79,42 @@ export const localPosStore = {
 
     const name = input.product.name.trim();
     if (!name) throw new AppError("VALIDATION", "Product name is required.");
+    if (!(Number(input.product.price) > 0)) {
+      throw new AppError("VALIDATION", "Enter a valid selling price.", { field: "price" });
+    }
+
+    const barcode = input.product.barcode?.trim() || undefined;
+    const variantBarcodes = (input.variants ?? []).map((v) => v.barcode?.trim()).filter(Boolean) as string[];
+    const allCodes = barcode ? [barcode, ...variantBarcodes] : variantBarcodes;
+    if (new Set(allCodes).size !== allCodes.length) {
+      throw new AppError("DUPLICATE_BARCODE", "Two items cannot share the same barcode.", { field: "barcode" });
+    }
+    const existingId = existingIdx >= 0 ? all[existingIdx]!.id : undefined;
+    for (const p of all) {
+      if (p.id === existingId) continue;
+      if (p.barcode && allCodes.includes(p.barcode)) {
+        throw new AppError("DUPLICATE_BARCODE", "Another product already uses this barcode.", { field: "barcode" });
+      }
+      if (p.variants.some((vr) => vr.barcode && allCodes.includes(vr.barcode))) {
+        throw new AppError("DUPLICATE_BARCODE", "Another product option already uses this barcode.", { field: "barcode" });
+      }
+    }
+    const seenVariantNames = new Set<string>();
+    for (const v of input.variants ?? []) {
+      const key = `${(v.name?.trim() || "Variant").toLowerCase()}::${v.value.trim().toLowerCase()}`;
+      if (seenVariantNames.has(key)) {
+        throw new AppError("DUPLICATE_VARIANT", "Two options cannot share the same name.", { field: "variants" });
+      }
+      seenVariantNames.add(key);
+    }
 
     const product: Product = {
-      id: existingIdx >= 0 ? all[existingIdx]!.id : uuid(),
+      id: existingId ?? uuid(),
       name,
       price: Number(input.product.price),
       costPrice: input.product.costPrice,
       categoryId: input.product.categoryId,
-      barcode: input.product.barcode?.trim() || undefined,
+      barcode,
       trackStock: input.product.stock !== undefined,
       stock: input.product.stock,
       unit: input.product.unit?.trim() || "pcs",

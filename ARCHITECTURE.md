@@ -7,6 +7,7 @@
   - **Free (`storageMode === "local"`)**: Operational calls (`productService`, `categoryService`, `customerService`, `checkoutService`, `salesService`, `reportService`) route strictly to `localPosStore` (`src/lib/local-pos/store.ts`) backed by IndexedDB, capped at 10 products, and skip cloud offline queue syncing. Server Postgres triggers (`trg_guard_free_*`) reject cloud operational writes with `FREE_LOCAL_ONLY`.
   - **Pro & Business (`storageMode === "cloud"`)**: Full Supabase Postgres RPC execution with RLS, server-side stock/money math, offline IndexedDB queue sync, and Business loyalty/analytics endpoints (`businessService`).
 - **PWA & Entry**: `LaunchIntroGate` displays the PettiPOS logo intro animation; `manifest.webmanifest` and `sw.js` support PWA install (`/install`).
+- **Server Auth & Security Headers**: `src/server.ts` and `public/_headers` enforce HTTP security headers (`nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`); `requireUser()` verifies tokens via `supabase.auth.getUser()`, and `requireShop()` validates shop membership, approval status, and subscription state server-side.
 
 ## Overview
 

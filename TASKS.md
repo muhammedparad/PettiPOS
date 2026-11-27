@@ -82,6 +82,7 @@
 - [x] Pro plan (`₹499/month`): cloud storage & backup, stock alerts, credit tracking, CSV import/export, digital receipts, standard reports
 - [x] Business plan (`₹799/month`): `/business` hub with loyalty earn/redeem/refund-reversal, phone loyalty lookup on checkout, segmentation, promotional offers, and cost-honest profit & inventory analytics
 - [x] Subscription management & Free → Cloud idempotent migration UI (`/subscription`)
+- [x] Full Security Audit & Remediation (`007_security_remediation.sql`, `SECURITY-AUDIT.md`, server `getUser()` & Zod validation, security headers, PGlite DB security test suite)
 
 ## Not done / follow-ups
 - [ ] Configure automated payment gateway webhook integration for self-serve instant billing renewal (currently paid switches without gateway move cleanly to `pending` verification)

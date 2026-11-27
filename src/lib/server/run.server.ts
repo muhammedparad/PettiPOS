@@ -7,7 +7,7 @@ import {
   type ErrorDetails,
   type Result,
 } from "@/lib/errors";
-import { stripNulls, type Membership } from "@/lib/domain/types";
+import { stripNulls, type AccountContext, type Membership } from "@/lib/domain/types";
 import { getSupabaseServerClient } from "./supabase.server";
 
 const KNOWN = new Set<string>(Object.keys(defaultMessages));
@@ -140,20 +140,39 @@ export function check<T>(res: { data: T; error: PgLikeError | null }): T {
 export type Ctx = { supabase: SupabaseClient; userId: string };
 export type ShopCtx = Ctx & { shopId: string; role: Membership["role"]; membership: Membership };
 
-/** Requires a valid session; refreshes tokens through the cookie adapter when needed. */
+/** Requires a server-verified session (validates JWT against Supabase Auth). */
 export async function requireUser(): Promise<Ctx> {
   const supabase = getSupabaseServerClient();
-  const { data, error } = await supabase.auth.getSession();
+  const { data, error } = await supabase.auth.getUser();
   if (error) throw mapAuthError(error);
-  if (!data.session) throw new AppError("UNAUTHENTICATED");
-  return { supabase, userId: data.session.user.id };
+  if (!data.user) throw new AppError("UNAUTHENTICATED");
+  return { supabase, userId: data.user.id };
 }
 
-/** Resolves the caller's shop server-side from verified membership — never from client input. */
+/**
+ * Resolves the caller's shop server-side and verifies account approval & subscription status.
+ * Never trusts client-provided shop IDs, plan tiers, or approval flags.
+ */
 export async function requireShop(): Promise<ShopCtx> {
   const ctx = await requireUser();
-  const membership = check(await ctx.supabase.rpc("get_my_shop")) as Membership | null;
+  const accountCtx = check(await ctx.supabase.rpc("get_my_account_context")) as AccountContext | null;
+  if (!accountCtx) throw new AppError("UNAUTHENTICATED");
+
+  const { profile, membership, subscription } = accountCtx;
+  if (!profile.isSuperAdmin && profile.approvalStatus !== "approved") {
+    throw new AppError("FORBIDDEN", "Your account is awaiting Super Admin approval or has been restricted.");
+  }
   if (!membership) throw new AppError("NO_SHOP");
+
+  if (subscription) {
+    if (subscription.status === "expired") {
+      throw new AppError("SUBSCRIPTION_EXPIRED", "Your subscription or trial period has expired.");
+    }
+    if (subscription.status === "suspended" || subscription.status === "cancelled") {
+      throw new AppError("SUBSCRIPTION_BLOCKED", "Your shop subscription is currently inactive.");
+    }
+  }
+
   return { ...ctx, shopId: membership.shop.id, role: membership.role, membership };
 }
 

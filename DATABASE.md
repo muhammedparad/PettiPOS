@@ -101,9 +101,10 @@ Added in `database/004_saas_platform.sql`, `database/005_business_loyalty_analyt
 | `loyalty_transactions` | Immutable points ledger (`earn`, `redeem`, `refund_reverse`, `adjust`) | Negative/positive `points`; optional `sale_id` |
 | `promotional_offers` | Business-plan offers (`percentage`, `fixed`, `min_purchase`, `product`, `loyalty_reward`) | Active toggle, optional min purchase & product target |
 
-### Plan Storage & Entitlement Guards (`006_plan_entitlements_and_offers.sql`)
-- `public.get_shop_plan_tier(p_shop_id)` resolves effective plan tier (`free` / `pro` / `business`) with blocked/expired/pending falling back safely.
-- `trg_guard_free_products`, `trg_guard_free_categories`, `trg_guard_free_customers`, and `trg_guard_free_sales` block cloud operational writes for `free` shops with SQL error `FREE_LOCAL_ONLY`.
-- `public.request_plan_transition(p_shop_id, p_target_plan_slug)` handles Free/Pro/Business transitions safely without falsely activating unverified paid subscriptions.
-- `public.migrate_local_data_to_cloud(p_shop_id, p_products, p_customers)` performs idempotent Free → Cloud migration once Pro/Business is active/trial.
-- `public.get_business_analytics(p_shop_id, p_days)` computes real cost-based profit only over items with recorded `products.cost_price`, returning `costCoveragePct`, `costedProductsCount`, `totalProductsCount`, and `categoryPerformance`.
+### Plan Storage, Approval & Entitlement Guards (`006` – `007`)
+- `public.is_account_approved()` checks `account_profiles.approval_status = 'approved' or is_super_admin = true` and is enforced inside `my_shop_ids()`, `is_shop_member()`, `is_shop_owner()`, `_require_member()`, and `create_shop()`.
+- `public.get_shop_plan_tier(p_shop_id)` checks `shop_subscriptions.status`, returning `'blocked'` for `pending`/`suspended`/`cancelled`/`expired`, `'expired'` for elapsed trials, or `'free'`/`'pro'`/`'business'`.
+- `trg_guard_free_*` triggers on `products`, `product_variants`, `categories`, `customers`, `sales`, `payments`, `stock_movements`, and `receipt_tokens` enforce `FREE_LOCAL_ONLY`, `SUBSCRIPTION_EXPIRED`, and `SUBSCRIPTION_BLOCKED`.
+- `public.request_plan_transition(p_shop_id, p_target_plan_slug)` enforces single lifetime trial per shop (`subscription_history`) and sets unverified paid switches to `pending`.
+- `public.migrate_local_data_to_cloud(p_shop_id, p_products, p_customers)` performs bounded (`<=500`), idempotent Free → Cloud migration once Pro/Business is active/trial.
+- `public.get_business_analytics(p_shop_id, p_days)` and `public.get_customer_loyalty_detail` use `sale_items` snapshot columns (`product_name_snapshot`, `unit_price_snapshot`, `row_total`) and compute profit only where `products.cost_price` is recorded (`costCoveragePct`).

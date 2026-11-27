@@ -5,6 +5,7 @@ import { check, requireShop, requireUser, run } from "@/lib/server/run.server";
 
 export type CreateShopInput = {
   name: string;
+  shopType?: string;
   currency: string;
   language: string;
   timezone?: string;
@@ -29,11 +30,14 @@ export const createShopFn = createServerFn({ method: "POST" })
           p_stock_tracking: input.trackStock,
           p_barcode: input.useBarcode,
           p_phone: input.phone ?? null,
+          p_shop_type: input.shopType,
         }),
       ) as Membership;
-      await supabase.rpc("activate_initial_shop_subscription", {
-        p_shop_id: membership.shop.id,
-      });
+      check(
+        await supabase.rpc("activate_initial_shop_subscription", {
+          p_shop_id: membership.shop.id,
+        }),
+      );
       return membership;
     }),
   );

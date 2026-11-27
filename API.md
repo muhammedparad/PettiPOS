@@ -55,7 +55,7 @@ All require a session except where marked **public**. "Shop" is always resolved 
 ### Shop — `src/lib/api/shop.functions.ts`
 | Function | Input | Output |
 | --- | --- | --- |
-| `createShopFn` | `{ name, currency, language, timezone?, trackStock, useBarcode, phone? }` | `{ role, shop }` (idempotent) |
+| `createShopFn` | `{ name, shopType?, currency, language, timezone?, trackStock, useBarcode, phone? }` | `{ role, shop }` (idempotent; enforces `is_account_approved()`) |
 | `updateShopFn` (owner) | partial `{ name, phone, currency, language, timezone, trackStock, useBarcode, defaultPayment, receiptSettings{footer,showPhone} }` | `Shop` |
 | `dailySummaryFn` | `{ date?: "YYYY-MM-DD" }` | `DailySummary` |
 
@@ -119,9 +119,7 @@ validation). `expectedTotal` lets the server reject a cart whose prices changed.
 
 ## Database RPCs
 
-Listed with semantics in `DATABASE.md` → Functions. Callable only by `authenticated` (except
-`get_public_receipt` and `get_public_plans`, also `anon`). Errors: SQLSTATE `P0001`, message = error code, hint = user
-message, detail = JSON.
+Listed with semantics in `DATABASE.md` → Functions. All `004`–`007` operational/admin/business functions have `EXECUTE` revoked from `PUBLIC` and `anon`, and validate inputs via shared Zod schemas (`src/lib/domain/validation.ts`). Only `get_public_receipt(text)` (`SECURITY DEFINER`) and `get_public_plans()` (`SECURITY INVOKER`) are callable by `anon`. Errors: SQLSTATE `P0001`, message = error code, hint = user message, detail = JSON.
 
 ## Public HTTP routes
 

@@ -2,7 +2,7 @@
 
 | Suite | Command | What it covers | Last result |
 | --- | --- | --- | --- |
-| Unit | `npm test` | Money math, cart totals, validation, CSV parse/preview, receipt text, PDF structure, QR, offline queue/sync, error mapping, redirects, routing, plan entitlements & IndexedDB Free POS (`entitlements-local.test.ts`) | **53 passed** (4 files) |
+| Unit & PGlite DB Security | `npm test` | Money math, cart totals, Zod validation, CSV parse/preview, receipt text/PDF/QR, offline queue, routing, plan entitlements, IndexedDB Free POS, and PGlite PostgreSQL `001`–`007` security/RLS/loyalty tests (`db-security.test.ts`) | **59 passed** (5 files) |
 | Database integration | `TEST_DATABASE_URL=… npm run test:db` | Real PostgreSQL with Supabase-like roles and RLS: isolation, RPC authorization, checkout, concurrency, credit, refunds, receipts, summary, import | **36 passed** (PostgreSQL 16; requires `TEST_DATABASE_URL`) |
 | End-to-end (browser) | `BASE=… npm run test:e2e` | The full user journey in Chrome against the real app and real database | **20/20 steps passed** |
 | E2E — email confirmation | `node tests/e2e/confirm-email.mjs` | Sign-up with confirmation ON, blocked sign-in + resend, confirmation link, cart survives reload, no tokens/PII in localStorage | **5/5 passed** |
@@ -21,7 +21,8 @@
   offline queue ordering, retry vs conflict, forced resolution, per-user isolation; DB/Auth error
   mapping without leaking internals; open-redirect protection.
 - `app-routing.test.tsx` — every route resolves (including `/subscription`, `/business`, `/admin`, `/install`).
-- `entitlements-local.test.ts` — `resolveEntitlements` across `free`, `pro`, `business`, `trial`, `expired`, `suspended`, `cancelled`, `pending`; `localPosStore` 10-product cap + 11th rejection (`PLAN_LIMIT_PRODUCTS`), local cash checkout + credit blocking (`PLAN_REQUIRED_PRO`), local refund restock, local daily summary, and migration bundle export.
+- `entitlements-local.test.ts` — `resolveEntitlements` across `free`, `pro`, `business`, `trial`, `expired`, `suspended`, `cancelled`, `pending`; `localPosStore` 10-product cap + duplicate barcode/price validation, local cash checkout + credit blocking (`PLAN_REQUIRED_PRO`), local refund restock, local daily summary, migration bundle export, and Business/Platform/Admin Zod schemas.
+- `db-security.test.ts` — real PostgreSQL (`PGlite` with `pgcrypto` + `pg_trgm`) running `001`–`007`: blocks `anon` from `SECURITY DEFINER` RPCs, blocks pending/unapproved `create_shop` and admin RPCs, blocks Free-plan cloud writes (`FREE_LOCAL_ONLY`), prevents `pending`-status cloud bypass (`SUBSCRIPTION_BLOCKED`), verifies cross-tenant isolation, and proves end-to-end checkout → loyalty earn → `get_business_analytics` → `get_customer_loyalty_detail` → refund loyalty reversal.
 
 ## Database integration tests (`tests/db/`)
 Creates a throwaway database, applies `database/test/supabase_stub.sql` (imitates Supabase's

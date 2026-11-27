@@ -141,7 +141,7 @@ export const resendConfirmationFn = createServerFn({ method: "POST" })
       const { error } = await supabase.auth.resend({
         type: "signup",
         email: input.email,
-        options: { emailRedirectTo: `${siteOrigin()}/auth/callback?next=/setup` },
+        options: { emailRedirectTo: `${siteOrigin()}/auth/callback?next=/pending` },
       });
       if (error) {
         const mapped = mapAuthError(error);

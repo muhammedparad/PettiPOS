@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.1 — Full Security Audit & Remediation (2026-11-27)
+
+### Security & Bug Fixes
+- `database/007_security_remediation.sql`: fixed `sale_items` snapshot column mismatches and nested `jsonb_agg` runtime bugs in `get_business_analytics` and `get_customer_loyalty_detail`; fixed `get_shop_plan_tier` to block `pending`/`expired`/`suspended` plans; limited Free→Pro trial to one per shop; enforced `is_account_approved()` inside `my_shop_ids`, `is_shop_member`, `is_shop_owner`, `_require_member`, and `create_shop`; revoked `PUBLIC`/`anon` `EXECUTE` privileges across all `004`–`007` functions; extended cloud-write triggers to `product_variants`, `payments`, `stock_movements`, and `receipt_tokens`.
+- `src/lib/server/run.server.ts` & `src/lib/api/{business,platform,shop,auth}.functions.ts`: switched `requireUser()` to `supabase.auth.getUser()`; enforced approval & subscription checks in `requireShop()`; added Zod schemas (`parseInput`) across Business, Platform, and Admin endpoints; fixed `createShopFn` `shopType` & subscription init error propagation; aligned `resendConfirmationFn` redirect to `/pending`.
+- `src/lib/local-pos/store.ts`: fixed `dailySummary` response shape parity and added duplicate barcode/variant + positive-price guards.
+- `src/server.ts` & `public/_headers`: added `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and `Permissions-Policy` headers.
+- Added `src/test/db-security.test.ts` (real PostgreSQL via PGlite testing `001`–`007` RLS, grants, approvals, plan isolation, analytics, and loyalty) and expanded Zod schema tests in `src/test/entitlements-local.test.ts`.
+- Created `SECURITY-AUDIT.md`.
+
 ## 1.2.0 — PettiPOS SaaS Plans, Local Free Mode & Business Suite (2026-11-27)
 
 ### Added

@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { FREE_PRODUCT_LIMIT, resolveEntitlements } from "@/lib/domain/entitlements";
 import type { AccountContext, Plan, PlanTier, SubscriptionStatus } from "@/lib/domain/types";
+import {
+  adminUpsertPlanSchema,
+  migrateLocalDataSchema,
+  parseInput,
+  promotionalOfferSchema,
+  redeemPointsSchema,
+} from "@/lib/domain/validation";
 import { AppError } from "@/lib/errors";
 import { localPosStore } from "@/lib/local-pos/store";
 import { memoryKV } from "@/lib/offline/kv";
@@ -187,5 +194,71 @@ describe("localPosStore (Free plan IndexedDB engine)", () => {
     const bundle = await localPosStore.exportMigrationBundle(shopId, kv);
     expect(bundle.products).toHaveLength(1);
     expect(bundle.customers).toHaveLength(1);
+  });
+
+  it("rejects duplicate barcodes and invalid prices locally", async () => {
+    const kv = memoryKV();
+    const shopId = "shop-free-dup";
+    await localPosStore.saveProduct(
+      shopId,
+      { product: { name: "Item A", price: 50, barcode: "890123456" } },
+      kv,
+    );
+    await expect(
+      localPosStore.saveProduct(
+        shopId,
+        { product: { name: "Item B", price: 60, barcode: "890123456" } },
+        kv,
+      ),
+    ).rejects.toMatchObject({ code: "DUPLICATE_BARCODE" } satisfies Partial<AppError>);
+
+    await expect(
+      localPosStore.saveProduct(shopId, { product: { name: "Free Item", price: 0 } }, kv),
+    ).rejects.toMatchObject({ code: "VALIDATION" } satisfies Partial<AppError>);
+  });
+});
+
+describe("SaaS & Business Zod validation schemas", () => {
+  it("rejects invalid promotional percentages, point redemptions, and oversized migrations", () => {
+    expect(() =>
+      parseInput(promotionalOfferSchema, {
+        name: "Bad Offer",
+        offerType: "percentage",
+        discountValue: 150,
+        isActive: true,
+      }),
+    ).toThrow(/100%/);
+
+    expect(() =>
+      parseInput(redeemPointsSchema, {
+        customerId: "11111111-1111-4111-8111-111111111111",
+        points: 0,
+      }),
+    ).toThrow(/at least 1/);
+
+    expect(() =>
+      parseInput(adminUpsertPlanSchema, {
+        slug: "BAD SLUG!",
+        name: "Plan",
+        description: "",
+        priceAmount: 100,
+        currency: "INR",
+        billingCycle: "monthly",
+        trialDays: 0,
+        features: ["Feature"],
+        limits: {},
+        isActive: true,
+        isPublic: true,
+        sortOrder: 1,
+      }),
+    ).toThrow(/Slug/);
+
+    expect(() =>
+      parseInput(migrateLocalDataSchema, {
+        shopId: "not-a-uuid",
+        products: [],
+        customers: [],
+      }),
+    ).toThrow();
   });
 });
