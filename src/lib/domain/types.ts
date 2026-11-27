@@ -3,6 +3,7 @@
 
 export type PaymentMethod = "cash" | "upi" | "card" | "credit";
 export type CollectMethod = Exclude<PaymentMethod, "credit">;
+export type RecordedPaymentMethod = CollectMethod | "shop_credit";
 export type PaymentStatus = "paid" | "partial" | "unpaid";
 export type SaleStatus = "completed" | "refunded" | "voided";
 export type Currency = "INR" | "USD" | "AED" | "EUR" | "GBP";
@@ -64,8 +65,14 @@ export type Customer = {
   id: string;
   name: string;
   phone?: string | undefined;
+  customerCode?: string | undefined;
   notes?: string | undefined;
+  /** Customer owes shop (unpaid/partial credit sales). Never merged with changeOwed. */
   outstanding: number;
+  /** Shop owes customer (unhanded change / store credit owed). Never merged with outstanding. */
+  changeOwed?: number | undefined;
+  /** Available loyalty points (populated for Business tier shops). */
+  pointsBalance?: number | undefined;
   totalSpent: number;
   salesCount: number;
   lastPurchaseAt?: string | undefined;
@@ -85,7 +92,7 @@ export type SaleLine = {
 export type SalePayment = {
   id: string;
   kind: "payment" | "refund";
-  method: CollectMethod;
+  method: RecordedPaymentMethod;
   amount: number;
   reference?: string | undefined;
   date: string;
@@ -106,6 +113,13 @@ export type Sale = {
   paidAmount: number;
   refundedAmount: number;
   outstandingAmount: number;
+  amountTendered?: number | undefined;
+  changeDue?: number | undefined;
+  changeReturned?: number | undefined;
+  changeOwed?: number | undefined;
+  paymentConfirmed?: boolean | undefined;
+  pointsRedeemed?: number | undefined;
+  pointsDiscount?: number | undefined;
   paymentStatus: PaymentStatus;
   status: SaleStatus;
   refundReason?: string | undefined;
@@ -135,9 +149,20 @@ export type CustomerPayment = {
   saleId: string;
   saleNumber: number;
   kind: "payment" | "refund";
-  method: CollectMethod;
+  method: RecordedPaymentMethod;
   amount: number;
   reference?: string | undefined;
+  date: string;
+};
+
+export type CustomerObligation = {
+  id: string;
+  saleId?: string | undefined;
+  saleNumber?: number | undefined;
+  kind: "change_owed" | "settlement" | "refund_credit" | "checkout_offset";
+  amount: number;
+  method?: CollectMethod | "sale_offset" | undefined;
+  note?: string | undefined;
   date: string;
 };
 
@@ -145,6 +170,7 @@ export type CustomerDetail = {
   customer: Customer;
   sales: SaleSummary[];
   payments: CustomerPayment[];
+  obligations?: CustomerObligation[] | undefined;
 };
 
 export type StockMovement = {
@@ -333,7 +359,7 @@ export type LoyaltyCustomer = {
 
 export type LoyaltyTransaction = {
   id: string;
-  kind: "earn" | "redeem" | "refund_reverse" | "adjust";
+  kind: "earn" | "redeem" | "refund_reverse" | "redeem_restore" | "adjust";
   points: number;
   description: string;
   createdAt: string;

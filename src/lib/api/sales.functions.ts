@@ -22,6 +22,13 @@ export type CheckoutInput = {
   localTransactionId: string;
   expectedTotal?: number;
   force?: boolean;
+  amountPaid?: number;
+  amountTendered?: number;
+  changeReturned?: number;
+  paymentConfirmed?: boolean;
+  redeemPoints?: number;
+  applyShopCredit?: boolean;
+  reference?: string;
 };
 
 /**
@@ -50,6 +57,13 @@ export const checkoutFn = createServerFn({ method: "POST" })
           p_local_transaction_id: input.localTransactionId,
           p_expected_total: input.expectedTotal ?? null,
           p_force: input.force ?? false,
+          p_amount_paid: input.amountPaid ?? null,
+          p_amount_tendered: input.amountTendered ?? null,
+          p_change_returned: input.changeReturned ?? null,
+          p_payment_confirmed: input.paymentConfirmed ?? true,
+          p_redeem_points: input.redeemPoints ?? 0,
+          p_apply_shop_credit: input.applyShopCredit ?? false,
+          p_reference: input.reference ?? null,
         }),
       ) as Sale & { duplicate: boolean };
     }),

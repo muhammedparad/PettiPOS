@@ -187,8 +187,15 @@ export const localPosStore = {
   async listCustomers(shopId: string, search?: string, limit = 50, offset = 0, kv: KV = getKV()): Promise<Paged<Customer>> {
     const all = await readArr<Customer>(kv, kCustomers(shopId));
     const q = (search ?? "").trim().toLowerCase();
+    const digits = q.replace(/\D/g, "");
     const filtered = q
-      ? all.filter((c) => c.name.toLowerCase().includes(q) || (c.phone ?? "").includes(q))
+      ? all.filter(
+          (c) =>
+            c.name.toLowerCase().includes(q) ||
+            (c.customerCode ?? "").toLowerCase().includes(q) ||
+            (digits.length > 0 && (c.phone ?? "").replace(/\D/g, "").includes(digits)) ||
+            (c.phone ?? "").toLowerCase().includes(q),
+        )
       : all;
     return { total: filtered.length, items: filtered.slice(offset, offset + limit) };
   },
@@ -222,8 +229,10 @@ export const localPosStore = {
       id: uuid(),
       name: input.name.trim(),
       phone: input.phone?.trim() || undefined,
+      customerCode: input.customerCode?.trim() || undefined,
       notes: input.notes?.trim() || undefined,
       outstanding: 0,
+      changeOwed: 0,
       totalSpent: 0,
       salesCount: 0,
     };
@@ -239,6 +248,7 @@ export const localPosStore = {
       ...all[idx]!,
       name: input.name.trim(),
       phone: input.phone?.trim() || undefined,
+      customerCode: input.customerCode?.trim() || undefined,
       notes: input.notes?.trim() || undefined,
     };
     const next = [...all];
@@ -250,6 +260,9 @@ export const localPosStore = {
   async checkout(shopId: string, input: CheckoutInput, kv: KV = getKV()): Promise<Sale & { duplicate: boolean }> {
     if (input.paymentMethod === "credit") {
       throw new AppError("PLAN_REQUIRED_PRO", "Customer credit tracking requires Pro (₹499/month) or Business.");
+    }
+    if ((input.redeemPoints ?? 0) > 0) {
+      throw new AppError("PLAN_REQUIRED_BUSINESS", "Loyalty point redemption requires Business (₹799/month).");
     }
     const sales = await readArr<Sale>(kv, kSales(shopId));
     const dup = sales.find((s) => s.id === input.localTransactionId);
@@ -279,6 +292,20 @@ export const localPosStore = {
     const subtotal = lines.reduce((a, l) => a + l.rowTotal, 0);
     const discount = Math.min(Math.max(0, input.discount || 0), subtotal);
     const total = Math.max(0, subtotal - discount);
+    const tendered = input.amountTendered ?? input.amountPaid ?? total;
+    if ((input.paymentMethod === "upi" || input.paymentMethod === "card") && tendered > 0 && input.paymentConfirmed === false) {
+      throw new AppError("VALIDATION", "Please confirm the UPI or Card payment before completing.");
+    }
+    if (tendered < total) {
+      throw new AppError("PLAN_REQUIRED_PRO", "Partial/credit balances require Pro (₹499/month) or Business.");
+    }
+    const changeDue = input.paymentMethod === "cash" && tendered > total ? tendered - total : 0;
+    const changeReturned = Math.min(changeDue, Math.max(0, input.changeReturned ?? changeDue));
+    const changeOwed = changeDue - changeReturned;
+    if (changeOwed > 0) {
+      throw new AppError("PLAN_REQUIRED_PRO", "Saving unhanded change to customer account requires Pro (₹499/month) or Business.");
+    }
+
     const seq = ((await kv.get<number>(kSeq(shopId))) ?? 1000) + 1;
     await kv.set(kSeq(shopId), seq);
 
@@ -295,12 +322,17 @@ export const localPosStore = {
       paidAmount: total,
       refundedAmount: 0,
       outstandingAmount: 0,
+      amountTendered: tendered,
+      changeDue,
+      changeReturned,
+      changeOwed: 0,
+      paymentConfirmed: input.paymentConfirmed ?? true,
       paymentStatus: "paid",
       status: "completed",
       note: input.note,
       customerId: customer?.id,
       customer: customer ? { id: customer.id, name: customer.name, phone: customer.phone } : undefined,
-      payments: [{ id: uuid(), kind: "payment", method: input.paymentMethod, amount: total, date: now }],
+      payments: [{ id: uuid(), kind: "payment", method: input.paymentMethod, amount: total, reference: input.reference, date: now }],
     };
 
     // Update local stock if tracked

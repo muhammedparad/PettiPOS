@@ -58,6 +58,7 @@ describe("PostgreSQL SaaS security, RLS, plan entitlements & loyalty integrity (
     const m005 = readFileSync(path.join(root, "database/005_business_loyalty_analytics.sql"), "utf8");
     const m006 = readFileSync(path.join(root, "database/006_plan_entitlements_and_offers.sql"), "utf8");
     const m007 = readFileSync(path.join(root, "database/007_security_remediation.sql"), "utf8");
+    const m008 = readFileSync(path.join(root, "database/008_checkout_balances_loyalty.sql"), "utf8");
 
     await db.exec(stub);
     await db.exec("alter table auth.users add column if not exists raw_user_meta_data jsonb default '{}'::jsonb;");
@@ -114,6 +115,7 @@ describe("PostgreSQL SaaS security, RLS, plan entitlements & loyalty integrity (
     await db.exec(m005);
     await db.exec(m006);
     await db.exec(m007);
+    await db.exec(m008);
 
     // Ensure Pro & Business canonical slugs exist for test
     await db.exec(`
@@ -307,5 +309,145 @@ describe("PostgreSQL SaaS security, RLS, plan entitlements & loyalty integrity (
       ),
     );
     expect(bal2.rows[0]!.points_balance).toBe(0);
+  });
+
+  it("supports live partial search, two-way non-merged balances, UPI confirmation, and loyalty adjust/redeem/refund", async () => {
+    const pRes = await asUser(ownerBId, () =>
+      db.query<{ r: { id: string } }>(
+        "select public.save_product($1, '{\"name\":\"Premium Tea\",\"price\":340}'::jsonb) as r",
+        [shopBId],
+      ),
+    );
+    const prodId = pRes.rows[0]!.r.id;
+
+    const cRes = await asUser(ownerBId, () =>
+      db.query<{ id: string }>(
+        "insert into public.customers (shop_id, name, phone, customer_code) values ($1, 'Amina', '98765 43210', 'AM-01') returning id",
+        [shopBId],
+      ),
+    );
+    const aminaId = cRes.rows[0]!.id;
+
+    // 1. Search by partial phone digits and customer code
+    const byPhone = await asUser(ownerBId, () =>
+      db.query<{ r: { total: number; items: { id: string; name: string }[] } }>(
+        "select public.list_customers($1, '5432') as r",
+        [shopBId],
+      ),
+    );
+    expect(byPhone.rows[0]!.r.total).toBe(1);
+    expect(byPhone.rows[0]!.r.items[0]?.name).toBe("Amina");
+
+    const byCode = await asUser(ownerBId, () =>
+      db.query<{ r: { items: { id: string }[] } }>(
+        "select public.list_customers($1, 'am-01') as r",
+        [shopBId],
+      ),
+    );
+    expect(byCode.rows[0]!.r.items[0]?.id).toBe(aminaId);
+
+    // 2. UPI payment without confirmation must be rejected
+    await asUser(ownerBId, () =>
+      expectSqlError(
+        db.query(
+          "select public.checkout_sale($1, $2::jsonb, 0, 'upi', $3, null, $4, 340, false, 340, 340, null, false)",
+          [shopBId, JSON.stringify([{ product_id: prodId, quantity: 1 }]), aminaId, "22222222-2222-4222-8222-222222222222"],
+        ),
+        "VALIDATION",
+      ),
+    );
+
+    // 3. Sale 1: Total 1020 (3x340), Customer pays 620 -> Customer owes shop = 400
+    await asUser(ownerBId, () =>
+      db.query(
+        "select public.checkout_sale($1, $2::jsonb, 0, 'cash', $3, null, $4, 1020, false, 620, 620, null, true)",
+        [shopBId, JSON.stringify([{ product_id: prodId, quantity: 3 }]), aminaId, "33333333-3333-4333-8333-333333333333"],
+      ),
+    );
+
+    // 4. Sale 2: Total 680 (2x340), Customer pays 1000, Change 320, Cash returned 270 -> Shop owes customer = 50
+    await asUser(ownerBId, () =>
+      db.query(
+        "select public.checkout_sale($1, $2::jsonb, 0, 'cash', $3, null, $4, 680, false, 680, 1000, 270, true)",
+        [shopBId, JSON.stringify([{ product_id: prodId, quantity: 2 }]), aminaId, "44444444-4444-4444-8444-444444444444"],
+      ),
+    );
+
+    // Both balances remain strictly separate: Customer owes 400 AND Shop owes 50
+    const detailRes = await asUser(ownerBId, () =>
+      db.query<{ r: { customer: { outstanding: number; changeOwed: number; pointsBalance: number }; obligations: { kind: string; amount: number }[] } }>(
+        "select public.get_customer($1) as r",
+        [aminaId],
+      ),
+    );
+    expect(detailRes.rows[0]!.r.customer.outstanding).toBe(400);
+    expect(detailRes.rows[0]!.r.customer.changeOwed).toBe(50);
+    expect(detailRes.rows[0]!.r.obligations.length).toBeGreaterThanOrEqual(1);
+
+    // 5. Hand over ₹20 of the owed ₹50 -> Shop owes becomes ₹30, Customer owes stays ₹400
+    await asUser(ownerBId, () =>
+      db.query("select public.settle_customer_obligation($1, 20, 'cash', 'Partial change given')", [aminaId]),
+    );
+    const afterSettle = await asUser(ownerBId, () =>
+      db.query<{ r: { customer: { outstanding: number; changeOwed: number } } }>(
+        "select public.get_customer($1) as r",
+        [aminaId],
+      ),
+    );
+    expect(afterSettle.rows[0]!.r.customer.changeOwed).toBe(30);
+    expect(afterSettle.rows[0]!.r.customer.outstanding).toBe(400);
+
+    // 6. Manual loyalty adjust + checkout redeem + duplicate idempotency + refund restore
+    await asUser(ownerBId, () =>
+      db.query("select public.adjust_customer_points($1, $2, 30, 'VIP welcome bonus')", [shopBId, aminaId]),
+    );
+    const beforeRedeem = await asUser(ownerBId, () =>
+      db.query<{ points_balance: number }>(
+        "select points_balance from public.customer_loyalty_accounts where shop_id = $1 and customer_id = $2",
+        [shopBId, aminaId],
+      ),
+    );
+    const ptsStart = beforeRedeem.rows[0]!.points_balance;
+    expect(ptsStart).toBeGreaterThanOrEqual(30);
+
+    // Redeem 20 pts (-₹20) and apply remaining ₹30 shop credit on a ₹340 sale -> netPayable = 290
+    const redeemTxId = "55555555-5555-4555-8555-555555555555";
+    const sRedeem = await asUser(ownerBId, () =>
+      db.query<{ r: { id: string; total: number; pointsRedeemed: number } }>(
+        "select public.checkout_sale($1, $2::jsonb, 0, 'cash', $3, null, $4, 320, false, 290, 290, null, true, 20, true) as r",
+        [shopBId, JSON.stringify([{ product_id: prodId, quantity: 1 }]), aminaId, redeemTxId],
+      ),
+    );
+    expect(sRedeem.rows[0]!.r.total).toBe(320);
+    expect(sRedeem.rows[0]!.r.pointsRedeemed).toBe(20);
+
+    // Duplicate retry of same localTransactionId must NOT double-award or double-redeem
+    await asUser(ownerBId, () =>
+      db.query(
+        "select public.checkout_sale($1, $2::jsonb, 0, 'cash', $3, null, $4, 320, false, 290, 290, null, true, 20, true)",
+        [shopBId, JSON.stringify([{ product_id: prodId, quantity: 1 }]), aminaId, redeemTxId],
+      ),
+    );
+
+    const afterRedeem = await asUser(ownerBId, () =>
+      db.query<{ points_balance: number }>(
+        "select points_balance from public.customer_loyalty_accounts where shop_id = $1 and customer_id = $2",
+        [shopBId, aminaId],
+      ),
+    );
+    // Start - 20 redeemed + floor(320/100)=3 earned
+    expect(afterRedeem.rows[0]!.points_balance).toBe(ptsStart - 20 + 3);
+
+    // Refund restores the 20 redeemed points and reverses the 3 earned points
+    await asUser(ownerBId, () =>
+      db.query("select public.refund_sale($1, 'Changed mind', true)", [sRedeem.rows[0]!.r.id]),
+    );
+    const afterRefund = await asUser(ownerBId, () =>
+      db.query<{ points_balance: number }>(
+        "select points_balance from public.customer_loyalty_accounts where shop_id = $1 and customer_id = $2",
+        [shopBId, aminaId],
+      ),
+    );
+    expect(afterRefund.rows[0]!.points_balance).toBe(ptsStart);
   });
 });

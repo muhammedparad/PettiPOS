@@ -153,6 +153,17 @@ export const paymentService = {
     }
     return unwrap(customers.recordCustomerPaymentFn({ data }));
   },
+  settleObligation: (data: {
+    customerId: string;
+    amount: number;
+    method: "cash" | "upi" | "card";
+    note?: string;
+  }) => {
+    if (isLocalMode()) {
+      return Promise.reject(new AppError("PLAN_REQUIRED_PRO", "Customer balance settlement requires Pro (₹499/month)."));
+    }
+    return unwrap(customers.settleCustomerObligationFn({ data }));
+  },
 };
 
 export const receiptService = {
@@ -227,6 +238,8 @@ export const businessService = {
     unwrap(business.getCustomerLoyaltyDetailFn({ data: { customerId } })),
   redeemPoints: (data: { customerId: string; points: number; note?: string | undefined }) =>
     unwrap(business.redeemCustomerPointsFn({ data })),
+  adjustPoints: (data: { customerId: string; pointsDelta: number; reason: string }) =>
+    unwrap(business.adjustCustomerPointsFn({ data })),
   offers: () => unwrap(business.listPromotionalOffersFn()),
   saveOffer: (data: Parameters<typeof business.upsertPromotionalOfferFn>[0]["data"]) =>
     unwrap(business.upsertPromotionalOfferFn({ data })),

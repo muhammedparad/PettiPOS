@@ -31,6 +31,12 @@ export function receiptData(sale: Sale, shop: Shop | null): ReceiptData {
     payment: sale.payment,
     paidAmount: sale.paidAmount,
     outstandingAmount: sale.outstandingAmount,
+    amountTendered: sale.amountTendered,
+    changeDue: sale.changeDue,
+    changeReturned: sale.changeReturned,
+    changeOwed: sale.changeOwed,
+    pointsRedeemed: sale.pointsRedeemed,
+    pointsDiscount: sale.pointsDiscount,
     paymentStatus: sale.paymentStatus,
     pendingSync: sale.pendingSync,
   };
@@ -61,8 +67,23 @@ export function ReceiptView({ data: d, className }: { data: ReceiptData; classNa
       <div className="space-y-1.5 text-sm tabular">
         <div className="flex justify-between text-muted-foreground"><span>Subtotal</span><span>{m(d.subtotal)}</span></div>
         {d.discount > 0 && <div className="flex justify-between text-muted-foreground"><span>Discount</span><span>−{m(d.discount)}</span></div>}
+        {!!d.pointsRedeemed && d.pointsRedeemed > 0 && (
+          <div className="flex justify-between text-purple-700 text-xs">
+            <span>Includes {d.pointsRedeemed} loyalty pts redeemed</span>
+            <span>−{m(d.pointsDiscount ?? 0)}</span>
+          </div>
+        )}
         <div className="flex justify-between pt-1 text-base font-semibold"><span>Total</span><span>{m(d.total)}</span></div>
         <div className="flex justify-between text-muted-foreground"><span>Payment</span><span>{paymentLabel[d.payment]}</span></div>
+        {d.amountTendered !== undefined && d.amountTendered > d.total && (
+          <div className="flex justify-between text-muted-foreground"><span>Tendered</span><span>{m(d.amountTendered)}</span></div>
+        )}
+        {!!d.changeReturned && d.changeReturned > 0 && (
+          <div className="flex justify-between text-muted-foreground"><span>Change returned</span><span>{m(d.changeReturned)}</span></div>
+        )}
+        {!!d.changeOwed && d.changeOwed > 0 && (
+          <div className="flex justify-between font-medium text-[#6302D1]"><span>Change owed by shop</span><span>{m(d.changeOwed)}</span></div>
+        )}
         {d.status === "completed" && d.outstandingAmount > 0 && (
           <>
             <div className="flex justify-between text-muted-foreground"><span>Paid</span><span>{m(d.paidAmount)}</span></div>

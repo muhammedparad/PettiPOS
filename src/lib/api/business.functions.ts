@@ -10,6 +10,7 @@ import type {
 } from "@/lib/domain/types";
 import { stripNulls } from "@/lib/domain/types";
 import {
+  adjustPointsSchema,
   analyticsDaysSchema,
   loyaltySettingsInputSchema,
   parseInput,
@@ -91,6 +92,24 @@ export const redeemCustomerPointsFn = createServerFn({ method: "POST" })
         }),
       );
       return stripNulls(res as { pointsBalance: number; discountValue: number });
+    }),
+  );
+
+export const adjustCustomerPointsFn = createServerFn({ method: "POST" })
+  .validator((d: { customerId: string; pointsDelta: number; reason: string }) => d)
+  .handler(({ data }) =>
+    run(async () => {
+      const input = parseInput(adjustPointsSchema, data);
+      const { supabase, shopId } = await requireShop();
+      const res = check(
+        await supabase.rpc("adjust_customer_points", {
+          p_shop_id: shopId,
+          p_customer_id: input.customerId,
+          p_points_delta: input.pointsDelta,
+          p_reason: input.reason,
+        }),
+      );
+      return stripNulls(res as { pointsBalance: number; delta: number });
     }),
   );
 

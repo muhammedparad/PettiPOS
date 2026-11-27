@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { AppError } from "@/lib/errors";
 import type { Customer, CustomerDetail, Paged } from "@/lib/domain/types";
-import { customerInputSchema, parseInput, paymentSchema } from "@/lib/domain/validation";
+import { customerInputSchema, parseInput, paymentSchema, settleObligationSchema } from "@/lib/domain/validation";
 import { check, requireShop, run } from "@/lib/server/run.server";
 
 const uuid = z.string().uuid();
@@ -39,7 +39,7 @@ export const getCustomerFn = createServerFn({ method: "POST" })
     }),
   );
 
-export type CustomerInput = { name: string; phone?: string; notes?: string };
+export type CustomerInput = { name: string; phone?: string; customerCode?: string; notes?: string };
 
 export const createCustomerFn = createServerFn({ method: "POST" })
   .validator((d: CustomerInput) => d)
@@ -54,6 +54,7 @@ export const createCustomerFn = createServerFn({ method: "POST" })
             shop_id: shopId,
             name: input.name,
             phone: input.phone ?? null,
+            customer_code: input.customerCode ?? null,
             notes: input.notes ?? null,
           })
           .select("id")
@@ -75,7 +76,12 @@ export const updateCustomerFn = createServerFn({ method: "POST" })
       const rows = check(
         await supabase
           .from("customers")
-          .update({ name: input.name, phone: input.phone ?? null, notes: input.notes ?? null })
+          .update({
+            name: input.name,
+            phone: input.phone ?? null,
+            customer_code: input.customerCode ?? null,
+            notes: input.notes ?? null,
+          })
           .eq("id", id)
           .eq("shop_id", shopId)
           .select("id"),
@@ -111,5 +117,30 @@ export const recordCustomerPaymentFn = createServerFn({ method: "POST" })
         outstanding: number;
         allocations: { saleId: string; saleNumber: number; amount: number }[];
       };
+    }),
+  );
+
+/** Settles money the shop owes a customer (e.g. unhanded change). */
+export const settleCustomerObligationFn = createServerFn({ method: "POST" })
+  .validator(
+    (d: {
+      customerId: string;
+      amount: number;
+      method: "cash" | "upi" | "card";
+      note?: string | undefined;
+    }) => d,
+  )
+  .handler(({ data }) =>
+    run(async () => {
+      const input = parseInput(settleObligationSchema, data);
+      const { supabase } = await requireShop();
+      return check(
+        await supabase.rpc("settle_customer_obligation", {
+          p_customer_id: input.customerId,
+          p_amount: input.amount,
+          p_method: input.method,
+          p_note: input.note ?? null,
+        }),
+      ) as { changeOwed: number; settled: number };
     }),
   );

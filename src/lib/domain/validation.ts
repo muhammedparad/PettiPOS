@@ -133,6 +133,7 @@ export const saveProductSchema = z.object({
 export const customerInputSchema = z.object({
   name: required(80, "Enter the customer's name"),
   phone: phoneSchema.optional(),
+  customerCode: optionalText(24),
   notes: optionalText(500),
 });
 
@@ -154,6 +155,32 @@ export const checkoutSchema = z.object({
   localTransactionId: uuid,
   expectedTotal: money.optional(),
   force: z.boolean().optional(),
+  amountPaid: money.optional(),
+  amountTendered: money.optional(),
+  changeReturned: money.optional(),
+  paymentConfirmed: z.boolean().optional(),
+  redeemPoints: z.number().int().min(0).max(1_000_000).optional(),
+  applyShopCredit: z.boolean().optional(),
+  reference: optionalText(100),
+});
+
+export const settleObligationSchema = z.object({
+  customerId: uuid,
+  amount: positiveMoney,
+  method: z.enum(["cash", "upi", "card"]).default("cash"),
+  note: optionalText(200),
+});
+
+export const adjustPointsSchema = z.object({
+  customerId: uuid,
+  pointsDelta: z
+    .number()
+    .int("Enter whole points")
+    .refine((n) => n !== 0 && Math.abs(n) <= 1_000_000, "Enter a non-zero points adjustment"),
+  reason: required(200, "Enter a reason for this points adjustment").refine(
+    (s) => s.length >= 2,
+    "Reason must be at least 2 characters",
+  ),
 });
 
 export const paymentSchema = z.object({

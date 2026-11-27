@@ -1,11 +1,19 @@
 import { formatQty, money } from "@/lib/money";
-import type { PaymentMethod, PaymentStatus, SaleStatus } from "@/lib/domain/types";
+import type { PaymentMethod, PaymentStatus, RecordedPaymentMethod, SaleStatus } from "@/lib/domain/types";
 
 export const paymentLabel: Record<PaymentMethod, string> = {
   cash: "Cash",
   upi: "UPI",
   card: "Card",
   credit: "Credit",
+};
+
+export const recordedMethodLabel: Record<RecordedPaymentMethod | "sale_offset", string> = {
+  cash: "Cash",
+  upi: "UPI",
+  card: "Card",
+  shop_credit: "Shop credit",
+  sale_offset: "Applied to sale",
 };
 
 /** Everything a receipt shows, built from a completed (or pending offline) transaction. */
@@ -32,6 +40,12 @@ export type ReceiptData = {
   payment: PaymentMethod;
   paidAmount: number;
   outstandingAmount: number;
+  amountTendered?: number | undefined;
+  changeDue?: number | undefined;
+  changeReturned?: number | undefined;
+  changeOwed?: number | undefined;
+  pointsRedeemed?: number | undefined;
+  pointsDiscount?: number | undefined;
   paymentStatus: PaymentStatus;
   pendingSync?: boolean | undefined;
 };
@@ -59,8 +73,11 @@ export function receiptText(d: ReceiptData, link?: string) {
     ...d.lines.map((l) => `${formatQty(l.qty)} × ${itemLabel(l)} — ${m(l.rowTotal)}`),
     "",
     d.discount ? `Discount: -${m(d.discount)}` : "",
+    d.pointsRedeemed ? `Points redeemed: ${d.pointsRedeemed} pts (-${m(d.pointsDiscount ?? 0)})` : "",
     `*Total: ${m(d.total)}*`,
     `Paid by ${paymentLabel[d.payment]}`,
+    d.changeReturned && d.changeReturned > 0 ? `Change returned: ${m(d.changeReturned)}` : "",
+    d.changeOwed && d.changeOwed > 0 ? `Change owed by shop: ${m(d.changeOwed)}` : "",
     d.outstandingAmount > 0 ? `Balance due: ${m(d.outstandingAmount)}` : "",
     "",
     link ? `View receipt: ${link}` : "",

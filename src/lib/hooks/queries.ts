@@ -315,6 +315,7 @@ export function invalidateAfterSale(qc: QueryClient) {
     qc.invalidateQueries({ queryKey: ["sale"] }),
     qc.invalidateQueries({ queryKey: ["customers"] }),
     qc.invalidateQueries({ queryKey: ["customer"] }),
+    qc.invalidateQueries({ queryKey: ["business"] }),
     qc.invalidateQueries({ queryKey: ["summary"] }),
     qc.invalidateQueries({ queryKey: ["stock"] }),
     qc.invalidateQueries({ queryKey: ["productStats"] }),
@@ -334,5 +335,6 @@ export function invalidateCustomers(qc: QueryClient) {
   return Promise.all([
     qc.invalidateQueries({ queryKey: ["customers"] }),
     qc.invalidateQueries({ queryKey: ["customer"] }),
+    qc.invalidateQueries({ queryKey: ["business"] }),
   ]);
 }
