@@ -7,6 +7,7 @@ import * as catalog from "@/lib/api/catalog.functions";
 import * as customers from "@/lib/api/customers.functions";
 import * as sales from "@/lib/api/sales.functions";
 import * as platform from "@/lib/api/platform.functions";
+import * as business from "@/lib/api/business.functions";
 
 export type { SessionInfo } from "@/lib/api/auth.functions";
 export type { UpsertPlanInput } from "@/lib/api/platform.functions";
@@ -136,4 +137,19 @@ export const platformService = {
   }) => unwrap(platform.adminUpdateSubscriptionFn({ data })),
   adminListAuditLogs: (limit?: number) =>
     unwrap(platform.adminListAuditLogsFn({ data: limit ? { limit } : {} })),
+};
+
+export const businessService = {
+  loyaltySettings: () => unwrap(business.getLoyaltySettingsFn()),
+  saveLoyaltySettings: (data: Parameters<typeof business.upsertLoyaltySettingsFn>[0]["data"]) =>
+    unwrap(business.upsertLoyaltySettingsFn({ data })),
+  loyaltyCustomers: () => unwrap(business.listLoyaltyCustomersFn()),
+  customerDetail: (customerId: string) =>
+    unwrap(business.getCustomerLoyaltyDetailFn({ data: { customerId } })),
+  redeemPoints: (data: { customerId: string; points: number; note?: string | undefined }) =>
+    unwrap(business.redeemCustomerPointsFn({ data })),
+  offers: () => unwrap(business.listPromotionalOffersFn()),
+  saveOffer: (data: Parameters<typeof business.upsertPromotionalOfferFn>[0]["data"]) =>
+    unwrap(business.upsertPromotionalOfferFn({ data })),
+  analytics: (days?: number) => unwrap(business.getBusinessAnalyticsFn({ data: days ? { days } : {} })),
 };

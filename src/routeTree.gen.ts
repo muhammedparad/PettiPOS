@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountStatusRouteImport } from './routes/account-status'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as BusinessRouteImport } from './routes/business'
 import { Route as CustomersRouteImport } from './routes/customers'
 import { Route as InstallRouteImport } from './routes/install'
 import { Route as MoreRouteImport } from './routes/more'
@@ -39,6 +40,11 @@ const AccountStatusRoute = AccountStatusRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BusinessRoute = BusinessRouteImport.update({
+  id: '/business',
+  path: '/business',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CustomersRoute = CustomersRouteImport.update({
@@ -111,6 +117,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account-status': typeof AccountStatusRoute
   '/admin': typeof AdminRoute
+  '/business': typeof BusinessRoute
   '/customers': typeof CustomersRoute
   '/install': typeof InstallRoute
   '/more': typeof MoreRoute
@@ -129,6 +136,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account-status': typeof AccountStatusRoute
   '/admin': typeof AdminRoute
+  '/business': typeof BusinessRoute
   '/customers': typeof CustomersRoute
   '/install': typeof InstallRoute
   '/more': typeof MoreRoute
@@ -148,6 +156,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/account-status': typeof AccountStatusRoute
   '/admin': typeof AdminRoute
+  '/business': typeof BusinessRoute
   '/customers': typeof CustomersRoute
   '/install': typeof InstallRoute
   '/more': typeof MoreRoute
@@ -168,6 +177,7 @@ export interface FileRouteTypes {
     | '/'
     | '/account-status'
     | '/admin'
+    | '/business'
     | '/customers'
     | '/install'
     | '/more'
@@ -186,6 +196,7 @@ export interface FileRouteTypes {
     | '/'
     | '/account-status'
     | '/admin'
+    | '/business'
     | '/customers'
     | '/install'
     | '/more'
@@ -204,6 +215,7 @@ export interface FileRouteTypes {
     | '/'
     | '/account-status'
     | '/admin'
+    | '/business'
     | '/customers'
     | '/install'
     | '/more'
@@ -223,6 +235,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccountStatusRoute: typeof AccountStatusRoute
   AdminRoute: typeof AdminRoute
+  BusinessRoute: typeof BusinessRoute
   CustomersRoute: typeof CustomersRoute
   InstallRoute: typeof InstallRoute
   MoreRoute: typeof MoreRoute
@@ -259,6 +272,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/business': {
+      id: '/business'
+      path: '/business'
+      fullPath: '/business'
+      preLoaderRoute: typeof BusinessRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/customers': {
@@ -359,6 +379,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountStatusRoute: AccountStatusRoute,
   AdminRoute: AdminRoute,
+  BusinessRoute: BusinessRoute,
   CustomersRoute: CustomersRoute,
   InstallRoute: InstallRoute,
   MoreRoute: MoreRoute,

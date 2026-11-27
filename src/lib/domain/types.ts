@@ -216,6 +216,7 @@ export type SubscriptionStatus =
 export type BillingCycle = "free" | "monthly" | "yearly";
 
 export type PlanLimits = {
+  tier?: string | undefined;
   max_products?: number | undefined;
   max_monthly_sales?: number | undefined;
   max_staff?: number | undefined;
@@ -297,6 +298,77 @@ export type PlatformAuditLog = {
   action: string;
   metadata: Record<string, string | number | boolean | null | undefined>;
   createdAt: string;
+};
+
+// ---------------------------------------------------------------------------
+// Business Plan: Loyalty, Segmentation, Offers & Analytics
+// ---------------------------------------------------------------------------
+export type LoyaltySettings = {
+  shopId: string;
+  enabled: boolean;
+  earnAmountPerPoint: number;
+  pointValueAmount: number;
+  minRedeemPoints: number;
+  regularMinOrders: number;
+  highValueMinSpent: number;
+  inactiveDays: number;
+};
+
+export type CustomerSegment = "Regulars" | "High-value" | "Inactive" | "New";
+
+export type LoyaltyCustomer = {
+  id: string;
+  name: string;
+  phone?: string | undefined;
+  pointsBalance: number;
+  lifetimeEarned: number;
+  lifetimeRedeemed: number;
+  totalSpent: number;
+  purchasesCount: number;
+  lastPurchaseAt?: string | undefined;
+  segment: CustomerSegment;
+};
+
+export type LoyaltyTransaction = {
+  id: string;
+  kind: "earn" | "redeem" | "refund_reverse" | "adjust";
+  points: number;
+  description: string;
+  createdAt: string;
+};
+
+export type LoyaltyCustomerDetail = {
+  transactions: LoyaltyTransaction[];
+  frequentProducts: { name: string; qty: number; total: number }[];
+};
+
+export type OfferType = "percentage" | "fixed" | "min_purchase" | "product" | "loyalty_reward";
+
+export type PromotionalOffer = {
+  id: string;
+  name: string;
+  offerType: OfferType;
+  discountValue: number;
+  minPurchaseAmount?: number | undefined;
+  productId?: string | undefined;
+  pointsCost?: number | undefined;
+  isActive: boolean;
+  createdAt: string;
+};
+
+export type BusinessAnalytics = {
+  days: number;
+  currentRevenue: number;
+  previousRevenue: number;
+  currentOrders: number;
+  previousOrders: number;
+  avgTransactionValue: number;
+  estimatedProfit: number;
+  estimatedMarginPct: number;
+  bestSelling: { name: string; qty: number; revenue: number }[];
+  slowMoving: { id: string; name: string; stock?: number | undefined; soldQty: number }[];
+  categoryPerformance: { category: string; revenue: number; qty: number }[];
+  inventoryInsights: { totalStockValue: number; lowStockCount: number };
 };
 
 // ---------------------------------------------------------------------------

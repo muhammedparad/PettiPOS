@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, BarChart3, ChevronRight, CircleHelp, CloudOff, Info, Languages, Loader2, LogOut, Store, UserRound } from "lucide-react";
+import { ArrowLeft, BarChart3, ChevronRight, CircleHelp, CloudOff, Info, Languages, Loader2, LogOut, Sparkles, Store, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell, PageHeader } from "@/components/sello/AppShell";
 import { Field } from "@/components/sello/AuthLayout";
@@ -79,6 +79,15 @@ function More() {
       <div className="mx-auto w-full max-w-2xl p-4 md:p-8">
         {view === "menu" && (
           <div className="space-y-4 animate-rise">
+            <button
+              type="button"
+              onClick={() => navigate({ to: "/business" })}
+              className="flex w-full items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-4 text-left hover:bg-emerald-100/70 transition-colors"
+            >
+              <Sparkles className="size-5 text-emerald-700" />
+              <span className="flex-1 font-semibold text-emerald-950">Business & Loyalty</span>
+              <ChevronRight className="size-4 text-emerald-700" />
+            </button>
             <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
               {menu.map((i) => (
                 <li key={i.id}><button onClick={() => setView(i.id)} className="flex w-full items-center gap-3 px-4 py-4 text-left hover:bg-secondary/60"><i.icon className="size-5 text-muted-foreground" /><span className="flex-1 font-medium">{i.label}</span>{i.id === "offline" && <span className="text-sm text-muted-foreground tabular">{pending.length}</span>}<ChevronRight className="size-4 text-muted-foreground" /></button></li>
