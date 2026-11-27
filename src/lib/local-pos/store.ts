@@ -1,4 +1,5 @@
 import { FREE_PRODUCT_LIMIT } from "@/lib/domain/entitlements";
+import { barcodeLookupCandidates } from "@/lib/barcode/normalize";
 import type {
   Category,
   Customer,
@@ -53,12 +54,14 @@ export const localPosStore = {
 
   async findByBarcode(shopId: string, barcode: string, kv: KV = getKV()) {
     const all = await readArr<Product>(kv, kProducts(shopId));
-    const code = barcode.trim();
-    for (const p of all) {
-      if (!p.active) continue;
-      if (p.barcode === code) return { product: p };
-      const v = p.variants.find((vr) => vr.barcode === code);
-      if (v) return { product: p, variantId: v.id };
+    const candidates = barcodeLookupCandidates(barcode);
+    for (const code of candidates) {
+      for (const p of all) {
+        if (!p.active) continue;
+        if (p.barcode === code) return { product: p };
+        const v = p.variants.find((vr) => vr.barcode === code);
+        if (v) return { product: p, variantId: v.id };
+      }
     }
     return null;
   },

@@ -44,6 +44,7 @@ query. Financial writes happen only inside database functions, each a single tra
 - **Catalogue:** loads up to 1,000 products for instant on-device search; above that, switches to
   server-side search (`list_products` with `ILIKE` + trigram index).
 - **Offline:** `src/lib/state/offline.tsx` + `src/lib/offline/*` (see below).
+- **Barcode Scanning (`src/lib/barcode/decoder.ts` + `src/components/sello/Scanner.tsx`):** Supports EAN-13, EAN-8, UPC-A, UPC-E, and Code 128 across USB/Bluetooth keyboard wedge, manual entry, and live browser camera (`getUserMedia` rear/front + optional torch/zoom/continuous focus). Probes native `BarcodeDetector.getSupportedFormats()` safely, initializes `@zxing/browser` (`TRY_HARDER` multi-pass frame/center-ROI/tilt/contrast decoding with `@zxing/browser` rotation `tempCanvasElement` workaround + spec-compliant UPC-E fallback), switches cleanly from broken native backends to ZXing mid-session, and normalizes UPC-A ↔ EAN-13 leading-zero variants without altering stored SKUs.
 - **Domain logic (pure, unit-tested):** `src/lib/money.ts` (integer minor units),
   `src/lib/domain/{cart,csv,validation,types}.ts`, `src/lib/receipt/{document,pdf,qr}.ts`.
 

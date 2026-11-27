@@ -68,17 +68,18 @@ function Sell() {
     return () => window.removeEventListener("keydown", k);
   }, []);
 
-  const addToCart = (p: Product, v?: Variant) => {
+  const addToCart = (p: Product, v?: Variant): boolean => {
     const available = availableStock(p, v, trackStock);
     const inCart = cart.lines.find((l) => l.key === lineKey(p.id, v?.id))?.qty ?? 0;
     if (available !== undefined && inCart + 1 > available) {
       toast.error(available <= 0 ? `${p.name}${v ? ` (${v.value})` : ""} is out of stock` : `Only ${formatQty(available)} left of ${p.name}${v ? ` (${v.value})` : ""}`);
-      return;
+      return false;
     }
     cart.add(p, v);
     setFlash(p.id);
     setBump((b) => b + 1);
     setTimeout(() => setFlash((f) => (f === p.id ? null : f)), 450);
+    return true;
   };
   const tap = (p: Product) => {
     if (q.trim().length >= 2) setRecentQueries(pushRecentSearch("sell", q));
@@ -236,7 +237,18 @@ function Sell() {
           <CartPanel onClose={() => setCartOpen(false)} onComplete={(s) => { setCartOpen(false); setDone(s); }} />
         </div>
       )}
-      {scan && <Scanner onClose={() => setScan(false)} onFound={(hit) => (hit.product.variants.length && !hit.variant ? setPicker(hit.product) : addToCart(hit.product, hit.variant))} />}
+      {scan && (
+        <Scanner
+          onClose={() => setScan(false)}
+          onFound={(hit) => {
+            if (hit.product.variants.length && !hit.variant) {
+              setPicker(hit.product);
+              return true;
+            }
+            return addToCart(hit.product, hit.variant);
+          }}
+        />
+      )}
 
       {/* Option picker for products with variants (e.g. size / colour) */}
       <Sheet open={!!picker} onOpenChange={(o) => !o && setPicker(null)}>

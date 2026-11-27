@@ -1,4 +1,5 @@
 import { lineTotal, sumMoney, toMinor, fromMinor } from "@/lib/money";
+import { barcodeLookupCandidates } from "@/lib/barcode/normalize";
 import type { Product, Variant } from "./types";
 
 /** A cart line. The name/price snapshot is for display only — checkout prices come from the database. */
@@ -62,17 +63,18 @@ export function refreshLines(lines: CartLine[], catalog: Map<string, Product> | 
   });
 }
 
-/** Finds a product (and variant) by exact barcode in an already-loaded catalogue. */
+/** Finds a product (and variant) by normalized barcode (including UPC-A/EAN-13 leading-zero variants). */
 export function findByBarcode(
   products: Product[],
   code: string,
 ): { product: Product; variant?: Variant } | null {
-  const c = code.trim();
-  if (!c) return null;
-  for (const p of products) {
-    if (p.barcode === c) return { product: p };
-    const v = p.variants.find((x) => x.barcode === c);
-    if (v) return { product: p, variant: v };
+  const candidates = barcodeLookupCandidates(code);
+  for (const c of candidates) {
+    for (const p of products) {
+      if (p.barcode === c) return { product: p };
+      const v = p.variants.find((x) => x.barcode === c);
+      if (v) return { product: p, variant: v };
+    }
   }
   return null;
 }

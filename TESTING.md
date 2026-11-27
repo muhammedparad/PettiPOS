@@ -22,6 +22,7 @@
   mapping without leaking internals; open-redirect protection.
 - `app-routing.test.tsx` — every route resolves (including `/subscription`, `/business`, `/admin`, `/install`).
 - `entitlements-local.test.ts` — `resolveEntitlements` across `free`, `pro`, `business`, `trial`, `expired`, `suspended`, `cancelled`, `pending`; `localPosStore` 10-product cap + duplicate barcode/price validation, local cash checkout + credit blocking (`PLAN_REQUIRED_PRO`), local refund restock, local daily summary, migration bundle export, and Business/Platform/Admin Zod schemas.
+- `barcode-scanner.test.ts` & `scanner-ui.test.tsx` — Barcode normalization, UPC-A/EAN-13 leading-zero lookup matching, native `BarcodeDetector` format intersection & error probing, ZXing `TRY_HARDER` config, React `Scanner` lifecycle (permission denial, missing camera, front/rear camera switching & stream cleanup, runtime native → ZXing circuit-breaker fallback, duplicate-scan cooldown, `"Scan same again"`, manual Code 128, and USB wedge input).
 - `db-security.test.ts` — real PostgreSQL (`PGlite` with `pgcrypto` + `pg_trgm`) running `001`–`007`: blocks `anon` from `SECURITY DEFINER` RPCs, blocks pending/unapproved `create_shop` and admin RPCs, blocks Free-plan cloud writes (`FREE_LOCAL_ONLY`), prevents `pending`-status cloud bypass (`SUBSCRIPTION_BLOCKED`), verifies cross-tenant isolation, and proves end-to-end checkout → loyalty earn → `get_business_analytics` → `get_customer_loyalty_detail` → refund loyalty reversal.
 
 ## Database integration tests (`tests/db/`)
