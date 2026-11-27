@@ -122,12 +122,12 @@ function SignIn() {
         panelActionLabel="Create Account"
         panelActionTo="/signup"
       >
-        <div className="mb-6 grid size-14 place-items-center rounded-2xl bg-emerald-100 text-emerald-800 animate-pop">
+        <div className="mb-6 grid size-14 place-items-center rounded-2xl bg-purple-100 text-[#6302D1] animate-pop">
           <MailCheck className="size-7" />
         </div>
         <Button
           size="xl"
-          className="w-full h-12 rounded-xl bg-[#062d1b] hover:bg-[#041d11] text-white font-semibold"
+          className="w-full h-12 rounded-xl bg-[#6302D1] hover:bg-[#5102ad] text-white font-semibold"
           onClick={() => setView("signin")}
         >
           Back to sign in
@@ -151,7 +151,7 @@ function SignIn() {
           <button
             type="button"
             onClick={() => setView("signin")}
-            className="inline-flex items-center gap-1 font-semibold text-slate-700 hover:text-emerald-700 hover:underline cursor-pointer"
+            className="inline-flex items-center gap-1 font-semibold text-slate-700 hover:text-[#6302D1] hover:underline cursor-pointer"
           >
             <ArrowLeft className="size-4" />
             Back to sign in
@@ -159,7 +159,7 @@ function SignIn() {
         ) : (
           <p className="text-slate-500">
             Don't have an account?{" "}
-            <Link to="/signup" className="font-semibold text-emerald-700 hover:text-emerald-800 hover:underline">
+            <Link to="/signup" className="font-semibold text-[#6302D1] hover:text-[#5102ad] hover:underline">
               Sign Up
             </Link>
           </p>
@@ -169,7 +169,7 @@ function SignIn() {
       <form onSubmit={submit} className="space-y-4" noValidate>
         <Field label="Email" error={errors.email}>
           <div className="group relative flex items-center">
-            <Mail className="absolute left-3.5 size-4 text-slate-400 group-focus-within:text-emerald-600 transition-colors pointer-events-none" />
+            <Mail className="absolute left-3.5 size-4 text-slate-400 group-focus-within:text-[#6302D1] transition-colors pointer-events-none" />
             <Input
               type="email"
               autoComplete="email"
@@ -178,7 +178,7 @@ function SignIn() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@business.com"
               aria-invalid={!!errors.email}
-              className="pl-10 h-12 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-500/15 text-slate-900 transition-all"
+              className="pl-10 h-12 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-[#6302D1] focus-visible:ring-2 focus-visible:ring-[#6302D1]/15 text-slate-900 transition-all"
             />
           </div>
         </Field>
@@ -186,7 +186,7 @@ function SignIn() {
         {!forgot && (
           <Field label="Password" error={errors.password}>
             <div className="group relative flex items-center">
-              <Lock className="absolute left-3.5 size-4 text-slate-400 group-focus-within:text-emerald-600 transition-colors pointer-events-none" />
+              <Lock className="absolute left-3.5 size-4 text-slate-400 group-focus-within:text-[#6302D1] transition-colors pointer-events-none" />
               <Input
                 type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
@@ -194,7 +194,7 @@ function SignIn() {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
                 aria-invalid={!!errors.password}
-                className="pl-10 pr-10 h-12 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-500/15 text-slate-900 transition-all"
+                className="pl-10 pr-10 h-12 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-[#6302D1] focus-visible:ring-2 focus-visible:ring-[#6302D1]/15 text-slate-900 transition-all"
               />
               <button
                 type="button"
@@ -218,7 +218,7 @@ function SignIn() {
                 onClick={() => setRememberMe((r) => !r)}
                 className={`size-4 rounded flex items-center justify-center border transition-colors cursor-pointer ${
                   rememberMe
-                    ? "bg-[#a3e635] border-[#84cc16] text-[#041d11]"
+                    ? "bg-[#6302D1] border-[#6302D1] text-white"
                     : "border-slate-300 bg-white"
                 }`}
               >
@@ -230,7 +230,7 @@ function SignIn() {
             <button
               type="button"
               onClick={() => setView("forgot")}
-              className="text-xs font-semibold text-emerald-700 hover:underline cursor-pointer"
+              className="text-xs font-semibold text-[#6302D1] hover:underline cursor-pointer"
             >
               Forgot password?
             </button>
@@ -242,7 +242,7 @@ function SignIn() {
             <button
               type="button"
               onClick={resend}
-              className="text-xs font-semibold text-emerald-700 hover:underline cursor-pointer"
+              className="text-xs font-semibold text-[#6302D1] hover:underline cursor-pointer"
             >
               Resend confirmation email
             </button>
@@ -253,7 +253,7 @@ function SignIn() {
           type="submit"
           size="xl"
           disabled={busy}
-          className="w-full mt-2 h-12 rounded-xl bg-[#062d1b] hover:bg-[#041d11] text-white font-semibold text-sm shadow-[0_6px_18px_rgba(6,45,27,0.22)] active:scale-[0.98] transition-all cursor-pointer"
+          className="w-full mt-2 h-12 rounded-xl bg-[#6302D1] hover:bg-[#5102ad] text-white font-semibold text-sm shadow-[0_6px_18px_rgba(99,2,209,0.28)] active:scale-[0.98] transition-all cursor-pointer"
         >
           {busy ? <Loader2 className="animate-spin size-4" /> : forgot ? "Send Reset Link" : "Sign In"}
         </Button>

@@ -59,20 +59,20 @@ function InstallPwaPage() {
   };
 
   return (
-    <div className="min-h-[100dvh] w-full bg-[#041a0f] text-white flex flex-col items-center justify-center px-6 py-12 select-none">
-      <div className="w-full max-w-md rounded-3xl bg-[#072918] border border-emerald-500/20 p-8 shadow-2xl text-center animate-rise">
+    <div className="min-h-[100dvh] w-full bg-[#16022e] text-white flex flex-col items-center justify-center px-6 py-12 select-none">
+      <div className="w-full max-w-md rounded-3xl bg-[#23034a] border border-purple-400/25 p-8 shadow-2xl text-center animate-rise">
         <div className="flex justify-center mb-6">
           <Logo markSize={44} textSize="text-2xl" />
         </div>
 
-        <div className="mx-auto mb-5 grid size-14 place-items-center rounded-2xl bg-emerald-500/15 border border-emerald-400/25 text-[#a3e635]">
+        <div className="mx-auto mb-5 grid size-14 place-items-center rounded-2xl bg-[#6302D1]/25 border border-purple-400/30 text-[#d8b4fe]">
           <Smartphone className="size-7" />
         </div>
 
         <h1 className="text-2xl font-extrabold tracking-tight text-white">
           Install PettiPOS on this device
         </h1>
-        <p className="mt-2.5 text-sm text-emerald-100/75 leading-relaxed">
+        <p className="mt-2.5 text-sm text-purple-100/75 leading-relaxed">
           Launch straight to your counter in full-screen app mode, or continue directly in your browser.
         </p>
 
@@ -82,7 +82,7 @@ function InstallPwaPage() {
             size="xl"
             disabled={installing}
             onClick={handleInstall}
-            className="w-full h-12 rounded-xl bg-[#a3e635] hover:bg-[#bef264] text-[#041a0f] font-semibold"
+            className="w-full h-12 rounded-xl bg-[#6302D1] hover:bg-[#5102ad] text-white font-semibold"
           >
             <Download className="size-4" />
             {installPrompt ? "Install PettiPOS" : "Open App & Enter POS"}
@@ -93,7 +93,7 @@ function InstallPwaPage() {
             variant="ghost"
             size="xl"
             onClick={enterPos}
-            className="w-full h-12 rounded-xl text-emerald-100 hover:text-white hover:bg-white/10"
+            className="w-full h-12 rounded-xl text-purple-100 hover:text-white hover:bg-white/10"
           >
             <Globe className="size-4" />
             Continue in Browser

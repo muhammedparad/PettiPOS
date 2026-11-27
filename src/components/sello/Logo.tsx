@@ -28,9 +28,9 @@ export function LogoMark({
 
 /**
  * Signature 6-stage PettiPOS Launch Logo Animation:
- * 1. Dark canvas + ambient emerald glow
+ * 1. Dark canvas + ambient violet glow
  * 2. White lower smile draws itself (~750ms) with rounded caps
- * 3. Upper lime receipt-fold arch draws smoothly (~550ms)
+ * 3. Upper lavender receipt-fold arch draws smoothly (~550ms)
  * 4. Exact supplied `/pettipos-logo.png` asset settles (0.92 -> 1.0) seamlessly
  */
 export function AnimatedLogoMark({
@@ -45,9 +45,9 @@ export function AnimatedLogoMark({
       className={cn("relative flex items-center justify-center select-none", className)}
       style={{ width: size, height: size }}
     >
-      {/* Stage 1: Restrained ambient green glow */}
+      {/* Stage 1: Restrained ambient violet glow */}
       <div
-        className="absolute -inset-4 rounded-full bg-emerald-500/20 blur-2xl pointer-events-none"
+        className="absolute -inset-4 rounded-full bg-[#6302D1]/30 blur-2xl pointer-events-none"
         style={{ animation: "soft-pulse 3.2s ease-in-out infinite" }}
       />
 
@@ -68,7 +68,7 @@ export function AnimatedLogoMark({
           rx="24"
           fill="#066a33"
           fillOpacity="0.18"
-          stroke="#34d399"
+          stroke="#c084fc"
           strokeOpacity="0.25"
           strokeWidth="1.5"
         />
@@ -86,10 +86,10 @@ export function AnimatedLogoMark({
           }}
         />
 
-        {/* Stage 3: Upper lime receipt-fold arch reveals (800ms) */}
+        {/* Stage 3: Upper lavender receipt-fold arch reveals (800ms) */}
         <path
           d="M 32 45 L 32 34 C 32 27, 37 23, 45 23 L 58 23 L 68 34 L 68 45"
-          stroke="#a3e635"
+          stroke="#d8b4fe"
           strokeWidth="8.5"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -139,7 +139,7 @@ export function Logo({
           theme === "light" ? "text-slate-900" : "text-white"
         )}
       >
-        Petti<span className="text-[#a3e635] font-extrabold">POS</span>
+        Petti<span className={cn("font-extrabold", theme === "light" ? "text-[#6302D1]" : "text-[#d8b4fe]")}>POS</span>
       </span>
     </div>
   );

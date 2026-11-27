@@ -23,9 +23,9 @@ export const Route = createFileRoute("/products")({
   validateSearch: (s: Record<string, unknown>): { new?: string | undefined } => (typeof s["new"] === "string" ? { new: s["new"] } : {}),
   head: () => ({
     meta: [
-      { title: "Products — SELLO" },
+      { title: "Products — PettiPOS" },
       { name: "description", content: "Manage your products, prices, categories and stock." },
-      { property: "og:title", content: "Products — SELLO" },
+      { property: "og:title", content: "Products — PettiPOS" },
       { property: "og:description", content: "Manage your products, prices, categories and stock." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -95,7 +95,7 @@ function Products() {
     try {
       const rows = await importExportService.exportProducts();
       const csv = toCsv([["name", "price", "cost_price", "category", "barcode", "stock", "unit", "active"], ...rows.map((p) => [p.name, p.price, p.costPrice ?? "", p.category ?? "", p.barcode ?? "", p.stock ?? "", p.unit, p.active ? "yes" : "no"])]);
-      downloadBytes(new TextEncoder().encode("\ufeff" + csv), "sello-products.csv", "text/csv;charset=utf-8");
+      downloadBytes(new TextEncoder().encode("\ufeff" + csv), "pettipos-products.csv", "text/csv;charset=utf-8");
       toast.success(`Exported ${rows.length} products`);
     } catch (e) {
       toast.error(errorMessage(e));
@@ -446,7 +446,7 @@ function ProductSheet({ draft, onClose }: { draft: Draft | null; onClose: () => 
 }
 
 function downloadTemplate() {
-  downloadBytes(new TextEncoder().encode("\ufeff" + templateCsv()), "sello-products-template.csv", "text/csv;charset=utf-8");
+  downloadBytes(new TextEncoder().encode("\ufeff" + templateCsv()), "pettipos-products-template.csv", "text/csv;charset=utf-8");
 }
 
 const fieldNames: Record<string, string> = { name: "Name", price: "Price", costPrice: "Cost price", category: "Category", barcode: "Barcode", stock: "Stock", unit: "Unit" };

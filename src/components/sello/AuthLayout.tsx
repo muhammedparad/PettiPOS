@@ -34,10 +34,10 @@ export function AuthLayout({
       {/* ===================================================================
           MOBILE HEADER (< 768px): Deep green header + taller organic wave
       =================================================================== */}
-      <header className="relative md:hidden w-full bg-[#041d11] pt-16 pb-32 px-6 flex flex-col items-center justify-center text-center overflow-hidden shrink-0">
+      <header className="relative md:hidden w-full bg-[#16022e] pt-16 pb-32 px-6 flex flex-col items-center justify-center text-center overflow-hidden shrink-0">
         {/* Subtle restrained ambient glow */}
-        <div className="absolute -top-12 right-0 w-56 h-56 rounded-full bg-emerald-500/15 blur-2xl pointer-events-none" />
-        <div className="absolute bottom-6 -left-10 w-48 h-48 rounded-full bg-lime-400/10 blur-2xl pointer-events-none" />
+        <div className="absolute -top-12 right-0 w-56 h-56 rounded-full bg-[#6302D1]/25 blur-2xl pointer-events-none" />
+        <div className="absolute bottom-6 -left-10 w-48 h-48 rounded-full bg-[#d8b4fe]/15 blur-2xl pointer-events-none" />
 
         {/* Subtle slow contour lines */}
         <svg
@@ -45,15 +45,15 @@ export function AuthLayout({
           xmlns="http://www.w3.org/2000/svg"
           aria-hidden="true"
         >
-          <path d="M-40,40 Q120,15 280,60 T580,30" fill="none" stroke="#a3e635" strokeWidth="1.2" />
-          <path d="M-40,95 Q160,55 340,115 T620,80" fill="none" stroke="#10b981" strokeWidth="1.2" />
-          <path d="M-40,150 Q140,115 320,165 T600,135" fill="none" stroke="#059669" strokeWidth="1.2" />
+          <path d="M-40,40 Q120,15 280,60 T580,30" fill="none" stroke="#d8b4fe" strokeWidth="1.2" />
+          <path d="M-40,95 Q160,55 340,115 T620,80" fill="none" stroke="#9333ea" strokeWidth="1.2" />
+          <path d="M-40,150 Q140,115 320,165 T600,135" fill="none" stroke="#6302D1" strokeWidth="1.2" />
         </svg>
 
         <Link to="/" className="relative z-10 flex flex-col items-center gap-3 active:scale-95 transition-transform">
           <LogoMark size={64} />
           <span className="text-2xl font-extrabold tracking-tight text-white">
-            Petti<span className="text-[#a3e635]">POS</span>
+            Petti<span className="text-[#d8b4fe]">POS</span>
           </span>
         </Link>
 
@@ -68,7 +68,7 @@ export function AuthLayout({
           >
             <path
               d="M0,35 C300,145 580,5 900,70 C1140,115 1310,30 1440,55 L1440,140 L0,140 Z"
-              fill="#a3e635"
+              fill="#d8b4fe"
               fillOpacity="0.18"
             />
             <path
@@ -82,10 +82,10 @@ export function AuthLayout({
       {/* ===================================================================
           TABLET & DESKTOP LEFT PANEL (>= 768px): Split-screen brand panel
       =================================================================== */}
-      <aside className="hidden md:flex md:col-span-5 lg:col-span-6 relative flex-col justify-between bg-gradient-to-br from-[#041d11] via-[#062d1b] to-[#083f26] text-white px-10 lg:px-16 py-12 overflow-hidden">
+      <aside className="hidden md:flex md:col-span-5 lg:col-span-6 relative flex-col justify-between bg-gradient-to-br from-[#16022e] via-[#26044f] to-[#43078a] text-white px-10 lg:px-16 py-12 overflow-hidden">
         {/* Ambient glows */}
-        <div className="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-emerald-500/15 blur-3xl pointer-events-none" />
-        <div className="absolute bottom-12 left-1/3 w-72 h-72 rounded-full bg-lime-400/10 blur-3xl pointer-events-none" />
+        <div className="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-[#6302D1]/25 blur-3xl pointer-events-none" />
+        <div className="absolute bottom-12 left-1/3 w-72 h-72 rounded-full bg-[#d8b4fe]/15 blur-3xl pointer-events-none" />
 
         {/* Subtle slow contour pattern */}
         <svg
@@ -93,9 +93,9 @@ export function AuthLayout({
           xmlns="http://www.w3.org/2000/svg"
           aria-hidden="true"
         >
-          <path d="M-50,140 Q180,60 400,160 T850,120" fill="none" stroke="#a3e635" strokeWidth="1.2" />
-          <path d="M-50,240 Q200,150 450,260 T900,210" fill="none" stroke="#10b981" strokeWidth="1.2" />
-          <path d="M-50,350 Q160,280 420,380 T850,320" fill="none" stroke="#059669" strokeWidth="1.2" />
+          <path d="M-50,140 Q180,60 400,160 T850,120" fill="none" stroke="#d8b4fe" strokeWidth="1.2" />
+          <path d="M-50,240 Q200,150 450,260 T900,210" fill="none" stroke="#9333ea" strokeWidth="1.2" />
+          <path d="M-50,350 Q160,280 420,380 T850,320" fill="none" stroke="#6302D1" strokeWidth="1.2" />
         </svg>
 
         {/* Top Brand Mark — Exact PettiPOS logo at full scale */}
@@ -103,35 +103,35 @@ export function AuthLayout({
           <Link to="/" className="inline-flex items-center gap-3 group active:scale-95 transition-transform">
             <LogoMark size={44} />
             <span className="text-xl font-extrabold tracking-tight text-white">
-              Petti<span className="text-[#a3e635]">POS</span>
+              Petti<span className="text-[#d8b4fe]">POS</span>
             </span>
           </Link>
         </div>
 
         {/* Middle Editorial Value Prop */}
         <div className="relative z-10 max-w-md space-y-5 my-auto py-8 animate-rise">
-          <div className="inline-flex items-center gap-2 rounded-full bg-emerald-900/60 border border-emerald-500/25 px-3.5 py-1 text-xs font-medium text-[#bef264]">
+          <div className="inline-flex items-center gap-2 rounded-full bg-purple-950/70 border border-purple-400/30 px-3.5 py-1 text-xs font-medium text-[#e9d5ff]">
             <span>Smart Retail POS</span>
           </div>
 
           <h2 className="text-3xl lg:text-4xl font-extrabold tracking-tight text-white leading-tight">
             {panelTitle}
           </h2>
-          <p className="text-sm lg:text-base leading-relaxed text-emerald-100/80">
+          <p className="text-sm lg:text-base leading-relaxed text-purple-100/80">
             {panelSubtitle}
           </p>
 
-          <ul className="space-y-2.5 pt-2 text-sm text-emerald-100/85">
+          <ul className="space-y-2.5 pt-2 text-sm text-purple-100/85">
             <li className="flex items-center gap-2.5">
-              <CheckCircle2 className="size-4 text-[#a3e635] shrink-0" />
+              <CheckCircle2 className="size-4 text-[#d8b4fe] shrink-0" />
               <span>Fast counter checkout & digital receipts</span>
             </li>
             <li className="flex items-center gap-2.5">
-              <CheckCircle2 className="size-4 text-[#a3e635] shrink-0" />
+              <CheckCircle2 className="size-4 text-[#d8b4fe] shrink-0" />
               <span>Real-time stock & multi-shop sync</span>
             </li>
             <li className="flex items-center gap-2.5">
-              <CheckCircle2 className="size-4 text-[#a3e635] shrink-0" />
+              <CheckCircle2 className="size-4 text-[#d8b4fe] shrink-0" />
               <span>Works reliably even offline</span>
             </li>
           </ul>
@@ -140,7 +140,7 @@ export function AuthLayout({
             <div className="pt-3">
               <Link
                 to={panelActionTo}
-                className="inline-flex items-center justify-center rounded-full border border-emerald-400/40 px-7 py-2.5 text-xs font-semibold uppercase tracking-widest text-white hover:bg-white/10 active:scale-95 transition-all"
+                className="inline-flex items-center justify-center rounded-full border border-purple-300/40 px-7 py-2.5 text-xs font-semibold uppercase tracking-widest text-white hover:bg-white/10 active:scale-95 transition-all"
               >
                 {panelActionLabel}
               </Link>
@@ -148,7 +148,7 @@ export function AuthLayout({
           )}
         </div>
 
-        <p className="relative z-10 text-xs text-emerald-200/50">
+        <p className="relative z-10 text-xs text-purple-200/50">
           PettiPOS • Built for small-shop owners
         </p>
 
@@ -177,7 +177,7 @@ export function AuthLayout({
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
               {title}
             </h1>
-            <div className="h-1 w-12 bg-[#a3e635] rounded-full mt-2" />
+            <div className="h-1 w-12 bg-[#6302D1] rounded-full mt-2" />
             {subtitle && (
               <p className="mt-2.5 text-sm text-slate-500">{subtitle}</p>
             )}

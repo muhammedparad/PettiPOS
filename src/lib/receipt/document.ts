@@ -65,7 +65,7 @@ export function receiptText(d: ReceiptData, link?: string) {
     "",
     link ? `View receipt: ${link}` : "",
     "",
-    `${d.footer || "Thank you!"} — Sent with SELLO`,
+    `${d.footer || "Thank you!"} — Sent with PettiPOS`,
   ];
   const out: string[] = [];
   for (const x of lines) {

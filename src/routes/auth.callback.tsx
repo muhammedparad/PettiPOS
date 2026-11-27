@@ -19,7 +19,7 @@ const str = (v: unknown) => (typeof v === "string" && v.length < 2048 ? v : unde
 
 export const Route = createFileRoute("/auth/callback")({
   head: () => ({
-    meta: [{ title: "Signing you in — SELLO" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Signing you in — PettiPOS" }, { name: "robots", content: "noindex" }],
   }),
   validateSearch: (s: Record<string, unknown>): Search => {
     const out: Search = {};

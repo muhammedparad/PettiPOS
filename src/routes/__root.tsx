@@ -80,7 +80,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "theme-color", content: "#041a0f" },
+      { name: "theme-color", content: "#16022e" },
       { title: "PettiPOS — Sell in seconds" },
       { name: "description", content: "PettiPOS is the simplest point of sale for small retail shops." },
       { name: "author", content: "PettiPOS" },

@@ -20,9 +20,9 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/sales")({
   head: () => ({
     meta: [
-      { title: "Sales — SELLO" },
+      { title: "Sales — PettiPOS" },
       { name: "description", content: "Every sale, receipt and refund in one place." },
-      { property: "og:title", content: "Sales — SELLO" },
+      { property: "og:title", content: "Sales — PettiPOS" },
       { property: "og:description", content: "Every sale, receipt and refund in one place." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

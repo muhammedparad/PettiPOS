@@ -40,7 +40,7 @@ export function receiptData(sale: Sale, shop: Shop | null): ReceiptData {
 export function ReceiptView({ data: d, className }: { data: ReceiptData; className?: string | undefined }) {
   const m = (n: number) => money(n, d.currency);
   return (
-    <div id="sello-receipt" className={cn("rounded-2xl border border-border bg-surface p-6 shadow-soft", className)}>
+    <div id="pettipos-receipt" className={cn("rounded-2xl border border-border bg-surface p-6 shadow-soft", className)}>
       <div className="text-center">
         <p className="text-lg font-semibold">{d.shopName}</p>
         {d.shopPhone && <p className="mt-0.5 text-xs text-muted-foreground">{d.shopPhone}</p>}

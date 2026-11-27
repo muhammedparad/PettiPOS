@@ -12,7 +12,7 @@ import { downloadBytes, receiptPdf } from "@/lib/receipt/pdf";
 export const Route = createFileRoute("/r/$token")({
   head: () => ({
     meta: [
-      { title: "Receipt — SELLO" },
+      { title: "Receipt — PettiPOS" },
       { name: "robots", content: "noindex, nofollow" },
       { name: "referrer", content: "no-referrer" },
     ],

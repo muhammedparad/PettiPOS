@@ -19,9 +19,9 @@ import { customerService, paymentService } from "@/lib/services";
 export const Route = createFileRoute("/customers")({
   head: () => ({
     meta: [
-      { title: "Customers — SELLO" },
+      { title: "Customers — PettiPOS" },
       { name: "description", content: "Your customers, their purchases and credit balances." },
-      { property: "og:title", content: "Customers — SELLO" },
+      { property: "og:title", content: "Customers — PettiPOS" },
       { property: "og:description", content: "Your customers, their purchases and credit balances." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

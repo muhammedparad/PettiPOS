@@ -191,9 +191,9 @@ function SubscriptionPage() {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <Crown className="size-5 text-emerald-700" />
+                <Crown className="size-5 text-[#6302D1]" />
                 <h2 className="text-xl font-bold">{entitlements.planName}</h2>
-                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold capitalize text-emerald-900">
+                <span className="rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-semibold capitalize text-purple-900">
                   {entitlements.subscriptionStatus}
                 </span>
               </div>
@@ -207,7 +207,7 @@ function SubscriptionPage() {
               {entitlements.storageMode === "local" ? (
                 <HardDrive className="size-4 text-amber-700" />
               ) : (
-                <Cloud className="size-4 text-emerald-700" />
+                <Cloud className="size-4 text-[#6302D1]" />
               )}
               <div>
                 <p className="text-xs text-muted-foreground">Products used</p>
@@ -233,9 +233,9 @@ function SubscriptionPage() {
 
         {/* Free -> Pro / Business Local-to-Cloud Migration Card */}
         {hasLocalRecords && (
-          <div className="rounded-3xl border border-emerald-200 bg-emerald-50/70 p-6 space-y-4">
+          <div className="rounded-3xl border border-purple-200 bg-purple-50/70 p-6 space-y-4">
             <div className="flex items-start gap-3">
-              <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-emerald-900 text-[#a3e635]">
+              <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#16022e] text-[#d8b4fe]">
                 <CloudUpload className="size-5" />
               </div>
               <div className="flex-1 space-y-1">
@@ -267,7 +267,7 @@ function SubscriptionPage() {
             )}
 
             {migrationResult && (
-              <p className="text-xs font-semibold text-emerald-800">
+              <p className="text-xs font-semibold text-purple-800">
                 Verified cloud migration: {migrationResult.migratedProducts} product(s) and{" "}
                 {migrationResult.migratedCustomers} customer(s) synced cleanly.
               </p>
@@ -277,9 +277,9 @@ function SubscriptionPage() {
 
         {/* Confirmation Banner for Plan Switch */}
         {confirmPlan && (
-          <div className="rounded-3xl border-2 border-emerald-600 bg-surface p-6 space-y-4 animate-rise">
+          <div className="rounded-3xl border-2 border-[#6302D1] bg-surface p-6 space-y-4 animate-rise">
             <div className="flex items-start gap-3">
-              <ShieldCheck className="size-5 text-emerald-700 shrink-0 mt-0.5" />
+              <ShieldCheck className="size-5 text-[#6302D1] shrink-0 mt-0.5" />
               <div className="space-y-1">
                 <h3 className="font-bold">Confirm switch to {confirmPlan.name} ({formatPlanPrice(confirmPlan)})</h3>
                 <p className="text-sm text-muted-foreground">{transitionWarning(confirmPlan)}</p>
@@ -309,7 +309,7 @@ function SubscriptionPage() {
                     key={plan.id}
                     className={`rounded-3xl p-6 flex flex-col justify-between ${
                       featured
-                        ? "bg-[#041a0f] text-white border-2 border-[#a3e635]"
+                        ? "bg-[#16022e] text-white border-2 border-[#d8b4fe]"
                         : "bg-surface text-foreground border border-border"
                     }`}
                   >
@@ -317,18 +317,18 @@ function SubscriptionPage() {
                       <div className="flex items-center justify-between gap-2">
                         <h3 className="text-lg font-bold">{plan.name}</h3>
                         {isCurrent && (
-                          <span className="rounded-full bg-[#a3e635] px-2.5 py-0.5 text-[11px] font-bold text-[#041a0f]">
+                          <span className="rounded-full bg-[#d8b4fe] px-2.5 py-0.5 text-[11px] font-bold text-[#16022e]">
                             Current
                           </span>
                         )}
                       </div>
-                      <p className={`mt-1 text-xs ${featured ? "text-emerald-100/75" : "text-muted-foreground"}`}>
+                      <p className={`mt-1 text-xs ${featured ? "text-purple-100/75" : "text-muted-foreground"}`}>
                         {plan.description}
                       </p>
                       <div className="mt-4 flex items-baseline gap-1">
                         <span className="text-3xl font-extrabold tabular">{formatPlanPrice(plan)}</span>
                         {plan.billingCycle !== "free" && (
-                          <span className={`text-xs ${featured ? "text-emerald-200/70" : "text-muted-foreground"}`}>
+                          <span className={`text-xs ${featured ? "text-purple-200/70" : "text-muted-foreground"}`}>
                             / {plan.billingCycle}
                           </span>
                         )}
@@ -336,7 +336,7 @@ function SubscriptionPage() {
                       <ul className="mt-5 space-y-2 text-xs">
                         {(plan.features ?? []).map((f) => (
                           <li key={f} className="flex items-start gap-2">
-                            <Check className={`size-3.5 shrink-0 mt-0.5 ${featured ? "text-[#a3e635]" : "text-emerald-700"}`} />
+                            <Check className={`size-3.5 shrink-0 mt-0.5 ${featured ? "text-[#d8b4fe]" : "text-[#6302D1]"}`} />
                             <span>{f}</span>
                           </li>
                         ))}

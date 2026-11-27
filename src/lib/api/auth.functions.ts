@@ -126,7 +126,7 @@ export const requestPasswordResetFn = createServerFn({ method: "POST" })
       if (error) {
         const mapped = mapAuthError(error);
         if (mapped.code === "RATE_LIMITED") throw mapped;
-        console.error("[sello] password reset request failed:", error.message);
+        console.error("[pettipos] password reset request failed:", error.message);
       }
       return true;
     }),

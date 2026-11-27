@@ -126,7 +126,7 @@ export async function run<T>(fn: () => Promise<T>): Promise<Result<T>> {
   } catch (e) {
     const err = e instanceof AppError ? e : new AppError("SERVER_ERROR");
     if (!(e instanceof AppError) || err.code === "SERVER_ERROR")
-      console.error("[sello] server function failed:", e);
+      console.error("[pettipos] server function failed:", e);
     return { ok: false, error: err.toPayload() };
   }
 }

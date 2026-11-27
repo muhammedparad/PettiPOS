@@ -88,35 +88,35 @@
   --card-foreground: oklch(0.21 0.03 264.5);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.21 0.03 264.5);
-  --primary: oklch(0.627 0.17 149.2);
+  --primary: oklch(0.455 0.258 294.5);
   --primary-foreground: oklch(1 0 0);
   --secondary: oklch(0.967 0.004 247.9);
   --secondary-foreground: oklch(0.21 0.03 264.5);
   --muted: oklch(0.967 0.004 247.9);
   --muted-foreground: oklch(0.55 0.025 264.4);
-  --accent: oklch(0.962 0.044 156.7);
-  --accent-foreground: oklch(0.448 0.119 151.3);
-  --success: oklch(0.627 0.17 149.2);
+  --accent: oklch(0.955 0.032 296);
+  --accent-foreground: oklch(0.39 0.21 294.5);
+  --success: oklch(0.455 0.258 294.5);
   --success-foreground: oklch(1 0 0);
-  --success-soft: oklch(0.962 0.044 156.7);
+  --success-soft: oklch(0.955 0.032 296);
   --destructive: oklch(0.577 0.215 27.3);
   --destructive-foreground: oklch(1 0 0);
   --border: oklch(0.928 0.006 264.5);
   --input: oklch(0.928 0.006 264.5);
-  --ring: oklch(0.627 0.17 149.2);
-  --chart-1: oklch(0.627 0.17 149.2);
+  --ring: oklch(0.455 0.258 294.5);
+  --chart-1: oklch(0.455 0.258 294.5);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
   --sidebar: oklch(1 0 0);
   --sidebar-foreground: oklch(0.21 0.03 264.5);
-  --sidebar-primary: oklch(0.627 0.17 149.2);
+  --sidebar-primary: oklch(0.455 0.258 294.5);
   --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.962 0.044 156.7);
-  --sidebar-accent-foreground: oklch(0.448 0.119 151.3);
+  --sidebar-accent: oklch(0.955 0.032 296);
+  --sidebar-accent-foreground: oklch(0.39 0.21 294.5);
   --sidebar-border: oklch(0.928 0.006 264.5);
-  --sidebar-ring: oklch(0.627 0.17 149.2);
+  --sidebar-ring: oklch(0.455 0.258 294.5);
 }
 
 .dark {
@@ -206,6 +206,6 @@
 
 @media print {
   body * { visibility: hidden; }
-  #sello-receipt, #sello-receipt * { visibility: visible; }
-  #sello-receipt { position: absolute; inset: 0 auto auto 0; width: 80mm; border: 0; box-shadow: none; }
+  #pettipos-receipt, #pettipos-receipt * { visibility: visible; }
+  #pettipos-receipt { position: absolute; inset: 0 auto auto 0; width: 80mm; border: 0; box-shadow: none; }
 }

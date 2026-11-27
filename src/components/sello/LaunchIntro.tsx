@@ -35,7 +35,7 @@ export function LaunchIntroGate() {
   return (
     <div
       aria-label="Launching PettiPOS"
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#041a0f] text-white select-none transition-all duration-350 ease-out ${
+      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#16022e] text-white select-none transition-all duration-350 ease-out ${
         exiting ? "opacity-0 scale-95 pointer-events-none" : "opacity-100 scale-100"
       }`}
     >
@@ -48,7 +48,7 @@ export function LaunchIntroGate() {
         }}
       >
         <span className="text-3xl font-extrabold tracking-tight text-white">
-          Petti<span className="text-[#a3e635]">POS</span>
+          Petti<span className="text-[#d8b4fe]">POS</span>
         </span>
       </div>
     </div>

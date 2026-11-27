@@ -196,7 +196,7 @@ function Index() {
   // Persistent Logo Intro for authenticated users on entry
   if (signedIn) {
     return (
-      <div className="flex min-h-[100dvh] w-full flex-col items-center justify-center bg-[#041a0f] text-white select-none">
+      <div className="flex min-h-[100dvh] w-full flex-col items-center justify-center bg-[#16022e] text-white select-none">
         <AnimatedLogoMark size={96} />
         <div
           className="mt-6 flex items-baseline tracking-tight"
@@ -206,7 +206,7 @@ function Index() {
           }}
         >
           <span className="text-3xl font-extrabold tracking-tight text-white">
-            Petti<span className="text-[#a3e635]">POS</span>
+            Petti<span className="text-[#d8b4fe]">POS</span>
           </span>
         </div>
       </div>
@@ -220,13 +220,13 @@ function Index() {
       {/* ===================================================================
           1. NAVIGATION
       =================================================================== */}
-      <header className="sticky top-0 z-40 border-b border-emerald-950/10 bg-[#041a0f]/95 text-white backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-purple-950/15 bg-[#16022e]/95 text-white backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link to="/" className="flex items-center">
             <Logo markSize={34} textSize="text-lg" />
           </Link>
 
-          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-emerald-100/80">
+          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-purple-100/80">
             <a href="#features" className="hover:text-white transition-colors">Features</a>
             <a href="#how-it-works" className="hover:text-white transition-colors">How It Works</a>
             <a href="#pricing" className="hover:text-white transition-colors">Pricing</a>
@@ -234,10 +234,10 @@ function Index() {
           </nav>
 
           <div className="hidden md:flex items-center gap-3">
-            <Button asChild variant="ghost" className="text-emerald-100 hover:text-white hover:bg-white/10">
+            <Button asChild variant="ghost" className="text-purple-100 hover:text-white hover:bg-white/10">
               <Link to="/signin">Sign In</Link>
             </Button>
-            <Button asChild className="rounded-full bg-[#a3e635] hover:bg-[#bef264] text-[#041a0f] font-semibold px-5">
+            <Button asChild className="rounded-full bg-[#d8b4fe] hover:bg-[#e9d5ff] text-[#16022e] font-semibold px-5">
               <Link to="/signup">Start Free</Link>
             </Button>
           </div>
@@ -246,23 +246,23 @@ function Index() {
             type="button"
             onClick={() => setMobileMenu((v) => !v)}
             aria-label="Toggle menu"
-            className="md:hidden p-2 rounded-lg text-emerald-100 hover:bg-white/10"
+            className="md:hidden p-2 rounded-lg text-purple-100 hover:bg-white/10"
           >
             {mobileMenu ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
         </div>
 
         {mobileMenu && (
-          <div className="md:hidden border-t border-emerald-800/60 bg-[#041a0f] px-4 py-4 space-y-3 text-sm">
-            <a href="#features" onClick={() => setMobileMenu(false)} className="block py-1.5 text-emerald-100">Features</a>
-            <a href="#how-it-works" onClick={() => setMobileMenu(false)} className="block py-1.5 text-emerald-100">How It Works</a>
-            <a href="#pricing" onClick={() => setMobileMenu(false)} className="block py-1.5 text-emerald-100">Pricing</a>
-            <a href="#about" onClick={() => setMobileMenu(false)} className="block py-1.5 text-emerald-100">About</a>
+          <div className="md:hidden border-t border-purple-800/60 bg-[#16022e] px-4 py-4 space-y-3 text-sm">
+            <a href="#features" onClick={() => setMobileMenu(false)} className="block py-1.5 text-purple-100">Features</a>
+            <a href="#how-it-works" onClick={() => setMobileMenu(false)} className="block py-1.5 text-purple-100">How It Works</a>
+            <a href="#pricing" onClick={() => setMobileMenu(false)} className="block py-1.5 text-purple-100">Pricing</a>
+            <a href="#about" onClick={() => setMobileMenu(false)} className="block py-1.5 text-purple-100">About</a>
             <div className="pt-2 flex gap-2">
-              <Button asChild variant="outline" className="flex-1 border-emerald-700 bg-transparent text-white">
+              <Button asChild variant="outline" className="flex-1 border-purple-700 bg-transparent text-white">
                 <Link to="/signin">Sign In</Link>
               </Button>
-              <Button asChild className="flex-1 bg-[#a3e635] text-[#041a0f] font-semibold">
+              <Button asChild className="flex-1 bg-[#d8b4fe] text-[#16022e] font-semibold">
                 <Link to="/signup">Start Free</Link>
               </Button>
             </div>
@@ -273,31 +273,31 @@ function Index() {
       {/* ===================================================================
           2. HERO SECTION
       =================================================================== */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#041a0f] via-[#062a18] to-[#083820] text-white">
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#16022e] via-[#26044f] to-[#43078a] text-white">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 py-16 sm:py-24 grid lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-6 space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full bg-emerald-900/70 border border-emerald-500/30 px-3.5 py-1 text-xs font-semibold text-[#bef264]">
+            <div className="inline-flex items-center gap-2 rounded-full bg-purple-950/70 border border-purple-400/30 px-3.5 py-1 text-xs font-semibold text-[#e9d5ff]">
               <Store className="size-3.5" />
               <span>Built for modern small retail shops</span>
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight leading-[1.08]">
               Your shop. Your sales.{" "}
-              <span className="text-[#a3e635]">Simplified.</span>
+              <span className="text-[#d8b4fe]">Simplified.</span>
             </h1>
 
-            <p className="text-base sm:text-lg text-emerald-100/80 leading-relaxed max-w-xl">
+            <p className="text-base sm:text-lg text-purple-100/80 leading-relaxed max-w-xl">
               PettiPOS helps small businesses manage daily sales, products, customers, and shop operations without unnecessary complexity.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
-              <Button asChild size="xl" className="rounded-full bg-[#a3e635] hover:bg-[#bef264] text-[#041a0f] font-bold px-8">
+              <Button asChild size="xl" className="rounded-full bg-[#d8b4fe] hover:bg-[#e9d5ff] text-[#16022e] font-bold px-8">
                 <Link to="/signup">
                   Start Free
                   <ArrowRight className="size-4" />
                 </Link>
               </Button>
-              <Button asChild size="xl" variant="outline" className="rounded-full border-emerald-600/70 bg-transparent text-white hover:bg-white/10 px-7">
+              <Button asChild size="xl" variant="outline" className="rounded-full border-purple-400/60 bg-transparent text-white hover:bg-white/10 px-7">
                 <a href="#features">Explore Features</a>
               </Button>
             </div>
@@ -305,10 +305,10 @@ function Index() {
 
           {/* Live POS Architecture Preview */}
           <div className="lg:col-span-6">
-            <div className="rounded-3xl border border-emerald-500/25 bg-[#052113]/90 p-5 sm:p-6 shadow-2xl">
-              <div className="flex items-center justify-between border-b border-emerald-800/60 pb-3.5 mb-4">
+            <div className="rounded-3xl border border-purple-400/25 bg-[#1b033b]/90 p-5 sm:p-6 shadow-2xl">
+              <div className="flex items-center justify-between border-b border-purple-800/60 pb-3.5 mb-4">
                 <Logo markSize={26} textSize="text-sm" />
-                <span className="text-xs font-medium text-[#a3e635] bg-emerald-950 px-2.5 py-1 rounded-full">
+                <span className="text-xs font-medium text-[#d8b4fe] bg-purple-950 px-2.5 py-1 rounded-full">
                   Counter Ready
                 </span>
               </div>
@@ -321,18 +321,18 @@ function Index() {
                   { name: "Leather Belt", price: "₹650" },
                   { name: "Socks Pack", price: "₹199" },
                 ].map((item) => (
-                  <div key={item.name} className="rounded-xl bg-[#09321e] border border-emerald-700/40 p-3">
-                    <p className="text-xs font-medium text-emerald-100 truncate">{item.name}</p>
-                    <p className="mt-1 text-sm font-bold text-[#a3e635] tabular">{item.price}</p>
+                  <div key={item.name} className="rounded-xl bg-[#2e0461] border border-purple-700/40 p-3">
+                    <p className="text-xs font-medium text-purple-100 truncate">{item.name}</p>
+                    <p className="mt-1 text-sm font-bold text-[#d8b4fe] tabular">{item.price}</p>
                   </div>
                 ))}
               </div>
-              <div className="mt-4 flex items-center justify-between rounded-xl bg-[#a3e635] px-4 py-3 text-[#041a0f]">
+              <div className="mt-4 flex items-center justify-between rounded-xl bg-[#d8b4fe] px-4 py-3 text-[#16022e]">
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-wider opacity-75">Current Bill</p>
                   <p className="text-base font-extrabold tabular">3 items · ₹2,197</p>
                 </div>
-                <span className="rounded-full bg-[#041a0f] text-[#a3e635] px-3.5 py-1.5 text-xs font-bold">
+                <span className="rounded-full bg-[#16022e] text-[#d8b4fe] px-3.5 py-1.5 text-xs font-bold">
                   Charge →
                 </span>
               </div>
@@ -347,7 +347,7 @@ function Index() {
       <section id="features" className="py-20 bg-slate-50">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="max-w-2xl">
-            <span className="text-xs font-bold uppercase tracking-widest text-emerald-700">Capabilities</span>
+            <span className="text-xs font-bold uppercase tracking-widest text-[#6302D1]">Capabilities</span>
             <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
               Everything your shop counter needs
             </h2>
@@ -361,7 +361,7 @@ function Index() {
               const Icon = f.icon;
               return (
                 <div key={f.title} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-                  <div className="grid size-11 place-items-center rounded-xl bg-emerald-100 text-emerald-800">
+                  <div className="grid size-11 place-items-center rounded-xl bg-purple-100 text-[#6302D1]">
                     <Icon className="size-5" />
                   </div>
                   <h3 className="mt-4 text-lg font-bold text-slate-900">{f.title}</h3>
@@ -379,7 +379,7 @@ function Index() {
       <section id="how-it-works" className="py-20 bg-white">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto">
-            <span className="text-xs font-bold uppercase tracking-widest text-emerald-700">How It Works</span>
+            <span className="text-xs font-bold uppercase tracking-widest text-[#6302D1]">How It Works</span>
             <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
               From signup to your first sale in minutes
             </h2>
@@ -391,8 +391,8 @@ function Index() {
               { step: "02", title: "Add your products", desc: "Add items manually or import via CSV with optional stock and barcode tracking." },
               { step: "03", title: "Start selling & tracking", desc: "Bill customers in seconds, share digital receipts, and monitor daily insights." },
             ].map((item) => (
-              <div key={item.step} className="rounded-2xl border border-emerald-100 bg-emerald-50/40 p-6">
-                <span className="inline-flex rounded-full bg-[#062d1b] px-3 py-1 text-xs font-bold text-[#a3e635]">
+              <div key={item.step} className="rounded-2xl border border-purple-100 bg-purple-50/40 p-6">
+                <span className="inline-flex rounded-full bg-[#6302D1] px-3 py-1 text-xs font-bold text-white">
                   Step {item.step}
                 </span>
                 <h3 className="mt-4 text-lg font-bold text-slate-900">{item.title}</h3>
@@ -406,11 +406,11 @@ function Index() {
       {/* ===================================================================
           5. PRODUCT SHOWCASE
       =================================================================== */}
-      <section className="py-20 bg-[#041a0f] text-white">
+      <section className="py-20 bg-[#16022e] text-white">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
-              <span className="text-xs font-bold uppercase tracking-widest text-[#a3e635]">Product Tour</span>
+              <span className="text-xs font-bold uppercase tracking-widest text-[#d8b4fe]">Product Tour</span>
               <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight">
                 Built for speed at the counter
               </h2>
@@ -425,8 +425,8 @@ function Index() {
                     onClick={() => setActiveTab(t.id)}
                     className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                       activeTab === t.id
-                        ? "bg-[#a3e635] text-[#041a0f]"
-                        : "bg-emerald-950 text-emerald-100/80 border border-emerald-800/60 hover:text-white"
+                        ? "bg-[#d8b4fe] text-[#16022e]"
+                        : "bg-purple-950 text-purple-100/80 border border-purple-800/60 hover:text-white"
                     }`}
                   >
                     <Icon className="size-3.5" />
@@ -437,23 +437,23 @@ function Index() {
             </div>
           </div>
 
-          <div className="mt-10 rounded-3xl border border-emerald-800/60 bg-[#072918] p-8 grid md:grid-cols-12 gap-8 items-center">
+          <div className="mt-10 rounded-3xl border border-purple-800/60 bg-[#23034a] p-8 grid md:grid-cols-12 gap-8 items-center">
             <div className="md:col-span-7 space-y-4">
               <h3 className="text-2xl font-bold text-white">{currentTab.headline}</h3>
               <ul className="space-y-3">
                 {currentTab.points.map((pt) => (
-                  <li key={pt} className="flex items-start gap-2.5 text-sm text-emerald-100/85">
-                    <Check className="size-4 text-[#a3e635] shrink-0 mt-0.5" />
+                  <li key={pt} className="flex items-start gap-2.5 text-sm text-purple-100/85">
+                    <Check className="size-4 text-[#d8b4fe] shrink-0 mt-0.5" />
                     <span>{pt}</span>
                   </li>
                 ))}
               </ul>
             </div>
             <div className="md:col-span-5 flex items-center justify-center">
-              <div className="w-full rounded-2xl bg-[#041a0f] border border-emerald-700/40 p-6 text-center">
-                <currentTab.icon className="size-10 text-[#a3e635] mx-auto" />
+              <div className="w-full rounded-2xl bg-[#16022e] border border-purple-700/40 p-6 text-center">
+                <currentTab.icon className="size-10 text-[#d8b4fe] mx-auto" />
                 <p className="mt-3 text-sm font-semibold text-white">{currentTab.label} Module</p>
-                <p className="mt-1 text-xs text-emerald-200/70">
+                <p className="mt-1 text-xs text-purple-200/70">
                   Included in PettiPOS web & installable PWA
                 </p>
               </div>
@@ -468,7 +468,7 @@ function Index() {
       <section id="pricing" className="py-20 bg-slate-50">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto">
-            <span className="text-xs font-bold uppercase tracking-widest text-emerald-700">Plans & Pricing</span>
+            <span className="text-xs font-bold uppercase tracking-widest text-[#6302D1]">Plans & Pricing</span>
             <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
               Simple, transparent plans
             </h2>
@@ -495,7 +495,7 @@ function Index() {
                       key={plan.id}
                       className={`rounded-3xl p-7 flex flex-col justify-between transition-shadow ${
                         featured
-                          ? "bg-[#041a0f] text-white border-2 border-[#a3e635] shadow-xl"
+                          ? "bg-[#16022e] text-white border-2 border-[#d8b4fe] shadow-xl"
                           : "bg-white text-slate-900 border border-slate-200 shadow-xs"
                       }`}
                     >
@@ -504,21 +504,21 @@ function Index() {
                           <h3 className="text-lg font-bold">{plan.name}</h3>
                           <span
                             className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                              featured ? "bg-[#a3e635] text-[#041a0f]" : "bg-emerald-100 text-emerald-800"
+                              featured ? "bg-[#d8b4fe] text-[#16022e]" : "bg-purple-100 text-[#6302D1]"
                             }`}
                           >
                             {tierLabel}
                           </span>
                         </div>
 
-                        <p className={`mt-2 text-sm ${featured ? "text-emerald-100/75" : "text-slate-500"}`}>
+                        <p className={`mt-2 text-sm ${featured ? "text-purple-100/75" : "text-slate-500"}`}>
                           {plan.description}
                         </p>
 
                         <div className="mt-5 flex items-baseline gap-1.5">
                           <span className="text-4xl font-extrabold tabular">{formatPrice(plan)}</span>
                           {plan.billingCycle !== "free" && (
-                            <span className={`text-sm ${featured ? "text-emerald-200/70" : "text-slate-500"}`}>
+                            <span className={`text-sm ${featured ? "text-purple-200/70" : "text-slate-500"}`}>
                               / {plan.billingCycle}
                             </span>
                           )}
@@ -527,7 +527,7 @@ function Index() {
                         <ul className="mt-6 space-y-2.5 text-sm">
                           {(plan.features ?? []).map((feat) => (
                             <li key={feat} className="flex items-start gap-2.5">
-                              <Check className={`size-4 shrink-0 mt-0.5 ${featured ? "text-[#a3e635]" : "text-emerald-600"}`} />
+                              <Check className={`size-4 shrink-0 mt-0.5 ${featured ? "text-[#d8b4fe]" : "text-[#6302D1]"}`} />
                               <span>{feat}</span>
                             </li>
                           ))}
@@ -539,8 +539,8 @@ function Index() {
                         size="xl"
                         className={`mt-8 w-full rounded-xl font-semibold ${
                           featured
-                            ? "bg-[#a3e635] hover:bg-[#bef264] text-[#041a0f]"
-                            : "bg-[#062d1b] hover:bg-[#041d11] text-white"
+                            ? "bg-[#d8b4fe] hover:bg-[#e9d5ff] text-[#16022e]"
+                            : "bg-[#6302D1] hover:bg-[#5102ad] text-white"
                         }`}
                       >
                         <Link to="/signup" search={{ plan: plan.slug }}>
@@ -559,8 +559,8 @@ function Index() {
       =================================================================== */}
       <section id="about" className="py-20 bg-white">
         <div className="mx-auto max-w-4xl px-4 sm:px-6">
-          <div className="rounded-3xl bg-emerald-50/70 border border-emerald-100 p-8 mb-14 flex flex-col sm:flex-row items-start sm:items-center gap-5">
-            <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#062d1b] text-[#a3e635]">
+          <div className="rounded-3xl bg-purple-50/70 border border-purple-100 p-8 mb-14 flex flex-col sm:flex-row items-start sm:items-center gap-5">
+            <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#6302D1] text-white">
               <ShieldCheck className="size-6" />
             </div>
             <div>
@@ -598,14 +598,14 @@ function Index() {
       {/* ===================================================================
           8. FINAL CTA
       =================================================================== */}
-      <section className="py-16 bg-[#062d1b] text-white text-center">
+      <section className="py-16 bg-[#26044f] text-white text-center">
         <div className="mx-auto max-w-2xl px-4 sm:px-6 space-y-5">
-          <Smartphone className="size-9 text-[#a3e635] mx-auto" />
+          <Smartphone className="size-9 text-[#d8b4fe] mx-auto" />
           <h2 className="text-3xl font-extrabold tracking-tight">Ready to simplify your counter?</h2>
-          <p className="text-emerald-100/80 text-sm sm:text-base">
+          <p className="text-purple-100/80 text-sm sm:text-base">
             Create your PettiPOS account today and manage your shop from any device.
           </p>
-          <Button asChild size="xl" className="rounded-full bg-[#a3e635] hover:bg-[#bef264] text-[#041a0f] font-bold px-8">
+          <Button asChild size="xl" className="rounded-full bg-[#d8b4fe] hover:bg-[#e9d5ff] text-[#16022e] font-bold px-8">
             <Link to="/signup">Create Your Shop</Link>
           </Button>
         </div>
@@ -614,7 +614,7 @@ function Index() {
       {/* ===================================================================
           9. FOOTER
       =================================================================== */}
-      <footer className="bg-[#041a0f] text-emerald-100/70 py-10 border-t border-emerald-900/60">
+      <footer className="bg-[#16022e] text-purple-100/70 py-10 border-t border-purple-900/60">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-6">
           <Logo markSize={28} textSize="text-base" />
           <div className="flex flex-wrap items-center justify-center gap-6 text-xs font-medium">
@@ -624,7 +624,7 @@ function Index() {
             <a href="mailto:support@pettipos.app" className="hover:text-white">Contact / Support</a>
             <Link to="/signin" className="hover:text-white">Sign In</Link>
           </div>
-          <p className="text-xs text-emerald-200/40">© {new Date().getFullYear()} PettiPOS</p>
+          <p className="text-xs text-purple-200/40">© {new Date().getFullYear()} PettiPOS</p>
         </div>
       </footer>
     </div>

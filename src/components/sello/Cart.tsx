@@ -382,7 +382,7 @@ export function CartPanel({ onClose, onComplete }: { onClose?: () => void; onCom
                         toast.success(`Applied ${o.name}`);
                       }}
                     >
-                      <Sparkles className="size-3 text-emerald-700" />
+                      <Sparkles className="size-3 text-[#6302D1]" />
                       {o.name} ({o.offerType === "percentage" ? `${o.discountValue}%` : m(o.discountValue)})
                     </Button>
                   );

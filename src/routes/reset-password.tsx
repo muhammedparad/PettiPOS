@@ -11,7 +11,7 @@ import { authService } from "@/lib/services";
 
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
-    meta: [{ title: "Choose a new password — SELLO" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Choose a new password — PettiPOS" }, { name: "robots", content: "noindex" }],
   }),
   component: ResetPassword,
 });

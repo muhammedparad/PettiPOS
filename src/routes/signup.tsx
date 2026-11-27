@@ -89,10 +89,10 @@ function SignUp() {
         panelActionLabel="Sign In"
         panelActionTo="/signin"
       >
-        <div className="mb-6 grid size-14 place-items-center rounded-2xl bg-emerald-100 text-emerald-800 animate-pop">
+        <div className="mb-6 grid size-14 place-items-center rounded-2xl bg-purple-100 text-[#6302D1] animate-pop">
           <MailCheck className="size-7" />
         </div>
-        <Button size="xl" className="w-full h-12 rounded-xl bg-[#062d1b] hover:bg-[#041d11] text-white" asChild>
+        <Button size="xl" className="w-full h-12 rounded-xl bg-[#6302D1] hover:bg-[#5102ad] text-white" asChild>
           <Link to="/signin">Back to sign in</Link>
         </Button>
       </AuthLayout>
@@ -110,19 +110,19 @@ function SignUp() {
       footer={
         <p className="text-slate-500">
           Already have an account?{" "}
-          <Link to="/signin" className="font-semibold text-emerald-700 hover:text-emerald-800 hover:underline">
+          <Link to="/signin" className="font-semibold text-[#6302D1] hover:text-[#5102ad] hover:underline">
             Sign In
           </Link>
         </p>
       }
     >
       {selectedPlan && (
-        <div className="mb-4 flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-xs">
-          <div className="flex items-center gap-2 font-semibold text-emerald-900">
-            <Sparkles className="size-3.5 text-emerald-600" />
+        <div className="mb-4 flex items-center justify-between rounded-xl border border-purple-200 bg-purple-50/70 px-3.5 py-2.5 text-xs">
+          <div className="flex items-center gap-2 font-semibold text-purple-900">
+            <Sparkles className="size-3.5 text-[#6302D1] shrink-0" />
             <span>Plan: {selectedPlan.name}</span>
           </div>
-          <Link to="/" className="font-medium text-emerald-700 hover:underline">
+          <Link to="/" className="font-medium text-[#6302D1] hover:underline">
             Change
           </Link>
         </div>
@@ -131,42 +131,42 @@ function SignUp() {
       <form onSubmit={submit} className="space-y-4" noValidate>
         <Field label="Your Name" error={errors.name}>
           <div className="group relative flex items-center">
-            <User className="absolute left-3.5 size-4 text-slate-400 group-focus-within:text-emerald-600 transition-colors pointer-events-none" />
+            <User className="absolute left-3.5 size-4 text-slate-400 group-focus-within:text-[#6302D1] shrink-0 transition-colors pointer-events-none" />
             <Input
               autoFocus
               autoComplete="name"
               value={f.name}
               onChange={(e) => setF({ ...f, name: e.target.value })}
               placeholder="Shopkeeper Name"
-              className="pl-10 h-12 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-500/15 text-slate-900 transition-all"
+              className="pl-10 h-12 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-[#6302D1] focus-visible:ring-2 focus-visible:ring-[#6302D1]/15 text-slate-900 transition-all"
             />
           </div>
         </Field>
 
         <Field label="Email" error={errors.email}>
           <div className="group relative flex items-center">
-            <Mail className="absolute left-3.5 size-4 text-slate-400 group-focus-within:text-emerald-600 transition-colors pointer-events-none" />
+            <Mail className="absolute left-3.5 size-4 text-slate-400 group-focus-within:text-[#6302D1] shrink-0 transition-colors pointer-events-none" />
             <Input
               type="email"
               autoComplete="email"
               value={f.email}
               onChange={(e) => setF({ ...f, email: e.target.value })}
               placeholder="you@business.com"
-              className="pl-10 h-12 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-500/15 text-slate-900 transition-all"
+              className="pl-10 h-12 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-[#6302D1] focus-visible:ring-2 focus-visible:ring-[#6302D1]/15 text-slate-900 transition-all"
             />
           </div>
         </Field>
 
         <Field label="Password" error={errors.password} hint="At least 6 characters">
           <div className="group relative flex items-center">
-            <Lock className="absolute left-3.5 size-4 text-slate-400 group-focus-within:text-emerald-600 transition-colors pointer-events-none" />
+            <Lock className="absolute left-3.5 size-4 text-slate-400 group-focus-within:text-[#6302D1] shrink-0 transition-colors pointer-events-none" />
             <Input
               type={showPassword ? "text" : "password"}
               autoComplete="new-password"
               value={f.password}
               onChange={(e) => setF({ ...f, password: e.target.value })}
               placeholder="••••••••"
-              className="pl-10 pr-10 h-12 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-500/15 text-slate-900 transition-all"
+              className="pl-10 pr-10 h-12 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-[#6302D1] focus-visible:ring-2 focus-visible:ring-[#6302D1]/15 text-slate-900 transition-all"
             />
             <button
               type="button"
@@ -183,7 +183,7 @@ function SignUp() {
           type="submit"
           size="xl"
           disabled={busy}
-          className="w-full mt-2 h-12 rounded-xl bg-[#062d1b] hover:bg-[#041d11] text-white font-semibold text-sm shadow-[0_6px_18px_rgba(6,45,27,0.22)] active:scale-[0.98] transition-all cursor-pointer"
+          className="w-full mt-2 h-12 rounded-xl bg-[#6302D1] hover:bg-[#5102ad] text-white font-semibold text-sm shadow-[0_6px_18px_rgba(99,2,209,0.28)] active:scale-[0.98] transition-all cursor-pointer"
         >
           {busy ? <Loader2 className="animate-spin size-4" /> : "Create Account"}
         </Button>

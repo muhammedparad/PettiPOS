@@ -49,8 +49,8 @@ function PendingApproval() {
       panelSubtitle="Our team reviews every new shop registration to keep the platform safe and reliable."
     >
       <div className="space-y-5">
-        <div className="flex items-start gap-3.5 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
-          <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-700">
+        <div className="flex items-start gap-3.5 rounded-2xl border border-purple-200 bg-purple-50/70 p-4">
+          <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-purple-100 text-[#6302D1]">
             <Clock className="size-5" />
           </div>
           <div className="text-sm">
@@ -69,7 +69,7 @@ function PendingApproval() {
             size="xl"
             onClick={() => refetch()}
             disabled={isFetching}
-            className="w-full h-12 rounded-xl bg-[#062d1b] hover:bg-[#041d11] text-white font-semibold"
+            className="w-full h-12 rounded-xl bg-[#6302D1] hover:bg-[#5102ad] text-white font-semibold"
           >
             <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
             Check Approval Status

@@ -112,7 +112,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <HardDriveDownload className="size-3.5 shrink-0 text-amber-700" />
               Free plan uses local browser storage only (max 10 products, no cloud backup). Clearing browser data deletes records.
             </span>
-            <Link to="/subscription" className="font-semibold text-emerald-800 underline underline-offset-2 hover:text-emerald-950">
+            <Link to="/subscription" className="font-semibold text-purple-800 underline underline-offset-2 hover:text-purple-950">
               Upgrade to Cloud
             </Link>
           </div>

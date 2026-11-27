@@ -89,7 +89,7 @@ function AccountStatusPage() {
               type="button"
               size="xl"
               onClick={() => navigate({ to: "/subscription" })}
-              className="w-full h-12 rounded-xl bg-[#a3e635] hover:bg-[#bef264] text-[#041a0f] font-semibold"
+              className="w-full h-12 rounded-xl bg-[#6302D1] hover:bg-[#5102ad] text-white font-semibold"
             >
               Manage or Renew Subscription
             </Button>
@@ -99,7 +99,7 @@ function AccountStatusPage() {
             size="xl"
             onClick={() => refetch()}
             disabled={isFetching}
-            className="w-full h-12 rounded-xl bg-[#062d1b] hover:bg-[#041d11] text-white font-semibold"
+            className="w-full h-12 rounded-xl bg-[#6302D1] hover:bg-[#5102ad] text-white font-semibold"
           >
             <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
             Refresh Status

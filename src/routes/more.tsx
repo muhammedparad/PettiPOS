@@ -22,9 +22,9 @@ import { useOffline } from "@/lib/state/offline";
 export const Route = createFileRoute("/more")({
   head: () => ({
     meta: [
-      { title: "More — SELLO" },
+      { title: "More — PettiPOS" },
       { name: "description", content: "Daily summary, shop settings, help and account." },
-      { property: "og:title", content: "More — SELLO" },
+      { property: "og:title", content: "More — PettiPOS" },
       { property: "og:description", content: "Daily summary, shop settings, help and account." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -42,7 +42,7 @@ const items: { id: View; label: string; icon: React.ComponentType<{ className?: 
   { id: "language", label: "Language", icon: Languages },
   { id: "account", label: "Account", icon: UserRound },
   { id: "help", label: "Help", icon: CircleHelp },
-  { id: "about", label: "About SELLO", icon: Info },
+  { id: "about", label: "About PettiPOS", icon: Info },
 ];
 
 function More() {
@@ -85,7 +85,7 @@ function More() {
               onClick={() => navigate({ to: "/subscription" })}
               className="flex w-full items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-4 text-left hover:bg-secondary/60 transition-colors"
             >
-              <Crown className="size-5 text-emerald-700" />
+              <Crown className="size-5 text-[#6302D1]" />
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">Plan & Subscription</p>
                 <p className="text-xs text-muted-foreground">
@@ -97,16 +97,16 @@ function More() {
             <button
               type="button"
               onClick={() => navigate({ to: entitlements.loyalty ? "/business" : "/subscription" })}
-              className="flex w-full items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-4 text-left hover:bg-emerald-100/70 transition-colors"
+              className="flex w-full items-center gap-3 rounded-2xl border border-purple-200 bg-purple-50/70 px-4 py-4 text-left hover:bg-purple-100/70 transition-colors"
             >
-              <Sparkles className="size-5 text-emerald-700" />
+              <Sparkles className="size-5 text-[#6302D1]" />
               <div className="min-w-0 flex-1">
-                <span className="font-semibold text-emerald-950">Business & Loyalty</span>
+                <span className="font-semibold text-purple-950">Business & Loyalty</span>
                 {!entitlements.loyalty && (
-                  <p className="text-xs text-emerald-700">Available on Business plan (₹799/mo)</p>
+                  <p className="text-xs text-[#6302D1]">Available on Business plan (₹799/mo)</p>
                 )}
               </div>
-              <ChevronRight className="size-4 text-emerald-700" />
+              <ChevronRight className="size-4 text-[#6302D1]" />
             </button>
             <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
               {menu.map((i) => (
@@ -115,7 +115,7 @@ function More() {
             </ul>
             {confirmOut ? (
               <div className="space-y-3 rounded-2xl border border-border bg-surface p-4 animate-rise">
-                <p className="font-medium">Log out of SELLO?</p>
+                <p className="font-medium">Log out of PettiPOS?</p>
                 {pending.length > 0 && <p className="text-sm text-muted-foreground">{pending.length} offline sale{pending.length > 1 ? "s are" : " is"} still waiting to sync. {pending.length > 1 ? "They stay" : "It stays"} on this device and will sync when you sign in again.</p>}
                 <div className="flex gap-2"><Button variant="ghost" className="flex-1" onClick={() => setConfirmOut(false)}>Cancel</Button><Button variant="destructive" className="flex-1" disabled={signingOut} onClick={() => void signOut()}>{signingOut && <Loader2 className="animate-spin" />}Log out</Button></div>
               </div>
@@ -140,7 +140,7 @@ function More() {
         {view === "about" && (
           <div className="flex flex-col items-center py-10 text-center animate-rise">
             <LogoMark className="size-14 rounded-2xl" />
-            <p className="mt-4 text-xl font-bold">SELLO</p>
+            <p className="mt-4 text-xl font-bold">PettiPOS</p>
             <p className="text-muted-foreground">Sell. Done.</p>
             <p className="mt-6 max-w-sm text-sm text-muted-foreground">The simplest point of sale for small retail shops. A Digital Petti product.</p>
             <p className="mt-2 text-xs text-muted-foreground">Version 1.0</p>

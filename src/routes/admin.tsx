@@ -161,9 +161,9 @@ function SuperAdminPortal() {
 
   if (ctxLoading || !isAdmin) {
     return (
-      <div className="min-h-screen bg-[#041a0f] text-white grid place-items-center">
-        <div className="flex items-center gap-2 text-sm text-emerald-200">
-          <ShieldCheck className="size-5 text-[#a3e635]" />
+      <div className="min-h-screen bg-[#16022e] text-white grid place-items-center">
+        <div className="flex items-center gap-2 text-sm text-purple-200">
+          <ShieldCheck className="size-5 text-[#d8b4fe]" />
           <span>Verifying Super Admin access…</span>
         </div>
       </div>
@@ -172,24 +172,24 @@ function SuperAdminPortal() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-[#041a0f] text-white">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-[#16022e] text-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6 h-16">
           <div className="flex items-center gap-3">
             <Logo markSize={32} textSize="text-lg" />
-            <span className="rounded-full bg-[#a3e635]/20 border border-[#a3e635]/40 px-2.5 py-0.5 text-[11px] font-semibold text-[#bef264]">
+            <span className="rounded-full bg-[#6302D1]/40 border border-[#d8b4fe]/40 px-2.5 py-0.5 text-[11px] font-semibold text-[#e9d5ff]">
               Super Admin
             </span>
           </div>
           <div className="flex items-center gap-2">
             {ctx.membership && (
-              <Button asChild variant="outline" size="sm" className="border-emerald-700 bg-transparent text-white hover:bg-emerald-900">
+              <Button asChild variant="outline" size="sm" className="border-purple-700 bg-transparent text-white hover:bg-purple-900">
                 <Link to="/sell">
                   <Store className="size-4" />
                   Open POS
                 </Link>
               </Button>
             )}
-            <Button variant="ghost" size="sm" onClick={signOut} className="text-emerald-100 hover:text-white hover:bg-white/10">
+            <Button variant="ghost" size="sm" onClick={signOut} className="text-purple-100 hover:text-white hover:bg-white/10">
               <LogOut className="size-4" />
               Sign Out
             </Button>
@@ -214,7 +214,7 @@ function SuperAdminPortal() {
                   onClick={() => setTab(t.id as typeof tab)}
                   className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors cursor-pointer ${
                     tab === t.id
-                      ? "bg-[#062d1b] text-white shadow-sm"
+                      ? "bg-[#6302D1] text-white shadow-sm"
                       : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
                   }`}
                 >
@@ -265,7 +265,7 @@ function SuperAdminPortal() {
                         <span
                           className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                             r.approvalStatus === "approved"
-                              ? "bg-emerald-100 text-emerald-800"
+                              ? "bg-purple-100 text-purple-800"
                               : r.approvalStatus === "pending"
                                 ? "bg-amber-100 text-amber-800"
                                 : "bg-rose-100 text-rose-800"
@@ -276,7 +276,7 @@ function SuperAdminPortal() {
                       </td>
                       <td className="px-4 py-3 text-right space-x-2">
                         {r.approvalStatus !== "approved" && (
-                          <Button size="sm" className="bg-emerald-700 hover:bg-emerald-800 text-white" onClick={() => reviewUser(r.userId, r.approvalStatus === "suspended" ? "reactivate" : "approve")}>
+                          <Button size="sm" className="bg-[#6302D1] hover:bg-[#5102ad] text-white" onClick={() => reviewUser(r.userId, r.approvalStatus === "suspended" ? "reactivate" : "approve")}>
                             <CheckCircle2 className="size-3.5" />
                             {r.approvalStatus === "suspended" ? "Reactivate" : "Approve"}
                           </Button>
@@ -312,14 +312,14 @@ function SuperAdminPortal() {
         {tab === "plans" && (
           <div className="space-y-4">
             <div className="flex justify-end">
-              <Button onClick={() => openPlanEditor()} className="bg-[#062d1b] hover:bg-[#041d11] text-white">
+              <Button onClick={() => openPlanEditor()} className="bg-[#6302D1] hover:bg-[#5102ad] text-white">
                 <Plus className="size-4" />
                 New Plan
               </Button>
             </div>
 
             {editingPlan && (
-              <form onSubmit={savePlan} className="rounded-2xl border border-emerald-200 bg-white p-6 space-y-4 shadow-sm">
+              <form onSubmit={savePlan} className="rounded-2xl border border-purple-200 bg-white p-6 space-y-4 shadow-sm">
                 <h3 className="text-base font-bold text-slate-900">
                   {editingPlan.id ? `Edit Plan: ${editingPlan.name}` : "Create Plan"}
                 </h3>
@@ -381,7 +381,7 @@ function SuperAdminPortal() {
                   </label>
                 </div>
                 <div className="flex gap-2">
-                  <Button type="submit" className="bg-emerald-700 hover:bg-emerald-800 text-white">Save Plan</Button>
+                  <Button type="submit" className="bg-[#6302D1] hover:bg-[#5102ad] text-white">Save Plan</Button>
                   <Button type="button" variant="outline" onClick={() => setEditingPlan(null)}>Cancel</Button>
                 </div>
               </form>
@@ -393,12 +393,12 @@ function SuperAdminPortal() {
                   <div>
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-mono text-slate-400">{p.slug}</span>
-                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${p.isActive ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-500"}`}>
+                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${p.isActive ? "bg-purple-100 text-purple-800" : "bg-slate-100 text-slate-500"}`}>
                         {p.isActive ? (p.isPublic ? "Public" : "Hidden") : "Inactive"}
                       </span>
                     </div>
                     <h4 className="mt-2 text-lg font-bold text-slate-900">{p.name}</h4>
-                    <p className="text-2xl font-extrabold text-emerald-800 mt-1">
+                    <p className="text-2xl font-extrabold text-[#6302D1] mt-1">
                       {p.currency} {p.priceAmount} <span className="text-xs font-normal text-slate-500">/ {p.billingCycle}</span>
                     </p>
                     <p className="mt-2 text-xs text-slate-600">{p.description}</p>
@@ -468,7 +468,7 @@ function SuperAdminPortal() {
               {(auditQ.data ?? []).map((l) => (
                 <div key={l.id} className="px-4 py-3 flex items-center justify-between text-sm">
                   <div>
-                    <span className="font-mono text-xs font-semibold text-emerald-800">{l.action}</span>
+                    <span className="font-mono text-xs font-semibold text-[#6302D1]">{l.action}</span>
                     <span className="ml-3 text-xs text-slate-500">{JSON.stringify(l.metadata)}</span>
                   </div>
                   <span className="text-xs text-slate-400">{new Date(l.createdAt).toLocaleString()}</span>

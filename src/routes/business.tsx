@@ -90,8 +90,8 @@ function BusinessHub() {
       <>
         <PageHeader title="Business & Loyalty" />
         <div className="mx-auto max-w-xl p-6 md:p-10">
-          <div className="rounded-3xl border border-emerald-200 bg-emerald-50/60 p-8 text-center space-y-4">
-            <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-[#041a0f] text-[#a3e635]">
+          <div className="rounded-3xl border border-purple-200 bg-purple-50/60 p-8 text-center space-y-4">
+            <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-[#16022e] text-[#d8b4fe]">
               <Lock className="size-6" />
             </div>
             <h2 className="text-xl font-bold text-slate-900">Business Plan Required (₹799/month)</h2>
@@ -99,7 +99,7 @@ function BusinessHub() {
               Upgrade from <strong>{ctx?.subscription?.plan.name ?? "your current plan"}</strong> to unlock Customer Loyalty & Reward Points, Segmentation, Promotional Offers, and Profit & Inventory Analytics.
             </p>
             <div className="flex flex-wrap justify-center gap-3 pt-2">
-              <Button asChild className="bg-[#041a0f] hover:bg-[#062d1b] text-white">
+              <Button asChild className="bg-[#16022e] hover:bg-[#6302D1] text-white">
                 <Link to="/subscription">View & Upgrade Plan</Link>
               </Button>
               <Button asChild variant="outline">
@@ -252,7 +252,7 @@ function BusinessHub() {
                           {c.purchasesCount} orders · {fmt(c.totalSpent)} · {c.segment}
                         </p>
                       </div>
-                      <span className="rounded-full bg-emerald-100 text-emerald-800 px-3 py-1 text-xs font-bold tabular">
+                      <span className="rounded-full bg-purple-100 text-purple-800 px-3 py-1 text-xs font-bold tabular">
                         {c.pointsBalance} pts
                       </span>
                     </button>
@@ -311,7 +311,7 @@ function BusinessHub() {
                       {(detailQ.data?.transactions ?? []).map((tx) => (
                         <div key={tx.id} className="flex justify-between border-b border-border/60 pb-1.5">
                           <span>{tx.description}</span>
-                          <span className={`font-semibold tabular ${tx.points >= 0 ? "text-emerald-700" : "text-rose-600"}`}>
+                          <span className={`font-semibold tabular ${tx.points >= 0 ? "text-[#6302D1]" : "text-rose-600"}`}>
                             {tx.points >= 0 ? `+${tx.points}` : tx.points} pts
                           </span>
                         </div>
@@ -485,7 +485,7 @@ function BusinessHub() {
                   </div>
                   <div className="rounded-2xl border border-border bg-surface p-4">
                     <p className="text-xs text-muted-foreground">Cost-Based Profit</p>
-                    <p className="mt-1 text-2xl font-bold tabular text-emerald-700">{fmt(analyticsQ.data.estimatedProfit)}</p>
+                    <p className="mt-1 text-2xl font-bold tabular text-[#6302D1]">{fmt(analyticsQ.data.estimatedProfit)}</p>
                     <p className="text-xs text-muted-foreground mt-1">
                       Margin: {analyticsQ.data.estimatedMarginPct}% · Coverage: {analyticsQ.data.costCoveragePct ?? 0}%
                     </p>
@@ -505,7 +505,7 @@ function BusinessHub() {
                 <div className="grid md:grid-cols-3 gap-6">
                   <div className="rounded-2xl border border-border bg-surface p-5">
                     <h4 className="font-semibold text-sm mb-3 flex items-center gap-2">
-                      <TrendingUp className="size-4 text-emerald-700" />
+                      <TrendingUp className="size-4 text-[#6302D1]" />
                       Best-Selling Products
                     </h4>
                     <div className="space-y-2 text-sm">

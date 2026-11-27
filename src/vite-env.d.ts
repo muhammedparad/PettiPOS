@@ -7,7 +7,7 @@ interface ImportMetaEnv {
   readonly VITE_SUPABASE_PUBLISHABLE_KEY?: string;
   /** Older name for the publishable key; accepted for compatibility. */
   readonly VITE_SUPABASE_ANON_KEY?: string;
-  /** Optional canonical site URL used in email links, e.g. https://sello.example.com */
+  /** Optional canonical site URL used in email links, e.g. https://pettipos.example.com */
   readonly VITE_SITE_URL?: string;
 }
 
