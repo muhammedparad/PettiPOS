@@ -10,7 +10,7 @@ import {
 } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { checkoutService, type CheckoutInput } from "@/lib/services";
+import { checkoutService, getServiceEntitlements, type CheckoutInput } from "@/lib/services";
 import type { Sale } from "@/lib/domain/types";
 import { getKV } from "@/lib/offline/kv";
 import {
@@ -58,7 +58,7 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
 
   const run = useCallback(
     async (opts: { only?: string; force?: boolean } = {}) => {
-      if (!userId || busy.current) return undefined;
+      if (!userId || busy.current || getServiceEntitlements().storageMode === "local") return undefined;
       busy.current = true;
       setSyncing(true);
       try {

@@ -1,6 +1,9 @@
 // Client service layer. UI components never call the database directly: they call these
-// services, which call server functions and turn their Result into data or an AppError.
-import { unwrap } from "@/lib/errors";
+// services, which either route to local IndexedDB (Free plan) or server functions (Pro/Business).
+import { AppError, unwrap } from "@/lib/errors";
+import { resolveEntitlements, type PlanEntitlements } from "@/lib/domain/entitlements";
+import type { AccountContext } from "@/lib/domain/types";
+import { localPosStore } from "@/lib/local-pos/store";
 import * as auth from "@/lib/api/auth.functions";
 import * as shop from "@/lib/api/shop.functions";
 import * as catalog from "@/lib/api/catalog.functions";
@@ -20,6 +23,24 @@ export type {
 } from "@/lib/api/catalog.functions";
 export type { ShopPatch, CreateShopInput } from "@/lib/api/shop.functions";
 export type { CustomerInput } from "@/lib/api/customers.functions";
+
+let runtimeScope: { shopId?: string | undefined; entitlements: PlanEntitlements } = {
+  entitlements: resolveEntitlements(null),
+};
+
+export function setServiceRuntimeContext(
+  shopId: string | undefined,
+  ctx: AccountContext | null | undefined,
+) {
+  runtimeScope = { shopId, entitlements: resolveEntitlements(ctx) };
+}
+
+export function getServiceEntitlements(): PlanEntitlements {
+  return runtimeScope.entitlements;
+}
+
+const isLocalMode = () => !!runtimeScope.shopId && runtimeScope.entitlements.storageMode === "local";
+const localShopId = () => runtimeScope.shopId!;
 
 export const authService = {
   session: () => unwrap(auth.getSessionFn()),
@@ -44,43 +65,69 @@ export const settingsService = {
 };
 
 export const productService = {
-  list: (data: catalog.ListProductsInput) => unwrap(catalog.listProductsFn({ data })),
-  save: (data: catalog.SaveProductInput) => unwrap(catalog.saveProductFn({ data })),
-  remove: (id: string) => unwrap(catalog.deleteProductFn({ data: { id } })),
-  findByBarcode: (barcode: string) => unwrap(catalog.findByBarcodeFn({ data: { barcode } })),
-  stats: (productId: string) => unwrap(catalog.productStatsFn({ data: { productId } })),
+  list: (data: catalog.ListProductsInput) =>
+    isLocalMode() ? localPosStore.listProducts(localShopId(), data) : unwrap(catalog.listProductsFn({ data })),
+  save: (data: catalog.SaveProductInput) =>
+    isLocalMode() ? localPosStore.saveProduct(localShopId(), data) : unwrap(catalog.saveProductFn({ data })),
+  remove: (id: string) =>
+    isLocalMode() ? localPosStore.deleteProduct(localShopId(), id) : unwrap(catalog.deleteProductFn({ data: { id } })),
+  findByBarcode: (barcode: string) =>
+    isLocalMode() ? localPosStore.findByBarcode(localShopId(), barcode) : unwrap(catalog.findByBarcodeFn({ data: { barcode } })),
+  stats: (productId: string) =>
+    isLocalMode()
+      ? Promise.resolve({ unitsSold: 0, revenue: 0 })
+      : unwrap(catalog.productStatsFn({ data: { productId } })),
 };
 
 export const categoryService = {
-  list: () => unwrap(catalog.listCategoriesFn()),
-  create: (name: string) => unwrap(catalog.createCategoryFn({ data: { name } })),
-  rename: (id: string, name: string) => unwrap(catalog.renameCategoryFn({ data: { id, name } })),
-  remove: (id: string) => unwrap(catalog.deleteCategoryFn({ data: { id } })),
+  list: () =>
+    isLocalMode() ? localPosStore.listCategories(localShopId()) : unwrap(catalog.listCategoriesFn()),
+  create: (name: string) =>
+    isLocalMode() ? localPosStore.createCategory(localShopId(), name) : unwrap(catalog.createCategoryFn({ data: { name } })),
+  rename: (id: string, name: string) =>
+    isLocalMode() ? localPosStore.renameCategory(localShopId(), id, name) : unwrap(catalog.renameCategoryFn({ data: { id, name } })),
+  remove: (id: string) =>
+    isLocalMode() ? localPosStore.deleteCategory(localShopId(), id) : unwrap(catalog.deleteCategoryFn({ data: { id } })),
 };
 
 export const stockService = {
-  adjust: (data: catalog.AdjustStockInput) => unwrap(catalog.adjustStockFn({ data })),
-  movements: (productId: string) => unwrap(catalog.stockMovementsFn({ data: { productId } })),
+  adjust: (data: catalog.AdjustStockInput) => {
+    if (isLocalMode()) {
+      return Promise.reject(new AppError("PLAN_REQUIRED_PRO", "Full inventory adjustments require Pro."));
+    }
+    return unwrap(catalog.adjustStockFn({ data }));
+  },
+  movements: (productId: string) =>
+    isLocalMode() ? Promise.resolve([]) : unwrap(catalog.stockMovementsFn({ data: { productId } })),
 };
 
 export const customerService = {
   list: (data: { search?: string; limit?: number; offset?: number }) =>
-    unwrap(customers.listCustomersFn({ data })),
-  get: (id: string) => unwrap(customers.getCustomerFn({ data: { id } })),
-  create: (data: customers.CustomerInput) => unwrap(customers.createCustomerFn({ data })),
+    isLocalMode()
+      ? localPosStore.listCustomers(localShopId(), data.search, data.limit, data.offset)
+      : unwrap(customers.listCustomersFn({ data })),
+  get: (id: string) =>
+    isLocalMode() ? localPosStore.getCustomer(localShopId(), id) : unwrap(customers.getCustomerFn({ data: { id } })),
+  create: (data: customers.CustomerInput) =>
+    isLocalMode() ? localPosStore.createCustomer(localShopId(), data) : unwrap(customers.createCustomerFn({ data })),
   update: (id: string, data: customers.CustomerInput) =>
-    unwrap(customers.updateCustomerFn({ data: { ...data, id } })),
+    isLocalMode() ? localPosStore.updateCustomer(localShopId(), id, data) : unwrap(customers.updateCustomerFn({ data: { ...data, id } })),
 };
 
 export const checkoutService = {
-  checkout: (data: sales.CheckoutInput) => unwrap(sales.checkoutFn({ data })),
+  checkout: (data: sales.CheckoutInput) =>
+    isLocalMode() ? localPosStore.checkout(localShopId(), data) : unwrap(sales.checkoutFn({ data })),
 };
 
 export const salesService = {
-  list: (data: sales.ListSalesInput) => unwrap(sales.listSalesFn({ data })),
-  get: (id: string) => unwrap(sales.getSaleFn({ data: { id } })),
+  list: (data: sales.ListSalesInput) =>
+    isLocalMode() ? localPosStore.listSales(localShopId(), data) : unwrap(sales.listSalesFn({ data })),
+  get: (id: string) =>
+    isLocalMode() ? localPosStore.getSale(localShopId(), id) : unwrap(sales.getSaleFn({ data: { id } })),
   refund: (data: { saleId: string; reason: string; restock?: boolean }) =>
-    unwrap(sales.refundSaleFn({ data })),
+    isLocalMode()
+      ? localPosStore.refundSale(localShopId(), data.saleId, data.reason, data.restock)
+      : unwrap(sales.refundSaleFn({ data })),
 };
 
 export const paymentService = {
@@ -89,27 +136,55 @@ export const paymentService = {
     amount: number;
     method: "cash" | "upi" | "card";
     reference?: string;
-  }) => unwrap(sales.recordSalePaymentFn({ data })),
+  }) => {
+    if (isLocalMode()) {
+      return Promise.reject(new AppError("PLAN_REQUIRED_PRO", "Customer credit tracking requires Pro (₹499/month)."));
+    }
+    return unwrap(sales.recordSalePaymentFn({ data }));
+  },
   recordForCustomer: (data: {
     customerId: string;
     amount: number;
     method: "cash" | "upi" | "card";
     reference?: string;
-  }) => unwrap(customers.recordCustomerPaymentFn({ data })),
+  }) => {
+    if (isLocalMode()) {
+      return Promise.reject(new AppError("PLAN_REQUIRED_PRO", "Customer credit tracking requires Pro (₹499/month)."));
+    }
+    return unwrap(customers.recordCustomerPaymentFn({ data }));
+  },
 };
 
 export const receiptService = {
-  createLink: (saleId: string) => unwrap(sales.createReceiptLinkFn({ data: { saleId } })),
+  createLink: (saleId: string) => {
+    if (isLocalMode()) {
+      return Promise.reject(new AppError("PLAN_REQUIRED_PRO", "Cloud digital receipt links require Pro (₹499/month)."));
+    }
+    return unwrap(sales.createReceiptLinkFn({ data: { saleId } }));
+  },
   getPublic: (token: string) => unwrap(sales.getPublicReceiptFn({ data: { token } })),
 };
 
 export const reportService = {
-  dailySummary: (date?: string) => unwrap(shop.dailySummaryFn({ data: date ? { date } : {} })),
+  dailySummary: (date?: string) =>
+    isLocalMode()
+      ? localPosStore.dailySummary(localShopId(), date)
+      : unwrap(shop.dailySummaryFn({ data: date ? { date } : {} })),
 };
 
 export const importExportService = {
-  importProducts: (data: catalog.ImportInput) => unwrap(catalog.importProductsFn({ data })),
-  exportProducts: () => unwrap(catalog.exportProductsFn()),
+  importProducts: (data: catalog.ImportInput) => {
+    if (isLocalMode()) {
+      return Promise.reject(new AppError("PLAN_REQUIRED_PRO", "CSV import requires Pro (₹499/month) or Business."));
+    }
+    return unwrap(catalog.importProductsFn({ data }));
+  },
+  exportProducts: () => {
+    if (isLocalMode()) {
+      return Promise.reject(new AppError("PLAN_REQUIRED_PRO", "CSV export requires Pro (₹499/month) or Business."));
+    }
+    return unwrap(catalog.exportProductsFn());
+  },
 };
 
 export const platformService = {
@@ -119,6 +194,10 @@ export const platformService = {
     unwrap(platform.registerAccountIntentFn({ data })),
   activateInitialSubscription: (shopId: string) =>
     unwrap(platform.activateInitialSubscriptionFn({ data: { shopId } })),
+  requestPlanTransition: (data: { shopId: string; targetPlanSlug: string }) =>
+    unwrap(platform.requestPlanTransitionFn({ data })),
+  migrateLocalData: (data: Parameters<typeof platform.migrateLocalDataToCloudFn>[0]["data"]) =>
+    unwrap(platform.migrateLocalDataToCloudFn({ data })),
   adminListRegistrations: () => unwrap(platform.adminListRegistrationsFn()),
   adminReviewUser: (data: {
     userId: string;

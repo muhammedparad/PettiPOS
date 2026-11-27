@@ -1,7 +1,18 @@
-# SELLO — Product
+# PettiPOS (SELLO) — Product
 
-**SELLO — Sell. Done.** The simplest point of sale for small retail shops: pick products, take
-payment, share the receipt. A Digital Petti product.
+**PettiPOS — Your shop. Your sales. Simplified.** Modern SaaS point of sale for small retail shops:
+pick products, take payment, share receipts, manage inventory, and grow customer loyalty.
+
+## SaaS Plans & Entitlements
+1. **Starter Free (₹0)**: Single-account local-only operational POS backed by browser IndexedDB (`localPosStore`), maximum 10 products, basic billing & local sales history, zero cloud operational sync.
+2. **Pro (₹499/month)**: Cloud-backed multi-feature POS with up to 2,500 products, cloud backup/sync, inventory & low-stock alerts, customer credit tracking, CSV import/export, digital receipts, and standard daily reports.
+3. **Business (₹799/month)**: Everything in Pro plus configurable customer loyalty & reward points (with refund reversal & phone lookup at checkout), customer segmentation, promotional offers, and cost-honest profit, margin & inventory insights.
+
+## Features (implemented)
+
+- Public marketing site (`/`), registration (`/signup`), Super Admin approval (`/admin`), subscription & migration management (`/subscription`), and installable PWA (`/install`, `manifest.webmanifest`, `sw.js`).
+- Single-account shop model (no multi-staff invitation UI).
+- Controlled Free → Cloud idempotent migration and non-destructive plan downgrade data preservation.
 
 ## Scope
 
@@ -43,13 +54,12 @@ accessories, pharmacy front counters — selling from a phone, tablet or desktop
 
 ## Exclusions (by design or not yet built)
 
-- No payment gateway — payments are recorded, not processed.
+- No automated payment gateway — payments are recorded and paid plan upgrades without gateway verification enter `pending` verification.
 - No product images.
 - No paid WhatsApp API — sharing is user-initiated via `wa.me`.
-- Not an installable PWA; cannot start offline (see `ARCHITECTURE.md` → Offline).
-- The language setting is saved but the interface is English-only (the prototype had no
-  translations either).
-- No staff invitation UI or per-role permissions yet (schema supports members/roles).
+- Installable PWA manifest + service worker exist for shell assets; offline operational sales queue applies to Pro/Business cloud mode while Free runs strictly local in IndexedDB.
+- The language setting is saved but the interface is English-only.
+- Single-owner account model per shop (no staff invitation UI).
 - No multi-shop switcher yet (schema supports many shops per user).
 - No returns of individual lines (refunds are whole-sale), no tax/GST engine, no purchase orders.
 

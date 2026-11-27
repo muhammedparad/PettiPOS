@@ -178,3 +178,40 @@ export const adminListAuditLogsFn = createServerFn({ method: "POST" })
       return stripNulls((res ?? []) as PlatformAuditLog[]);
     }),
   );
+
+export const requestPlanTransitionFn = createServerFn({ method: "POST" })
+  .validator((d: { shopId: string; targetPlanSlug: string }) => d)
+  .handler(({ data }) =>
+    run(async () => {
+      const supabase = getSupabaseServerClient();
+      const res = check(
+        await supabase.rpc("request_plan_transition", {
+          p_shop_id: data.shopId,
+          p_target_plan_slug: data.targetPlanSlug,
+        }),
+      );
+      return stripNulls(res as { planSlug: string; status: SubscriptionStatus; trialEndsAt?: string });
+    }),
+  );
+
+export const migrateLocalDataToCloudFn = createServerFn({ method: "POST" })
+  .validator(
+    (d: {
+      shopId: string;
+      products: { name: string; price: number; unit?: string; barcode?: string; trackStock?: boolean; stock?: number }[];
+      customers: { name: string; phone?: string; notes?: string }[];
+    }) => d,
+  )
+  .handler(({ data }) =>
+    run(async () => {
+      const supabase = getSupabaseServerClient();
+      const res = check(
+        await supabase.rpc("migrate_local_data_to_cloud", {
+          p_shop_id: data.shopId,
+          p_products: data.products,
+          p_customers: data.customers,
+        }),
+      );
+      return stripNulls(res as { migratedProducts: number; migratedCustomers: number });
+    }),
+  );

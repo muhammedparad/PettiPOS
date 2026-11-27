@@ -12,7 +12,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { previewImport, templateCsv, toCsv, type ImportPreview } from "@/lib/domain/csv";
 import type { Product } from "@/lib/domain/types";
 import { errorCode, errorMessage, fieldOf, isAppError } from "@/lib/errors";
-import { invalidateCatalog, useCatalog, useFilteredProducts, useMoney, useProductStats, useSession, useStockMovements } from "@/lib/hooks/queries";
+import { invalidateCatalog, useCatalog, useEntitlements, useFilteredProducts, useMoney, useProductStats, useSession, useStockMovements } from "@/lib/hooks/queries";
 import { useDebounced } from "@/lib/hooks/use-debounced";
 import { amountChars, formatQty, parseAmount } from "@/lib/money";
 import { downloadBytes } from "@/lib/receipt/pdf";
@@ -49,6 +49,7 @@ const toDraft = (p: Product): Draft => ({
 
 function Products() {
   const { shop } = useSession();
+  const entitlements = useEntitlements();
   const m = useMoney();
   const qc = useQueryClient();
   const search = Route.useSearch();
@@ -61,10 +62,21 @@ function Products() {
   const file = useRef<HTMLInputElement>(null);
   const debouncedQ = useDebounced(q, 200);
   const { list, products, categories, total, isLoading, error, refetch, complete } = useFilteredProducts(q, cat, debouncedQ);
+  const atProductLimit = entitlements.productLimit > 0 && total >= entitlements.productLimit;
+
+  const openNewProduct = (barcode = "") => {
+    if (atProductLimit) {
+      toast.error(`${entitlements.planName} allows up to ${entitlements.productLimit} products. Upgrade to Pro to add more.`, {
+        action: { label: "Upgrade", onClick: () => navigate({ to: "/subscription" }) },
+      });
+      return;
+    }
+    setDraft(emptyDraft(barcode));
+  };
 
   useEffect(() => {
     if (search.new !== undefined) {
-      setDraft(emptyDraft(search.new));
+      openNewProduct(search.new);
       navigate({ to: "/products", search: {}, replace: true });
     }
   }, [search.new, navigate]);
@@ -72,6 +84,12 @@ function Products() {
   const catName = (id?: string) => categories.find((c) => c.id === id)?.name;
 
   const exportCsv = async () => {
+    if (!entitlements.csvTools) {
+      toast.info("CSV export is available on Pro & Business plans.", {
+        action: { label: "Upgrade", onClick: () => navigate({ to: "/subscription" }) },
+      });
+      return;
+    }
     if (exporting) return;
     setExporting(true);
     try {
@@ -87,6 +105,12 @@ function Products() {
   };
 
   const importCsv = async (f: File) => {
+    if (!entitlements.csvTools) {
+      toast.info("CSV import is available on Pro & Business plans.", {
+        action: { label: "Upgrade", onClick: () => navigate({ to: "/subscription" }) },
+      });
+      return;
+    }
     if (f.size > 5 * 1024 * 1024) { toast.error("That file is too large (5 MB max)."); return; }
     const p = previewImport(await f.text());
     if (p.mapping.name === undefined || p.mapping.price === undefined) {
@@ -99,13 +123,38 @@ function Products() {
 
   return (
     <>
-      <PageHeader title="Products" subtitle={`${total} products`} action={
-        <div className="flex gap-2">
-          <Button variant="outline" size="icon" title="Import CSV" aria-label="Import CSV" onClick={() => file.current?.click()}><Upload /></Button>
-          <Button variant="outline" size="icon" title="Export CSV" aria-label="Export CSV" onClick={() => void exportCsv()} disabled={!total || exporting}>{exporting ? <Loader2 className="animate-spin" /> : <Download />}</Button>
-          <Button onClick={() => setDraft(emptyDraft())}><Plus /><span className="hidden sm:inline">Add product</span></Button>
-        </div>
-      } />
+      <PageHeader
+        title="Products"
+        subtitle={entitlements.productLimit > 0 ? `${total} / ${entitlements.productLimit} products` : `${total} products`}
+        action={
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="icon"
+              title={entitlements.csvTools ? "Import CSV" : "CSV import (Pro plan)"}
+              aria-label="Import CSV"
+              onClick={() => {
+                if (!entitlements.csvTools) {
+                  toast.info("CSV import is available on Pro & Business plans.", {
+                    action: { label: "Upgrade", onClick: () => navigate({ to: "/subscription" }) },
+                  });
+                  return;
+                }
+                file.current?.click();
+              }}
+            ><Upload /></Button>
+            <Button
+              variant="outline"
+              size="icon"
+              title={entitlements.csvTools ? "Export CSV" : "CSV export (Pro plan)"}
+              aria-label="Export CSV"
+              onClick={() => void exportCsv()}
+              disabled={!total || exporting}
+            >{exporting ? <Loader2 className="animate-spin" /> : <Download />}</Button>
+            <Button onClick={() => openNewProduct()}><Plus /><span className="hidden sm:inline">Add product</span></Button>
+          </div>
+        }
+      />
       <input ref={file} type="file" accept=".csv,text/csv" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void importCsv(f); e.target.value = ""; }} />
       <div className="mx-auto w-full max-w-5xl space-y-4 p-4 md:p-8">
         <div className="relative"><Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input className="pl-10" placeholder="Search products" value={q} onChange={(e) => setQ(e.target.value)} /></div>
@@ -115,7 +164,7 @@ function Products() {
         ) : error && !products.length ? (
           <EmptyState icon={Package} title="Couldn't load products" text={errorMessage(error)} action={<Button variant="outline" onClick={() => refetch()}>Try again</Button>} />
         ) : complete && products.length === 0 ? (
-          <EmptyState icon={Package} title="No products yet" text="Add your first product. Only a name and price are needed." action={<Button onClick={() => setDraft(emptyDraft())}><Plus />Add product</Button>} />
+          <EmptyState icon={Package} title="No products yet" text="Add your first product. Only a name and price are needed." action={<Button onClick={() => openNewProduct()}><Plus />Add product</Button>} />
         ) : list.length === 0 ? (
           <EmptyState icon={Search} title="No results" text="Try a different search or category." />
         ) : (
@@ -125,7 +174,11 @@ function Products() {
                 <button className="flex w-full items-center gap-4 px-4 py-3.5 text-left hover:bg-secondary/60" onClick={() => setDraft(toDraft(p))}>
                   <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-sm font-semibold text-muted-foreground">{p.name.charAt(0)}</div>
                   <div className="min-w-0 flex-1"><p className="truncate font-medium">{p.name}</p><p className="text-xs text-muted-foreground">{catName(p.categoryId) ?? "No category"}{p.variants.length > 0 && ` · ${p.variants.length} option${p.variants.length > 1 ? "s" : ""}`}</p></div>
-                  {shop?.trackStock && p.trackStock && p.stock !== undefined && <span className={cn("hidden text-sm sm:block", p.stock <= 3 ? "text-destructive" : "text-muted-foreground")}>{formatQty(p.stock)} in stock</span>}
+                  {shop?.trackStock && p.trackStock && p.stock !== undefined && (
+                    <span className={cn("hidden text-sm sm:block", entitlements.stockAlerts && p.stock <= 3 ? "text-destructive" : "text-muted-foreground")}>
+                      {formatQty(p.stock)} in stock
+                    </span>
+                  )}
                   <span className="w-24 text-right font-semibold tabular">{m(p.price)}</span>
                 </button>
               </li>
@@ -236,6 +289,8 @@ const movementLabel: Record<string, string> = { initial: "Opening stock", sale: 
 function ProductSheet({ draft, onClose }: { draft: Draft | null; onClose: () => void }) {
   const { categories } = useCatalog();
   const { shop } = useSession();
+  const entitlements = useEntitlements();
+  const navigate = useNavigate();
   const qc = useQueryClient();
   const m = useMoney();
   const [d, setD] = useState<Draft | null>(draft);
@@ -287,7 +342,10 @@ function ProductSheet({ draft, onClose }: { draft: Draft | null; onClose: () => 
       onClose();
     } catch (err) {
       const field = fieldOf(err);
-      if (errorCode(err) === "DUPLICATE_BARCODE") { setMore(true); setErrors({ barcode: errorMessage(err) }); }
+      const code = errorCode(err);
+      if (code === "PLAN_LIMIT_PRODUCTS") {
+        toast.error(errorMessage(err), { action: { label: "Upgrade", onClick: () => { onClose(); void navigate({ to: "/subscription" }); } } });
+      } else if (code === "DUPLICATE_BARCODE") { setMore(true); setErrors({ barcode: errorMessage(err) }); }
       else if (field === "name" || field === "price" || field === "barcode" || field === "costPrice" || field === "stock") setErrors({ [field]: errorMessage(err) });
       else if (field?.startsWith("variants") || errorCode(err) === "DUPLICATE_VARIANT") { setMore(true); setErrors({ variants: errorMessage(err) }); }
       else toast.error(errorMessage(err));

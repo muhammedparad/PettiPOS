@@ -20,6 +20,7 @@ describe("App routing", () => {
     ["/sales", "/sales"],
     ["/customers", "/customers"],
     ["/more", "/more"],
+    ["/subscription", "/subscription"],
     ["/business", "/business"],
     ["/setup", "/setup"],
     ["/install", "/install"],

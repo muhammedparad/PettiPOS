@@ -1,7 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  AlertTriangle,
+  ArrowLeft,
   Award,
   BarChart3,
   Gift,
@@ -17,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { CustomerSegment, LoyaltyCustomer, OfferType } from "@/lib/domain/types";
 import { errorMessage } from "@/lib/errors";
-import { useAccountContext, useMoney, useSession } from "@/lib/hooks/queries";
+import { useAccountContext, useEntitlements, useMoney, useSession } from "@/lib/hooks/queries";
 import { businessService } from "@/lib/services";
 
 export const Route = createFileRoute("/business")({
@@ -34,11 +36,13 @@ export const Route = createFileRoute("/business")({
 function BusinessHub() {
   const { shop } = useSession();
   const { data: ctx } = useAccountContext(true);
+  const entitlements = useEntitlements();
   const fmt = useMoney();
   const qc = useQueryClient();
 
   const [tab, setTab] = useState<"loyalty" | "segments" | "offers" | "analytics">("loyalty");
   const [days, setDays] = useState(30);
+  const [customDays, setCustomDays] = useState("30");
   const [selectedCustomer, setSelectedCustomer] = useState<LoyaltyCustomer | null>(null);
   const [redeemPts, setRedeemPts] = useState("10");
 
@@ -47,10 +51,7 @@ function BusinessHub() {
   const [offerType, setOfferType] = useState<OfferType>("percentage");
   const [offerVal, setOfferVal] = useState("10");
 
-  const isBusiness =
-    !!ctx?.subscription &&
-    ["active", "trial"].includes(ctx.subscription.status) &&
-    (ctx.subscription.plan.slug === "business" || ctx.subscription.plan.limits?.tier === "business");
+  const isBusiness = entitlements.loyalty;
 
   const settingsQ = useQuery({
     queryKey: ["business", "settings", shop?.id],
@@ -97,9 +98,17 @@ function BusinessHub() {
             <p className="text-sm text-slate-600 leading-relaxed">
               Upgrade from <strong>{ctx?.subscription?.plan.name ?? "your current plan"}</strong> to unlock Customer Loyalty & Reward Points, Segmentation, Promotional Offers, and Profit & Inventory Analytics.
             </p>
-            <p className="text-xs text-slate-500">
-              Contact your PettiPOS Super Admin to upgrade your shop subscription to Business.
-            </p>
+            <div className="flex flex-wrap justify-center gap-3 pt-2">
+              <Button asChild className="bg-[#041a0f] hover:bg-[#062d1b] text-white">
+                <Link to="/subscription">View & Upgrade Plan</Link>
+              </Button>
+              <Button asChild variant="outline">
+                <Link to="/sell">
+                  <ArrowLeft className="size-4" />
+                  Back to POS
+                </Link>
+              </Button>
+            </div>
           </div>
         </div>
       </>
@@ -414,26 +423,72 @@ function BusinessHub() {
         {/* TAB 4: SALES & INVENTORY ANALYTICS */}
         {tab === "analytics" && (
           <div className="space-y-6">
-            <div className="flex gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {[7, 30, 90].map((d) => (
-                <Button key={d} size="sm" variant={days === d ? "default" : "outline"} onClick={() => setDays(d)}>
+                <Button
+                  key={d}
+                  size="sm"
+                  variant={days === d ? "default" : "outline"}
+                  onClick={() => {
+                    setDays(d);
+                    setCustomDays(String(d));
+                  }}
+                >
                   Last {d} days
                 </Button>
               ))}
+              <form
+                className="flex items-center gap-1.5 ml-auto"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const parsed = Math.max(1, Math.min(365, Math.round(Number(customDays) || 30)));
+                  setDays(parsed);
+                  setCustomDays(String(parsed));
+                }}
+              >
+                <Input
+                  type="number"
+                  min={1}
+                  max={365}
+                  value={customDays}
+                  onChange={(e) => setCustomDays(e.target.value)}
+                  className="h-9 w-20 text-sm"
+                  aria-label="Custom days range"
+                />
+                <Button type="submit" size="sm" variant="outline">
+                  Apply Days
+                </Button>
+              </form>
             </div>
 
             {analyticsQ.data && (
               <>
+                {(analyticsQ.data.costCoveragePct ?? 0) < 100 && (
+                  <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-950">
+                    <AlertTriangle className="size-4 shrink-0 text-amber-700 mt-0.5" />
+                    <span>
+                      Cost price is configured on{" "}
+                      <strong>
+                        {analyticsQ.data.inventoryInsights.costedProductsCount ?? 0} of{" "}
+                        {analyticsQ.data.inventoryInsights.totalProductsCount ?? 0}
+                      </strong>{" "}
+                      products ({analyticsQ.data.costCoveragePct ?? 0}% revenue costed). Profit & margin reflect recorded product costs only (cost-based estimate, not full accounting profit).
+                    </span>
+                  </div>
+                )}
+
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                   <div className="rounded-2xl border border-border bg-surface p-4">
-                    <p className="text-xs text-muted-foreground">Period Revenue</p>
+                    <p className="text-xs text-muted-foreground">Period Revenue ({days}d)</p>
                     <p className="mt-1 text-2xl font-bold tabular">{fmt(analyticsQ.data.currentRevenue)}</p>
                     <p className="text-xs text-muted-foreground mt-1">Prev: {fmt(analyticsQ.data.previousRevenue)}</p>
                   </div>
                   <div className="rounded-2xl border border-border bg-surface p-4">
-                    <p className="text-xs text-muted-foreground">Estimated Profit</p>
+                    <p className="text-xs text-muted-foreground">Cost-Based Profit</p>
                     <p className="mt-1 text-2xl font-bold tabular text-emerald-700">{fmt(analyticsQ.data.estimatedProfit)}</p>
-                    <p className="text-xs text-muted-foreground mt-1">Margin: {analyticsQ.data.estimatedMarginPct}%</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Margin: {analyticsQ.data.estimatedMarginPct}% · Coverage: {analyticsQ.data.costCoveragePct ?? 0}%
+                    </p>
                   </div>
                   <div className="rounded-2xl border border-border bg-surface p-4">
                     <p className="text-xs text-muted-foreground">Avg Transaction</p>
@@ -447,7 +502,7 @@ function BusinessHub() {
                   </div>
                 </div>
 
-                <div className="grid md:grid-cols-2 gap-6">
+                <div className="grid md:grid-cols-3 gap-6">
                   <div className="rounded-2xl border border-border bg-surface p-5">
                     <h4 className="font-semibold text-sm mb-3 flex items-center gap-2">
                       <TrendingUp className="size-4 text-emerald-700" />
@@ -461,6 +516,19 @@ function BusinessHub() {
                         </div>
                       ))}
                       {!analyticsQ.data.bestSelling.length && <p className="text-xs text-muted-foreground">No sales data in period.</p>}
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl border border-border bg-surface p-5">
+                    <h4 className="font-semibold text-sm mb-3">Category Performance</h4>
+                    <div className="space-y-2 text-sm">
+                      {analyticsQ.data.categoryPerformance.map((c) => (
+                        <div key={c.category} className="flex justify-between">
+                          <span>{c.category}</span>
+                          <span className="tabular font-medium">{c.qty} qty · {fmt(c.revenue)}</span>
+                        </div>
+                      ))}
+                      {!analyticsQ.data.categoryPerformance.length && <p className="text-xs text-muted-foreground">No category sales in period.</p>}
                     </div>
                   </div>
 

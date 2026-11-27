@@ -482,8 +482,14 @@ function Index() {
               ? [1, 2, 3].map((k) => (
                   <div key={k} className="h-80 rounded-3xl border border-slate-200 bg-white animate-pulse p-6" />
                 ))
-              : (plans ?? []).map((plan, idx) => {
-                  const featured = idx === 1;
+              : (plans ?? []).map((plan) => {
+                  const featured = plan.slug === "pro";
+                  const tierLabel =
+                    plan.slug === "starter-free"
+                      ? "Local-only · Max 10 products"
+                      : plan.slug === "business"
+                        ? "Loyalty + Profit Analytics"
+                        : "Cloud Sync & Operations";
                   return (
                     <div
                       key={plan.id}
@@ -494,17 +500,15 @@ function Index() {
                       }`}
                     >
                       <div>
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-2">
                           <h3 className="text-lg font-bold">{plan.name}</h3>
-                          {plan.trialDays > 0 && (
-                            <span
-                              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                                featured ? "bg-[#a3e635] text-[#041a0f]" : "bg-emerald-100 text-emerald-800"
-                              }`}
-                            >
-                              {plan.trialDays}-day trial
-                            </span>
-                          )}
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                              featured ? "bg-[#a3e635] text-[#041a0f]" : "bg-emerald-100 text-emerald-800"
+                            }`}
+                          >
+                            {tierLabel}
+                          </span>
                         </div>
 
                         <p className={`mt-2 text-sm ${featured ? "text-emerald-100/75" : "text-slate-500"}`}>

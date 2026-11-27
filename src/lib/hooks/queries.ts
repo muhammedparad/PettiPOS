@@ -23,9 +23,11 @@ import {
   productService,
   reportService,
   salesService,
+  setServiceRuntimeContext,
   stockService,
   type SessionInfo,
 } from "@/lib/services";
+import { resolveEntitlements } from "@/lib/domain/entitlements";
 import { money } from "@/lib/money";
 
 /** Catalogues up to this size are loaded whole and filtered instantly on the device. */
@@ -96,11 +98,21 @@ export function usePublicPlans() {
 export function useAccountContext(enabled = true) {
   return useQuery({
     queryKey: qk.accountContext,
-    queryFn: platformService.accountContext,
+    queryFn: async () => {
+      const ctx = await platformService.accountContext();
+      setServiceRuntimeContext(ctx?.membership?.shop.id, ctx);
+      return ctx;
+    },
     enabled,
     staleTime: 30_000,
     refetchOnWindowFocus: true,
   });
+}
+
+export function useEntitlements() {
+  const { status } = useSession();
+  const { data: ctx } = useAccountContext(status !== "signedOut" && status !== "loading");
+  return useMemo(() => resolveEntitlements(ctx), [ctx]);
 }
 
 export function useMoney() {

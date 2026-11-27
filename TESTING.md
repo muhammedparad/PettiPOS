@@ -2,12 +2,12 @@
 
 | Suite | Command | What it covers | Last result |
 | --- | --- | --- | --- |
-| Unit | `npm test` | Money math, cart totals, validation, CSV parse/preview, receipt text, PDF structure, QR, offline queue/sync, error mapping, redirects, routing | **41 passed** |
-| Database integration | `TEST_DATABASE_URL=… npm run test:db` | Real PostgreSQL with Supabase-like roles and RLS: isolation, RPC authorization, checkout, concurrency, credit, refunds, receipts, summary, import | **36 passed** (PostgreSQL 16) |
+| Unit | `npm test` | Money math, cart totals, validation, CSV parse/preview, receipt text, PDF structure, QR, offline queue/sync, error mapping, redirects, routing, plan entitlements & IndexedDB Free POS (`entitlements-local.test.ts`) | **53 passed** (4 files) |
+| Database integration | `TEST_DATABASE_URL=… npm run test:db` | Real PostgreSQL with Supabase-like roles and RLS: isolation, RPC authorization, checkout, concurrency, credit, refunds, receipts, summary, import | **36 passed** (PostgreSQL 16; requires `TEST_DATABASE_URL`) |
 | End-to-end (browser) | `BASE=… npm run test:e2e` | The full user journey in Chrome against the real app and real database | **20/20 steps passed** |
 | E2E — email confirmation | `node tests/e2e/confirm-email.mjs` | Sign-up with confirmation ON, blocked sign-in + resend, confirmation link, cart survives reload, no tokens/PII in localStorage | **5/5 passed** |
 | Type check | `npm run typecheck` | Whole project, strict TS | **0 errors** |
-| Build | `npm run build` | Production Worker bundle | **passes** |
+| Build | `npm run build` | Production Worker bundle (`vite build`) | **passes** |
 | Lint | `npm run lint` | ESLint | **0 rule errors**; Prettier formatting differences remain in pre-existing files (see below) |
 | UI regression | see below | Original vs new, pixel diff, 3 sizes | **identical** except intended additions |
 
@@ -20,7 +20,8 @@
   text/number; PDF byte structure and xref offsets; image-PDF fallback for Malayalam/Hindi; local QR;
   offline queue ordering, retry vs conflict, forced resolution, per-user isolation; DB/Auth error
   mapping without leaking internals; open-redirect protection.
-- `app-routing.test.tsx` — every route resolves.
+- `app-routing.test.tsx` — every route resolves (including `/subscription`, `/business`, `/admin`, `/install`).
+- `entitlements-local.test.ts` — `resolveEntitlements` across `free`, `pro`, `business`, `trial`, `expired`, `suspended`, `cancelled`, `pending`; `localPosStore` 10-product cap + 11th rejection (`PLAN_LIMIT_PRODUCTS`), local cash checkout + credit blocking (`PLAN_REQUIRED_PRO`), local refund restock, local daily summary, and migration bundle export.
 
 ## Database integration tests (`tests/db/`)
 Creates a throwaway database, applies `database/test/supabase_stub.sql` (imitates Supabase's

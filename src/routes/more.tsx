@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, BarChart3, ChevronRight, CircleHelp, CloudOff, Info, Languages, Loader2, LogOut, Sparkles, Store, UserRound } from "lucide-react";
+import { ArrowLeft, BarChart3, ChevronRight, CircleHelp, CloudOff, Crown, Info, Languages, Loader2, LogOut, Sparkles, Store, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell, PageHeader } from "@/components/sello/AppShell";
 import { Field } from "@/components/sello/AuthLayout";
@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { CollectMethod, PaymentMethod, Shop } from "@/lib/domain/types";
 import { errorMessage, fieldOf } from "@/lib/errors";
-import { qk, useDailySummary, useMoney, useSession } from "@/lib/hooks/queries";
+import { qk, useDailySummary, useEntitlements, useMoney, useSession } from "@/lib/hooks/queries";
 import { getKV } from "@/lib/offline/kv";
 import { clearShopCache } from "@/lib/offline/catalog-cache";
 import { paymentLabel, receiptNumber } from "@/lib/receipt/document";
@@ -50,11 +50,12 @@ function More() {
   const [confirmOut, setConfirmOut] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const { shop } = useSession();
+  const entitlements = useEntitlements();
   const { pending } = useOffline();
   const { clearCart } = useCart();
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const menu = pending.length ? [offlineItem, ...items] : items;
+  const menu = pending.length && entitlements.cloudSync ? [offlineItem, ...items] : items;
   const title = [offlineItem, ...items].find((i) => i.id === view)?.label ?? "More";
 
   const signOut = async () => {
@@ -81,11 +82,30 @@ function More() {
           <div className="space-y-4 animate-rise">
             <button
               type="button"
-              onClick={() => navigate({ to: "/business" })}
+              onClick={() => navigate({ to: "/subscription" })}
+              className="flex w-full items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-4 text-left hover:bg-secondary/60 transition-colors"
+            >
+              <Crown className="size-5 text-emerald-700" />
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold">Plan & Subscription</p>
+                <p className="text-xs text-muted-foreground">
+                  {entitlements.planName} · {entitlements.storageMode === "local" ? "Local browser storage (max 10 products)" : "Cloud sync active"}
+                </p>
+              </div>
+              <ChevronRight className="size-4 text-muted-foreground" />
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate({ to: entitlements.loyalty ? "/business" : "/subscription" })}
               className="flex w-full items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-4 text-left hover:bg-emerald-100/70 transition-colors"
             >
               <Sparkles className="size-5 text-emerald-700" />
-              <span className="flex-1 font-semibold text-emerald-950">Business & Loyalty</span>
+              <div className="min-w-0 flex-1">
+                <span className="font-semibold text-emerald-950">Business & Loyalty</span>
+                {!entitlements.loyalty && (
+                  <p className="text-xs text-emerald-700">Available on Business plan (₹799/mo)</p>
+                )}
+              </div>
               <ChevronRight className="size-4 text-emerald-700" />
             </button>
             <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">

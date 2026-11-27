@@ -23,6 +23,20 @@ type PgLikeError = {
 /** Translate a PostgREST / Postgres error into an AppError without leaking internals. */
 export function mapDbError(e: PgLikeError): AppError {
   const message = e.message ?? "";
+  for (const planCode of [
+    "FREE_LOCAL_ONLY",
+    "PLAN_LIMIT_PRODUCTS",
+    "PLAN_LIMIT_SALES",
+    "PLAN_REQUIRED_PRO",
+    "PLAN_REQUIRED_BUSINESS",
+    "SUBSCRIPTION_BLOCKED",
+    "SUBSCRIPTION_EXPIRED",
+  ] as const) {
+    if (message.startsWith(planCode)) {
+      const detail = message.slice(planCode.length).replace(/^:\s*/, "").trim();
+      return new AppError(planCode, detail || undefined);
+    }
+  }
   if (e.code === "P0001" && KNOWN.has(message)) {
     let details: ErrorDetails | undefined;
     try {

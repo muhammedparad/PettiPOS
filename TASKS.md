@@ -74,14 +74,18 @@
 - [x] UI regression at mobile/tablet/desktop [visual]
 - [x] Type check, build, unit, db, e2e green
 
+## Phase 14 — PettiPOS Rebrand, SaaS Plans, Local Free Mode & Business Suite
+- [x] Public marketing website (`/`), real dynamic plans (`starter-free`, `pro`, `business`), `/signup`, `/signin`, `/pending`, `/account-status`, `/setup`, `/install` PWA
+- [x] Super Admin console (`/admin`) for account approvals, subscription status overrides, plan pricing, and audit logs
+- [x] Centralized client/server entitlement resolver (`src/lib/domain/entitlements.ts`) & error mapping (`FREE_LOCAL_ONLY`, `PLAN_LIMIT_PRODUCTS`, `PLAN_REQUIRED_PRO`, `PLAN_REQUIRED_BUSINESS`)
+- [x] Free plan (`₹0`): local-only IndexedDB operational POS (`localPosStore`), 10-product limit, local billing/refunds, local storage banner, zero cloud operational sync
+- [x] Pro plan (`₹499/month`): cloud storage & backup, stock alerts, credit tracking, CSV import/export, digital receipts, standard reports
+- [x] Business plan (`₹799/month`): `/business` hub with loyalty earn/redeem/refund-reversal, phone loyalty lookup on checkout, segmentation, promotional offers, and cost-honest profit & inventory analytics
+- [x] Subscription management & Free → Cloud idempotent migration UI (`/subscription`)
+
 ## Not done / follow-ups
-- [ ] Run the E2E journey against a real Supabase test project (only verified against a local
-      Supabase-API shim on real Postgres — see `TESTING.md`)
-- [ ] Apply the SQL to the production Supabase project and deploy (requires your accounts)
-- [ ] Camera barcode scanning on browsers without `BarcodeDetector` (iOS Safari, Firefox) — manual
-      and USB entry work there; a JS decoder library would be needed
-- [ ] Staff invitations and role permissions UI
+- [ ] Configure automated payment gateway webhook integration for self-serve instant billing renewal (currently paid switches without gateway move cleanly to `pending` verification)
+- [ ] Apply automated scheduled Supabase DB tests against live project before production cutover
+- [ ] Camera barcode scanning on browsers without `BarcodeDetector` (iOS Safari, Firefox) — manual and USB entry work there
 - [ ] Interface translations for Malayalam/Hindi (setting is stored only)
-- [ ] Installable PWA / cold-start offline (service worker)
 - [ ] Edge rate limiting rules (Cloudflare) for server functions and receipt pages
-- [ ] Performance test with large catalogues and long sales histories

@@ -33,6 +33,7 @@ Transport failures become `NETWORK`.
 | `IMPORT_INVALID` | CSV rejected; `details.errors = [{ row, message }]` |
 | `AUTH_INVALID_CREDENTIALS`, `AUTH_EMAIL_NOT_CONFIRMED`, `AUTH_USER_EXISTS`, `AUTH_WEAK_PASSWORD`, `AUTH_LINK_INVALID` | Auth |
 | `RATE_LIMITED`, `CONFIG_MISSING`, `NETWORK`, `SERVER_ERROR` | Infrastructure |
+| `FREE_LOCAL_ONLY`, `PLAN_LIMIT_PRODUCTS`, `PLAN_LIMIT_SALES`, `PLAN_REQUIRED_PRO`, `PLAN_REQUIRED_BUSINESS`, `SUBSCRIPTION_BLOCKED`, `SUBSCRIPTION_EXPIRED` | Plan entitlements & storage isolation |
 
 ## Server functions
 
@@ -96,16 +97,43 @@ Notes on checkout: the client cannot send prices or totals (unknown keys are dro
 validation). `expectedTotal` lets the server reject a cart whose prices changed. Re-sending the same
 `localTransactionId` returns the original sale with `duplicate: true`.
 
+### Platform & SaaS — `src/lib/api/platform.functions.ts`
+| Function | Input | Output |
+| --- | --- | --- |
+| `getPublicPlansFn` (public) | — | `Plan[]` |
+| `getAccountContextFn` | — | `AccountContext \| null` |
+| `registerAccountIntentFn` | `{ planSlug?, fullName? }` | `{ approvalStatus, selectedPlanId? }` |
+| `activateInitialSubscriptionFn` | `{ shopId }` | `{ planSlug, status }` |
+| `requestPlanTransitionFn` | `{ shopId, targetPlanSlug }` | `{ planSlug, status, trialEndsAt? }` |
+| `migrateLocalDataToCloudFn` | `{ shopId, products[], customers[] }` | `{ migratedProducts, migratedCustomers }` |
+| `adminListRegistrationsFn` / `adminReviewUserFn` / `adminListPlansFn` / `adminUpsertPlanFn` / `adminListSubscriptionsFn` / `adminUpdateSubscriptionFn` / `adminListAuditLogsFn` | Super Admin operations | Platform admin records |
+
+### Business Suite — `src/lib/api/business.functions.ts`
+| Function | Input | Output |
+| --- | --- | --- |
+| `getLoyaltySettingsFn` / `upsertLoyaltySettingsFn` | Loyalty config fields | `LoyaltySettings` |
+| `listLoyaltyCustomersFn` / `getCustomerLoyaltyDetailFn` | `{ customerId }` | `LoyaltyCustomer[]` / `LoyaltyCustomerDetail` |
+| `redeemCustomerPointsFn` | `{ customerId, points, note? }` | `{ balanceAfter, discountValue }` |
+| `listPromotionalOffersFn` / `upsertPromotionalOfferFn` | Offer payload | `PromotionalOffer[]` / `PromotionalOffer` |
+| `getBusinessAnalyticsFn` | `{ days? }` | `BusinessAnalytics` (incl. `costCoveragePct`, `categoryPerformance`) |
+
 ## Database RPCs
 
 Listed with semantics in `DATABASE.md` → Functions. Callable only by `authenticated` (except
-`get_public_receipt`, also `anon`). Errors: SQLSTATE `P0001`, message = error code, hint = user
+`get_public_receipt` and `get_public_plans`, also `anon`). Errors: SQLSTATE `P0001`, message = error code, hint = user
 message, detail = JSON.
 
 ## Public HTTP routes
 
 | Route | Purpose |
 | --- | --- |
+| `/` | Public PettiPOS landing website (or persistent Launch Intro → POS when authenticated) |
+| `/signup`, `/signin` | SaaS registration & authentication |
+| `/pending`, `/account-status` | Registration approval & subscription status screens |
+| `/install` | PWA installation guide |
+| `/subscription` | Protected plan management & Free → Cloud migration screen |
+| `/business` | Protected Business-plan Loyalty, Segmentation, Offers & Analytics hub |
+| `/admin` | Protected Super Admin platform dashboard |
 | `/r/<token>` | Public receipt (SSR, `noindex`, `no-referrer`) |
 | `/auth/callback` | Email link landing (`code` or `token_hash` + `type`, `next`) |
 | `/reset-password` | Choose a new password after a recovery link |

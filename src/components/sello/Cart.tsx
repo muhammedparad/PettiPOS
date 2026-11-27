@@ -1,16 +1,17 @@
 import { useRef, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowLeft, Award, Banknote, CreditCard, HandCoins, Loader2, Minus, Phone, Plus, ShoppingBag, Smartphone, StickyNote, Trash2, UserPlus, UserRound, X } from "lucide-react";
+import { ArrowLeft, Award, Banknote, CreditCard, HandCoins, Loader2, Minus, Phone, Plus, ShoppingBag, Smartphone, Sparkles, StickyNote, Trash2, UserPlus, UserRound, X } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { PaymentMethod, Sale } from "@/lib/domain/types";
 import { AppError, errorCode, errorMessage } from "@/lib/errors";
-import { invalidateAfterSale, invalidateCatalog, invalidateCustomers, useCustomers, useMoney, useSession } from "@/lib/hooks/queries";
+import { invalidateAfterSale, invalidateCatalog, invalidateCustomers, useCustomers, useEntitlements, useMoney, useSession } from "@/lib/hooks/queries";
 import { useDebounced } from "@/lib/hooks/use-debounced";
 import { amountChars, formatQty, lineTotal, parseAmount } from "@/lib/money";
 import { paymentLabel } from "@/lib/receipt/document";
-import { checkoutService, customerService, type CheckoutInput } from "@/lib/services";
+import { businessService, checkoutService, customerService, type CheckoutInput } from "@/lib/services";
 import { useCart } from "@/lib/state/cart";
 import { useOffline } from "@/lib/state/offline";
 import { cn } from "@/lib/utils";
@@ -19,6 +20,8 @@ const payIcons = { cash: Banknote, upi: Smartphone, card: CreditCard, credit: Ha
 
 export function CartPanel({ onClose, onComplete }: { onClose?: () => void; onComplete: (s: Sale) => void }) {
   const { shop } = useSession();
+  const entitlements = useEntitlements();
+  const navigate = useNavigate();
   const qc = useQueryClient();
   const offline = useOffline();
   const { lines: cart, discount, setQty, clearCart, setDiscount, customer, setCustomer: setCartCustomer, note, setNote, totals: t, transactionId } = useCart();
@@ -38,6 +41,13 @@ export function CartPanel({ onClose, onComplete }: { onClose?: () => void; onCom
   const inFlight = useRef(false);
   const debouncedCust = useDebounced(custQuery.trim(), 200);
   const customersQ = useCustomers(debouncedCust);
+  const offersQ = useQuery({
+    queryKey: ["business", "offers", "checkout"],
+    queryFn: () => businessService.offers(),
+    enabled: entitlements.promotions,
+    staleTime: 60_000,
+  });
+  const activeOffers = (offersQ.data ?? []).filter((o) => o.isActive);
   const cartCustomerId = customer?.id;
   const unavailable = cart.filter((l) => l.unavailable);
 
@@ -134,7 +144,7 @@ export function CartPanel({ onClose, onComplete }: { onClose?: () => void; onCom
       expectedTotal: t.total,
     };
     try {
-      if (!offline.online) throw new AppError("NETWORK");
+      if (!offline.online && entitlements.storageMode !== "local") throw new AppError("NETWORK");
       finish(await checkoutService.checkout(payload));
     } catch (e) {
       const code = errorCode(e);
@@ -258,10 +268,20 @@ export function CartPanel({ onClose, onComplete }: { onClose?: () => void; onCom
             <div className="grid grid-cols-2 gap-2">
               {(Object.keys(payIcons) as PaymentMethod[]).map((p) => {
                 const I = payIcons[p]; const on = pay === p;
+                const locked = p === "credit" && !entitlements.customerCredit;
                 return (
-                  <button key={p} type="button" onClick={() => setPay(p)} aria-pressed={on} disabled={processing}
-                    className={cn("press flex h-16 items-center gap-3 rounded-xl border bg-surface px-4 text-left font-medium", on ? "border-primary bg-accent text-accent-foreground ring-1 ring-primary" : "border-border hover:border-muted-foreground/40")}>
-                    <I className="size-5" />{paymentLabel[p]}
+                  <button key={p} type="button" onClick={() => {
+                    if (locked) {
+                      toast.info("Customer credit tracking is available on Pro & Business plans.", {
+                        action: { label: "Upgrade", onClick: () => void navigate({ to: "/subscription" }) },
+                      });
+                      return;
+                    }
+                    setPay(p);
+                  }} aria-pressed={on} disabled={processing}
+                    className={cn("press flex h-16 items-center gap-3 rounded-xl border bg-surface px-4 text-left font-medium", on ? "border-primary bg-accent text-accent-foreground ring-1 ring-primary" : "border-border hover:border-muted-foreground/40", locked && "opacity-60")}>
+                    <I className="size-5" />
+                    <span className="truncate">{paymentLabel[p]}{locked ? " (Pro)" : ""}</span>
                   </button>
                 );
               })}
@@ -339,9 +359,36 @@ export function CartPanel({ onClose, onComplete }: { onClose?: () => void; onCom
         </div>
 
         {section === "discount" && (
-          <div className="flex gap-2 animate-rise">
-            <Input autoFocus inputMode="decimal" placeholder="Discount amount" value={discount || ""} onChange={(e) => setDiscount(parseAmount(amountChars(e.target.value)) ?? 0)} />
-            {[5, 10].map((pc) => <Button key={pc} variant="outline" className="h-11" onClick={() => setDiscount(Math.round((t.subtotal * pc) / 100))}>{pc}%</Button>)}
+          <div className="space-y-2 animate-rise">
+            <div className="flex gap-2">
+              <Input autoFocus inputMode="decimal" placeholder="Discount amount" value={discount || ""} onChange={(e) => setDiscount(parseAmount(amountChars(e.target.value)) ?? 0)} />
+              {[5, 10].map((pc) => <Button key={pc} variant="outline" className="h-11" onClick={() => setDiscount(Math.round((t.subtotal * pc) / 100))}>{pc}%</Button>)}
+            </div>
+            {entitlements.promotions && activeOffers.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {activeOffers.map((o) => {
+                  const minOk = !o.minPurchaseAmount || t.subtotal >= o.minPurchaseAmount;
+                  const amt = o.offerType === "percentage" ? Math.round((t.subtotal * o.discountValue) / 100) : o.discountValue;
+                  return (
+                    <Button
+                      key={o.id}
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={!minOk}
+                      className="h-7 gap-1 text-xs"
+                      onClick={() => {
+                        setDiscount(amt);
+                        toast.success(`Applied ${o.name}`);
+                      }}
+                    >
+                      <Sparkles className="size-3 text-emerald-700" />
+                      {o.name} ({o.offerType === "percentage" ? `${o.discountValue}%` : m(o.discountValue)})
+                    </Button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
         {section === "note" && <Input autoFocus className="animate-rise" placeholder="Add a note for this sale" value={note} onChange={(e) => setNote(e.target.value)} />}
@@ -375,7 +422,7 @@ export function CartPanel({ onClose, onComplete }: { onClose?: () => void; onCom
           {t.discount > 0 && <div className="flex justify-between text-muted-foreground"><span>Discount</span><span>−{m(t.discount)}</span></div>}
           <div className="flex items-baseline justify-between pt-1"><span className="font-medium">Total</span><span className="text-2xl font-bold tracking-tight">{m(t.total)}</span></div>
         </div>
-        <Button size="xl" className="w-full" onClick={() => { if (unavailable.length) { toast.error("Remove items that are no longer available first."); return; } setSection(null); setLoyaltyNotFound(false); setStep(customer ? "checkout" : "loyalty"); }}>Checkout</Button>
+        <Button size="xl" className="w-full" onClick={() => { if (unavailable.length) { toast.error("Remove items that are no longer available first."); return; } setSection(null); setLoyaltyNotFound(false); setStep(customer || !entitlements.loyalty ? "checkout" : "loyalty"); }}>Checkout</Button>
       </div>
     </div>
   );

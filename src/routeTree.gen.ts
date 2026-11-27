@@ -24,6 +24,7 @@ import { Route as SellRouteImport } from './routes/sell'
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as SigninRouteImport } from './routes/signin'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as SubscriptionRouteImport } from './routes/subscription'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as RTokenRouteImport } from './routes/r.$token'
 
@@ -102,6 +103,11 @@ const SignupRoute = SignupRouteImport.update({
   path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SubscriptionRoute = SubscriptionRouteImport.update({
+  id: '/subscription',
+  path: '/subscription',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
   id: '/auth/callback',
   path: '/auth/callback',
@@ -129,6 +135,7 @@ export interface FileRoutesByFullPath {
   '/setup': typeof SetupRoute
   '/signin': typeof SigninRoute
   '/signup': typeof SignupRoute
+  '/subscription': typeof SubscriptionRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/r/$token': typeof RTokenRoute
 }
@@ -148,6 +155,7 @@ export interface FileRoutesByTo {
   '/setup': typeof SetupRoute
   '/signin': typeof SigninRoute
   '/signup': typeof SignupRoute
+  '/subscription': typeof SubscriptionRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/r/$token': typeof RTokenRoute
 }
@@ -168,6 +176,7 @@ export interface FileRoutesById {
   '/setup': typeof SetupRoute
   '/signin': typeof SigninRoute
   '/signup': typeof SignupRoute
+  '/subscription': typeof SubscriptionRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/r/$token': typeof RTokenRoute
 }
@@ -189,6 +198,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/signin'
     | '/signup'
+    | '/subscription'
     | '/auth/callback'
     | '/r/$token'
   fileRoutesByTo: FileRoutesByTo
@@ -208,6 +218,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/signin'
     | '/signup'
+    | '/subscription'
     | '/auth/callback'
     | '/r/$token'
   id:
@@ -227,6 +238,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/signin'
     | '/signup'
+    | '/subscription'
     | '/auth/callback'
     | '/r/$token'
   fileRoutesById: FileRoutesById
@@ -247,6 +259,7 @@ export interface RootRouteChildren {
   SetupRoute: typeof SetupRoute
   SigninRoute: typeof SigninRoute
   SignupRoute: typeof SignupRoute
+  SubscriptionRoute: typeof SubscriptionRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   RTokenRoute: typeof RTokenRoute
 }
@@ -358,6 +371,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/subscription': {
+      id: '/subscription'
+      path: '/subscription'
+      fullPath: '/subscription'
+      preLoaderRoute: typeof SubscriptionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth/callback': {
       id: '/auth/callback'
       path: '/auth/callback'
@@ -391,6 +411,7 @@ const rootRouteChildren: RootRouteChildren = {
   SetupRoute: SetupRoute,
   SigninRoute: SigninRoute,
   SignupRoute: SignupRoute,
+  SubscriptionRoute: SubscriptionRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   RTokenRoute: RTokenRoute,
 }

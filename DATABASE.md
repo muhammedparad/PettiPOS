@@ -83,3 +83,27 @@ recorded in the audit log.
 See `SECURITY.md`. Summary: members read their shop's rows; members may insert/update/delete
 categories and insert/update customers (column-restricted); every other write is RPC-only; owners
 read audit logs; anon reads nothing.
+
+## SaaS Platform, Entitlements & Business Schema (`004` – `006`)
+
+Added in `database/004_saas_platform.sql`, `database/005_business_loyalty_analytics.sql`, and
+`database/006_plan_entitlements_and_offers.sql`:
+
+| Table | Purpose | Notable constraints |
+| --- | --- | --- |
+| `plans` | Public/active pricing plans (`starter-free`, `pro`, `business`) | JSON `limits` (`tier`, `storage_mode`, `max_products`, `max_monthly_sales`, `max_staff`) |
+| `account_profiles` | User registration & approval status (`pending`, `approved`, `rejected`, `suspended`) | Linked 1:1 to `auth.users`; `is_super_admin` flag |
+| `shop_subscriptions` | Per-shop active plan & status (`free`, `trial`, `pending`, `active`, `expired`, `cancelled`, `suspended`) | Unique `shop_id` |
+| `subscription_history` | Immutable audit trail of plan & status transitions | Captures `from_plan_id`, `to_plan_id`, `from_status`, `to_status`, `changed_by` |
+| `platform_audit_logs` | Super Admin & subscription transition audit log | Super Admin read-only |
+| `loyalty_settings` | Business-plan per-shop loyalty rules & segment thresholds | PK `shop_id`; `earn_amount_per_point`, `point_value_amount`, `min_redeem_points` |
+| `customer_loyalty` | Customer point balances & cumulative totals per shop | Composite PK `(customer_id, shop_id)` |
+| `loyalty_transactions` | Immutable points ledger (`earn`, `redeem`, `refund_reverse`, `adjust`) | Negative/positive `points`; optional `sale_id` |
+| `promotional_offers` | Business-plan offers (`percentage`, `fixed`, `min_purchase`, `product`, `loyalty_reward`) | Active toggle, optional min purchase & product target |
+
+### Plan Storage & Entitlement Guards (`006_plan_entitlements_and_offers.sql`)
+- `public.get_shop_plan_tier(p_shop_id)` resolves effective plan tier (`free` / `pro` / `business`) with blocked/expired/pending falling back safely.
+- `trg_guard_free_products`, `trg_guard_free_categories`, `trg_guard_free_customers`, and `trg_guard_free_sales` block cloud operational writes for `free` shops with SQL error `FREE_LOCAL_ONLY`.
+- `public.request_plan_transition(p_shop_id, p_target_plan_slug)` handles Free/Pro/Business transitions safely without falsely activating unverified paid subscriptions.
+- `public.migrate_local_data_to_cloud(p_shop_id, p_products, p_customers)` performs idempotent Free → Cloud migration once Pro/Business is active/trial.
+- `public.get_business_analytics(p_shop_id, p_days)` computes real cost-based profit only over items with recorded `products.cost_price`, returning `costCoveragePct`, `costedProductsCount`, `totalProductsCount`, and `categoryPerformance`.

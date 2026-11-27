@@ -214,9 +214,11 @@ export type SubscriptionStatus =
   | "cancelled"
   | "suspended";
 export type BillingCycle = "free" | "monthly" | "yearly";
+export type PlanTier = "free" | "pro" | "business";
 
 export type PlanLimits = {
-  tier?: string | undefined;
+  tier?: PlanTier | string | undefined;
+  storage_mode?: "local" | "cloud" | undefined;
   max_products?: number | undefined;
   max_monthly_sales?: number | undefined;
   max_staff?: number | undefined;
@@ -365,10 +367,16 @@ export type BusinessAnalytics = {
   avgTransactionValue: number;
   estimatedProfit: number;
   estimatedMarginPct: number;
+  costCoveragePct?: number | undefined;
   bestSelling: { name: string; qty: number; revenue: number }[];
   slowMoving: { id: string; name: string; stock?: number | undefined; soldQty: number }[];
   categoryPerformance: { category: string; revenue: number; qty: number }[];
-  inventoryInsights: { totalStockValue: number; lowStockCount: number };
+  inventoryInsights: {
+    totalStockValue: number;
+    lowStockCount: number;
+    costedProductsCount?: number | undefined;
+    totalProductsCount?: number | undefined;
+  };
 };
 
 // ---------------------------------------------------------------------------

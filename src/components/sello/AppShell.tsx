@@ -1,9 +1,9 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { ScanLine, Package, Receipt, Users, Menu, WifiOff } from "lucide-react";
+import { ScanLine, Package, Receipt, Users, Menu, WifiOff, HardDriveDownload } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/errors";
-import { useAccountContext, useSession } from "@/lib/hooks/queries";
+import { useAccountContext, useEntitlements, useSession } from "@/lib/hooks/queries";
 import { useOffline } from "@/lib/state/offline";
 import { cn } from "@/lib/utils";
 import { LaunchIntroGate } from "./LaunchIntro";
@@ -20,6 +20,7 @@ const nav = [
 export function AppShell({ children }: { children: ReactNode }) {
   const { status, user, shop, error, refetch } = useSession();
   const { data: accountCtx } = useAccountContext(status !== "signedOut" && status !== "loading");
+  const entitlements = useEntitlements();
   const { online, pending } = useOffline();
   const navigate = useNavigate();
   const path = useRouterState({ select: (s) => s.location.pathname });
@@ -41,13 +42,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         return;
       }
       const subStatus = accountCtx.subscription?.status;
-      if (subStatus === "expired" || subStatus === "suspended" || subStatus === "cancelled") {
+      if ((subStatus === "expired" || subStatus === "suspended" || subStatus === "cancelled") && path !== "/subscription") {
         navigate({ to: "/account-status" });
         return;
       }
     }
     if (status === "needsShop") navigate({ to: "/setup" });
-  }, [status, accountCtx, navigate]);
+  }, [status, accountCtx, navigate, path]);
 
   if (status === "error" && !user) {
     return (
@@ -87,9 +88,16 @@ export function AppShell({ children }: { children: ReactNode }) {
           })}
         </nav>
         <div className="hidden border-t border-border p-4 lg:block">
-          <p className="truncate text-sm font-semibold">{shop.name}</p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="truncate text-sm font-semibold">{shop.name}</p>
+            <Link to="/subscription" className="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-semibold text-foreground hover:bg-accent">
+              {entitlements.planName}
+            </Link>
+          </div>
           <p className="truncate text-xs text-muted-foreground">{user.email}</p>
-          {(!online || waiting > 0) && (
+          {entitlements.storageMode === "local" ? (
+            <p className="mt-1 truncate text-xs text-amber-700">Local device storage</p>
+          ) : (!online || waiting > 0) && (
             <p className="truncate text-xs text-muted-foreground">
               {[!online && "Offline", waiting > 0 && `${waiting} sale${waiting > 1 ? "s" : ""} waiting to sync`].filter(Boolean).join(" · ")}
             </p>
@@ -97,7 +105,20 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <main className="flex min-w-0 flex-1 flex-col pb-16 md:pb-0">{children}</main>
+      <main className="flex min-w-0 flex-1 flex-col pb-16 md:pb-0">
+        {entitlements.storageMode === "local" && path !== "/subscription" && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 bg-amber-50/90 px-4 py-2 text-xs text-amber-950 print:hidden md:px-8">
+            <span className="flex items-center gap-2 font-medium">
+              <HardDriveDownload className="size-3.5 shrink-0 text-amber-700" />
+              Free plan uses local browser storage only (max 10 products, no cloud backup). Clearing browser data deletes records.
+            </span>
+            <Link to="/subscription" className="font-semibold text-emerald-800 underline underline-offset-2 hover:text-emerald-950">
+              Upgrade to Cloud
+            </Link>
+          </div>
+        )}
+        {children}
+      </main>
 
       {/* Mobile bottom nav */}
       <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur print:hidden md:hidden">

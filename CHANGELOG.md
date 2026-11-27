@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0 — PettiPOS SaaS Plans, Local Free Mode & Business Suite (2026-11-27)
+
+### Added
+- `database/004_saas_platform.sql`, `005_business_loyalty_analytics.sql`, `006_plan_entitlements_and_offers.sql`: multi-plan SaaS platform (`starter-free`, `pro`, `business`), Super Admin approval & audit logs, Business loyalty points ledger/rules/offers/analytics (`costCoveragePct`), database-enforced `FREE_LOCAL_ONLY` write triggers (`trg_guard_free_*`), `request_plan_transition`, and idempotent `migrate_local_data_to_cloud`.
+- Centralized plan entitlement engine (`src/lib/domain/entitlements.ts`) & dedicated error codes (`FREE_LOCAL_ONLY`, `PLAN_LIMIT_PRODUCTS`, `PLAN_REQUIRED_PRO`, `PLAN_REQUIRED_BUSINESS`, `SUBSCRIPTION_BLOCKED`, `SUBSCRIPTION_EXPIRED`).
+- Local-only IndexedDB operational POS (`src/lib/local-pos/store.ts`) for Free plan (`₹0`): max 10 products, local billing/refunds/daily summary, local credit blocking, zero cloud operational sync, and device-storage warning strip in `AppShell`.
+- Subscription, upgrade/downgrade & Free → Cloud migration screen (`/subscription`), Business & Loyalty Hub (`/business` with checkout phone lookup, active offers, segmentation & cost-honest profit/inventory analytics), Super Admin portal (`/admin`), and public marketing website (`/`).
+- PWA manifest + service worker (`manifest.webmanifest`, `sw.js`, `/install`) and persistent PettiPOS Launch Intro animation.
+- Unit tests (`src/test/entitlements-local.test.ts` + `src/test/app-routing.test.tsx`): **53 unit tests passing**, `tsc --noEmit` 0 errors, `vite build` passes.
+
 ## 1.1.0 — Local mode (2026-11-26)
 
 ### Added

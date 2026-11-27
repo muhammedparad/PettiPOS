@@ -84,6 +84,16 @@ function AccountStatusPage() {
         </div>
 
         <div className="flex flex-col gap-2.5">
+          {isExpired && (
+            <Button
+              type="button"
+              size="xl"
+              onClick={() => navigate({ to: "/subscription" })}
+              className="w-full h-12 rounded-xl bg-[#a3e635] hover:bg-[#bef264] text-[#041a0f] font-semibold"
+            >
+              Manage or Renew Subscription
+            </Button>
+          )}
           <Button
             type="button"
             size="xl"

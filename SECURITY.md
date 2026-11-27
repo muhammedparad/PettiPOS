@@ -82,7 +82,15 @@ tokens in storage, cross-shop isolation in the UI, and redirects for signed-out 
 
 ## Known risks / follow-ups
 
-- Staff roles exist in the schema but there is no invitation UI yet; all members can sell and edit
-  products; only owners change settings and read audit logs.
-- Offline "Sync anyway" lets a member record a sale despite stock/price conflicts (audited).
+- Staff roles exist in the schema, while the current SaaS workflow enforces a single-owner account per shop (no team/staff invitation UI).
+- Offline "Sync anyway" lets a member record a sale despite stock/price conflicts (audited) on cloud plans (`pro`/`business`).
 - The public receipt page is server-rendered with the anon key; keep RLS and grants as shipped.
+
+## Plan Entitlements & SaaS Access Controls
+
+- **Public vs Protected routes**: `/` (landing), `/signin`, `/signup`, `/pending`, `/account-status`, `/install`, `/r/$token` are separated from protected POS routes wrapped by `AppShell`.
+- **Plan-Tier Enforcement**:
+  - `starter-free` operational data (products, categories, customers, sales) stays strictly in browser IndexedDB (`localPosStore`); cloud Postgres `BEFORE INSERT OR UPDATE` triggers (`trg_guard_free_*`) reject cloud operational writes with `FREE_LOCAL_ONLY`.
+  - `pro` unlocks cloud Postgres storage, inventory alerts, credit tracking, CSV import/export, and standard reports while blocking Business RPCs.
+  - `business` unlocks loyalty rules/ledger triggers, customer segmentation, promotional offers, and cost-honest business analytics.
+  - Unapproved (`pending`/`rejected`/`suspended`) and expired subscriptions cannot bypass server guards or UI gates; paid upgrades requiring verification move to `pending` status until verified.
