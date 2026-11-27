@@ -34,7 +34,7 @@ export function AuthLayout({
       {/* ===================================================================
           MOBILE HEADER (< 768px): Deep green header + taller organic wave
       =================================================================== */}
-      <header className="relative md:hidden w-full bg-[#041d11] pt-14 pb-24 px-6 flex flex-col items-center justify-center text-center overflow-hidden shrink-0">
+      <header className="relative md:hidden w-full bg-[#041d11] pt-16 pb-32 px-6 flex flex-col items-center justify-center text-center overflow-hidden shrink-0">
         {/* Subtle restrained ambient glow */}
         <div className="absolute -top-12 right-0 w-56 h-56 rounded-full bg-emerald-500/15 blur-2xl pointer-events-none" />
         <div className="absolute bottom-6 -left-10 w-48 h-48 rounded-full bg-lime-400/10 blur-2xl pointer-events-none" />
@@ -62,7 +62,7 @@ export function AuthLayout({
           <svg
             viewBox="0 0 1440 140"
             preserveAspectRatio="none"
-            className="w-full h-16 text-white"
+            className="w-full h-20 text-white"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
           >
@@ -171,7 +171,7 @@ export function AuthLayout({
       {/* ===================================================================
           FORM SECTION (Clean white card on Mobile, Tablet & Desktop)
       =================================================================== */}
-      <main className="relative md:col-span-7 lg:col-span-6 flex-1 flex flex-col items-center justify-start pt-5 pb-10 md:justify-center md:py-8 px-6 sm:px-10 lg:px-16 bg-white">
+      <main className="relative md:col-span-7 lg:col-span-6 flex-1 flex flex-col items-center justify-start pt-3 pb-10 md:justify-center md:py-8 px-6 sm:px-10 lg:px-16 bg-white">
         <div className="w-full max-w-[360px] animate-rise">
           <div className="text-left mb-7">
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
