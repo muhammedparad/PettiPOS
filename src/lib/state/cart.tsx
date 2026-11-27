@@ -17,15 +17,18 @@ import { newId } from "@/lib/id";
 // for the lines/discount/note only, across reloads (localStorage, non-sensitive). The
 // selected customer is kept in memory only.
 
-type Persisted = { lines: CartLine[]; discount: number; note: string };
+type Persisted = { lines: CartLine[]; recentKeys: string[]; discount: number; note: string };
 type CartSnapshot = {
   lines: CartLine[];
+  recentKeys?: string[];
   discount: number;
   note: string;
   customer?: SaleCustomer | undefined;
 };
 type Ctx = {
   lines: (CartLine & { unavailable: boolean })[];
+  /** Up to 2 most recently added/scanned distinct products, newest first. */
+  recentLines: (CartLine & { unavailable: boolean })[];
   discount: number;
   note: string;
   customer: SaleCustomer | undefined;
@@ -50,7 +53,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const { shop } = useSession();
   const { byId, complete } = useCatalog();
   const shopId = shop?.id;
-  const [state, setState] = useState<Persisted>({ lines: [], discount: 0, note: "" });
+  const [state, setState] = useState<Persisted>({
+    lines: [],
+    recentKeys: [],
+    discount: 0,
+    note: "",
+  });
   const [customer, setCustomer] = useState<SaleCustomer | undefined>(undefined);
   const [transactionId, setTransactionId] = useState(() => newId());
   const loadedFor = useRef<string | null>(null);
@@ -65,13 +73,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
         parsed && Array.isArray(parsed.lines)
           ? {
               lines: parsed.lines,
+              recentKeys: Array.isArray(parsed.recentKeys) ? parsed.recentKeys : [],
               discount: Number(parsed.discount) || 0,
               note: String(parsed.note ?? ""),
             }
-          : { lines: [], discount: 0, note: "" },
+          : { lines: [], recentKeys: [], discount: 0, note: "" },
       );
     } catch {
-      setState({ lines: [], discount: 0, note: "" });
+      setState({ lines: [], recentKeys: [], discount: 0, note: "" });
     }
     setCustomer(undefined);
   }, [shopId]);
@@ -105,7 +114,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
               price: unitPrice(p, v),
             },
           ];
-      return { ...s, lines };
+      const baseRecent = s.recentKeys ?? s.lines.map((l) => l.key).reverse();
+      const recentKeys = [key, ...baseRecent.filter((k) => k !== key)];
+      return { ...s, lines, recentKeys };
     });
   }, []);
 
@@ -116,23 +127,26 @@ export function CartProvider({ children }: { children: ReactNode }) {
         qty <= 0
           ? s.lines.filter((l) => l.key !== key)
           : s.lines.map((l) => (l.key === key ? { ...l, qty } : l)),
+      recentKeys: qty <= 0 ? s.recentKeys.filter((k) => k !== key) : s.recentKeys,
     }));
   }, []);
 
   const restoreLine = useCallback((line: CartLine) => {
     setState((s) => {
       const existing = s.lines.find((l) => l.key === line.key);
+      const baseRecent = s.recentKeys ?? s.lines.map((l) => l.key).reverse();
       return {
         ...s,
         lines: existing
           ? s.lines.map((l) => (l.key === line.key ? { ...l, qty: l.qty + line.qty } : l))
           : [...s.lines, line],
+        recentKeys: [line.key, ...baseRecent.filter((k) => k !== line.key)],
       };
     });
   }, []);
 
   const clearCart = useCallback(() => {
-    setState({ lines: [], discount: 0, note: "" });
+    setState({ lines: [], recentKeys: [], discount: 0, note: "" });
     setCustomer(undefined);
     setTransactionId(newId());
   }, []);
@@ -140,6 +154,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const restoreSnapshot = useCallback((snapshot: CartSnapshot) => {
     setState({
       lines: snapshot.lines,
+      recentKeys: snapshot.recentKeys ?? snapshot.lines.map((l) => l.key).reverse(),
       discount: snapshot.discount,
       note: snapshot.note,
     });
@@ -149,12 +164,24 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<Ctx>(() => {
     const lines = refreshLines(state.lines, complete ? byId : null);
+    const byKey = new Map(lines.map((l) => [l.key, l]));
+    const orderedKeys = [...(state.recentKeys ?? []), ...[...lines].reverse().map((l) => l.key)];
+    const recentLines: (CartLine & { unavailable: boolean })[] = [];
+    const seenProducts = new Set<string>();
+    for (const key of orderedKeys) {
+      const line = byKey.get(key);
+      if (!line || line.unavailable || seenProducts.has(line.productId)) continue;
+      seenProducts.add(line.productId);
+      recentLines.push(line);
+      if (recentLines.length >= 2) break;
+    }
     const totals = cartTotals(
       lines.filter((l) => !l.unavailable),
       state.discount,
     );
     return {
       lines,
+      recentLines,
       discount: state.discount,
       note: state.note,
       customer,

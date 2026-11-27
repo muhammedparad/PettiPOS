@@ -38,7 +38,11 @@ async function readArr<T>(kv: KV, key: string): Promise<T[]> {
  * Strictly isolated to Free-plan shops — zero cloud operational sync.
  */
 export const localPosStore = {
-  async listProducts(shopId: string, input: ListProductsInput, kv: KV = getKV()): Promise<Paged<Product>> {
+  async listProducts(
+    shopId: string,
+    input: ListProductsInput,
+    kv: KV = getKV(),
+  ): Promise<Paged<Product>> {
     const all = await readArr<Product>(kv, kProducts(shopId));
     const q = (input.search ?? "").trim().toLowerCase();
     const filtered = all.filter(
@@ -87,26 +91,46 @@ export const localPosStore = {
     }
 
     const barcode = input.product.barcode?.trim() || undefined;
-    const variantBarcodes = (input.variants ?? []).map((v) => v.barcode?.trim()).filter(Boolean) as string[];
+    const variantBarcodes = (input.variants ?? [])
+      .map((v) => v.barcode?.trim())
+      .filter(Boolean) as string[];
     const allCodes = barcode ? [barcode, ...variantBarcodes] : variantBarcodes;
+    const candidateSets = allCodes.map((c) => barcodeLookupCandidates(c));
     if (new Set(allCodes).size !== allCodes.length) {
-      throw new AppError("DUPLICATE_BARCODE", "Two items cannot share the same barcode.", { field: "barcode" });
+      throw new AppError("DUPLICATE_BARCODE", "Two items cannot share the same barcode.", {
+        field: "barcode",
+      });
     }
     const existingId = existingIdx >= 0 ? all[existingIdx]!.id : undefined;
     for (const p of all) {
       if (p.id === existingId) continue;
-      if (p.barcode && allCodes.includes(p.barcode)) {
-        throw new AppError("DUPLICATE_BARCODE", "Another product already uses this barcode.", { field: "barcode" });
+      if (p.barcode) {
+        const pCandidates = new Set(barcodeLookupCandidates(p.barcode));
+        if (candidateSets.some((set) => set.some((c) => pCandidates.has(c)))) {
+          throw new AppError("DUPLICATE_BARCODE", "Another product already uses this barcode.", {
+            field: "barcode",
+          });
+        }
       }
-      if (p.variants.some((vr) => vr.barcode && allCodes.includes(vr.barcode))) {
-        throw new AppError("DUPLICATE_BARCODE", "Another product option already uses this barcode.", { field: "barcode" });
+      for (const vr of p.variants) {
+        if (!vr.barcode) continue;
+        const vCandidates = new Set(barcodeLookupCandidates(vr.barcode));
+        if (candidateSets.some((set) => set.some((c) => vCandidates.has(c)))) {
+          throw new AppError(
+            "DUPLICATE_BARCODE",
+            "Another product option already uses this barcode.",
+            { field: "barcode" },
+          );
+        }
       }
     }
     const seenVariantNames = new Set<string>();
     for (const v of input.variants ?? []) {
       const key = `${(v.name?.trim() || "Variant").toLowerCase()}::${v.value.trim().toLowerCase()}`;
       if (seenVariantNames.has(key)) {
-        throw new AppError("DUPLICATE_VARIANT", "Two options cannot share the same name.", { field: "variants" });
+        throw new AppError("DUPLICATE_VARIANT", "Two options cannot share the same name.", {
+          field: "variants",
+        });
       }
       seenVariantNames.add(key);
     }
@@ -139,7 +163,11 @@ export const localPosStore = {
     return product;
   },
 
-  async deleteProduct(shopId: string, id: string, kv: KV = getKV()): Promise<"deleted" | "deactivated"> {
+  async deleteProduct(
+    shopId: string,
+    id: string,
+    kv: KV = getKV(),
+  ): Promise<"deleted" | "deactivated"> {
     const all = await readArr<Product>(kv, kProducts(shopId));
     const sales = await readArr<Sale>(kv, kSales(shopId));
     const usedInSale = sales.some((s) => s.lines.some((l) => l.productId === id));
@@ -150,7 +178,10 @@ export const localPosStore = {
       );
       return "deactivated";
     }
-    await kv.set(kProducts(shopId), all.filter((p) => p.id !== id));
+    await kv.set(
+      kProducts(shopId),
+      all.filter((p) => p.id !== id),
+    );
     return "deleted";
   },
 
@@ -169,16 +200,27 @@ export const localPosStore = {
     return cat;
   },
 
-  async renameCategory(shopId: string, id: string, name: string, kv: KV = getKV()): Promise<Category> {
+  async renameCategory(
+    shopId: string,
+    id: string,
+    name: string,
+    kv: KV = getKV(),
+  ): Promise<Category> {
     const all = await readArr<Category>(kv, kCategories(shopId));
     const cat = { id, name: name.trim() };
-    await kv.set(kCategories(shopId), all.map((c) => (c.id === id ? cat : c)));
+    await kv.set(
+      kCategories(shopId),
+      all.map((c) => (c.id === id ? cat : c)),
+    );
     return cat;
   },
 
   async deleteCategory(shopId: string, id: string, kv: KV = getKV()): Promise<boolean> {
     const all = await readArr<Category>(kv, kCategories(shopId));
-    await kv.set(kCategories(shopId), all.filter((c) => c.id !== id));
+    await kv.set(
+      kCategories(shopId),
+      all.filter((c) => c.id !== id),
+    );
     const prods = await readArr<Product>(kv, kProducts(shopId));
     await kv.set(
       kProducts(shopId),
@@ -187,7 +229,13 @@ export const localPosStore = {
     return true;
   },
 
-  async listCustomers(shopId: string, search?: string, limit = 50, offset = 0, kv: KV = getKV()): Promise<Paged<Customer>> {
+  async listCustomers(
+    shopId: string,
+    search?: string,
+    limit = 50,
+    offset = 0,
+    kv: KV = getKV(),
+  ): Promise<Paged<Customer>> {
     const all = await readArr<Customer>(kv, kCustomers(shopId));
     const q = (search ?? "").trim().toLowerCase();
     const digits = q.replace(/\D/g, "");
@@ -243,7 +291,12 @@ export const localPosStore = {
     return c;
   },
 
-  async updateCustomer(shopId: string, id: string, input: CustomerInput, kv: KV = getKV()): Promise<Customer> {
+  async updateCustomer(
+    shopId: string,
+    id: string,
+    input: CustomerInput,
+    kv: KV = getKV(),
+  ): Promise<Customer> {
     const all = await readArr<Customer>(kv, kCustomers(shopId));
     const idx = all.findIndex((c) => c.id === id);
     if (idx < 0) throw new AppError("CUSTOMER_NOT_FOUND");
@@ -260,12 +313,22 @@ export const localPosStore = {
     return updated;
   },
 
-  async checkout(shopId: string, input: CheckoutInput, kv: KV = getKV()): Promise<Sale & { duplicate: boolean }> {
+  async checkout(
+    shopId: string,
+    input: CheckoutInput,
+    kv: KV = getKV(),
+  ): Promise<Sale & { duplicate: boolean }> {
     if (input.paymentMethod === "credit") {
-      throw new AppError("PLAN_REQUIRED_PRO", "Customer credit tracking requires Pro (₹499/month) or Business.");
+      throw new AppError(
+        "PLAN_REQUIRED_PRO",
+        "Customer credit tracking requires Pro (₹499/month) or Business.",
+      );
     }
     if ((input.redeemPoints ?? 0) > 0) {
-      throw new AppError("PLAN_REQUIRED_BUSINESS", "Loyalty point redemption requires Business (₹799/month).");
+      throw new AppError(
+        "PLAN_REQUIRED_BUSINESS",
+        "Loyalty point redemption requires Business (₹799/month).",
+      );
     }
     const sales = await readArr<Sale>(kv, kSales(shopId));
     const dup = sales.find((s) => s.id === input.localTransactionId);
@@ -296,17 +359,27 @@ export const localPosStore = {
     const discount = Math.min(Math.max(0, input.discount || 0), subtotal);
     const total = Math.max(0, subtotal - discount);
     const tendered = input.amountTendered ?? input.amountPaid ?? total;
-    if ((input.paymentMethod === "upi" || input.paymentMethod === "card") && tendered > 0 && input.paymentConfirmed === false) {
+    if (
+      (input.paymentMethod === "upi" || input.paymentMethod === "card") &&
+      tendered > 0 &&
+      input.paymentConfirmed === false
+    ) {
       throw new AppError("VALIDATION", "Please confirm the UPI or Card payment before completing.");
     }
     if (tendered < total) {
-      throw new AppError("PLAN_REQUIRED_PRO", "Partial/credit balances require Pro (₹499/month) or Business.");
+      throw new AppError(
+        "PLAN_REQUIRED_PRO",
+        "Partial/credit balances require Pro (₹499/month) or Business.",
+      );
     }
     const changeDue = input.paymentMethod === "cash" && tendered > total ? tendered - total : 0;
     const changeReturned = Math.min(changeDue, Math.max(0, input.changeReturned ?? changeDue));
     const changeOwed = changeDue - changeReturned;
     if (changeOwed > 0) {
-      throw new AppError("PLAN_REQUIRED_PRO", "Saving unhanded change to customer account requires Pro (₹499/month) or Business.");
+      throw new AppError(
+        "PLAN_REQUIRED_PRO",
+        "Saving unhanded change to customer account requires Pro (₹499/month) or Business.",
+      );
     }
 
     const seq = ((await kv.get<number>(kSeq(shopId))) ?? 1000) + 1;
@@ -334,8 +407,19 @@ export const localPosStore = {
       status: "completed",
       note: input.note,
       customerId: customer?.id,
-      customer: customer ? { id: customer.id, name: customer.name, phone: customer.phone } : undefined,
-      payments: [{ id: uuid(), kind: "payment", method: input.paymentMethod, amount: total, reference: input.reference, date: now }],
+      customer: customer
+        ? { id: customer.id, name: customer.name, phone: customer.phone }
+        : undefined,
+      payments: [
+        {
+          id: uuid(),
+          kind: "payment",
+          method: input.paymentMethod,
+          amount: total,
+          reference: input.reference,
+          date: now,
+        },
+      ],
     };
 
     // Update local stock if tracked
@@ -352,7 +436,12 @@ export const localPosStore = {
         kCustomers(shopId),
         custs.map((c) =>
           c.id === customer.id
-            ? { ...c, totalSpent: c.totalSpent + total, salesCount: c.salesCount + 1, lastPurchaseAt: now }
+            ? {
+                ...c,
+                totalSpent: c.totalSpent + total,
+                salesCount: c.salesCount + 1,
+                lastPurchaseAt: now,
+              }
             : c,
         ),
       );
@@ -362,7 +451,11 @@ export const localPosStore = {
     return { ...sale, duplicate: false };
   },
 
-  async listSales(shopId: string, input: ListSalesInput, kv: KV = getKV()): Promise<Paged<SaleSummary>> {
+  async listSales(
+    shopId: string,
+    input: ListSalesInput,
+    kv: KV = getKV(),
+  ): Promise<Paged<SaleSummary>> {
     const sales = await readArr<Sale>(kv, kSales(shopId));
     const q = (input.search ?? "").trim().toLowerCase();
     const today = new Date().toISOString().slice(0, 10);
@@ -403,7 +496,13 @@ export const localPosStore = {
     return s;
   },
 
-  async refundSale(shopId: string, saleId: string, reason: string, restock = false, kv: KV = getKV()): Promise<Sale> {
+  async refundSale(
+    shopId: string,
+    saleId: string,
+    reason: string,
+    restock = false,
+    kv: KV = getKV(),
+  ): Promise<Sale> {
     const sales = await readArr<Sale>(kv, kSales(shopId));
     const idx = sales.findIndex((s) => s.id === saleId);
     if (idx < 0) throw new AppError("NOT_FOUND");
@@ -425,7 +524,9 @@ export const localPosStore = {
         kProducts(shopId),
         prods.map((p) => {
           if (!p.trackStock || p.stock === undefined) return p;
-          const qty = target.lines.filter((l) => l.productId === p.id).reduce((a, l) => a + l.qty, 0);
+          const qty = target.lines
+            .filter((l) => l.productId === p.id)
+            .reduce((a, l) => a + l.qty, 0);
           return qty ? { ...p, stock: p.stock + qty } : p;
         }),
       );

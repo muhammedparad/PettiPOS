@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0 — Scan-to-Sell Recent Panel, Scan-to-Add Inventory & Scanner Fixes (2026-11-27)
+
+### Added
+- **Sell Page — Recent Scanned Products Panel (`src/routes/sell.tsx`, `src/lib/state/cart.tsx`, `src/components/sello/Cart.tsx`)**: Compact responsive card pinned directly to `CartProvider` state displaying the 2 most recently added/scanned distinct products, with live unit price & subtotal, stock-checked `+`/`−` controls (`−` disabled at qty 1), `Trash2` removal with Undo toast, minimal empty state, and a direct `Checkout` button that launches the existing `CartPanel` checkout flow across desktop, tablet, and mobile.
+- **Products Page — Scan Barcode to Add (`src/routes/products.tsx`, `src/components/sello/Scanner.tsx`)**: Reuses the shared `Scanner` (`onCapture` mode) from both the Products header and inside `ProductSheet`; checks normalized + UPC-A/EAN-13 leading-zero matches before creation; opens a `"Product already exists"` prompt with one-tap **Edit existing product**; pre-fills normalized barcode into `Add product` with inline category creation, validation, authoritative duplicate protection (`localPosStore` + Postgres triggers), Free-tier 10-product limit enforcement, and **Save & scan next**.
+- **Tests (`src/test/scan-workflows.test.tsx`, `src/test/barcode-scanner.test.ts`, `src/test/scanner-ui.test.tsx`)**: Automated coverage for Sell recent panel ordering/controls/checkout, Products scan-to-add & duplicate/limit checks, and camera/native/ZXing scanner decoding.
+
 ## 1.2.1 — Full Security Audit & Remediation (2026-11-27)
 
 ### Security & Bug Fixes

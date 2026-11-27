@@ -202,9 +202,13 @@ async function openCameraStream(
 export function Scanner({
   onClose,
   onFound,
+  onCapture,
+  title = "Scan barcode",
 }: {
   onClose: () => void;
-  onFound: (hit: Hit) => boolean | void;
+  onFound?: (hit: Hit) => boolean | void;
+  onCapture?: (code: string) => Promise<void> | void;
+  title?: string;
 }) {
   const lookup = useBarcodeLookup();
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -280,10 +284,15 @@ export function Scanner({
       logScannerDev("detected", { code, format, engine, pass, fromCamera });
 
       try {
+        if (onCapture) {
+          patchDiag({ lastLookupResult: null });
+          await onCapture(code);
+          return;
+        }
         const hit = await lookup(code);
         if (hit) {
           patchDiag({ lastLookupResult: "found" });
-          const result = onFound(hit);
+          const result = onFound?.(hit);
           if (result === false) {
             return;
           }
@@ -315,7 +324,7 @@ export function Scanner({
         setBusy(false);
       }
     },
-    [lookup, onFound, onClose, patchDiag],
+    [lookup, onFound, onCapture, onClose, patchDiag],
   );
 
   const processRef = useRef(processCode);
@@ -663,7 +672,7 @@ export function Scanner({
     <div className="fixed inset-0 z-50 flex flex-col bg-foreground/95 text-background animate-rise">
       <div className="flex h-16 items-center justify-between px-4">
         <div className="flex items-center gap-2">
-          <p className="font-semibold">Scan barcode</p>
+          <p className="font-semibold">{title}</p>
           <span className="rounded-full bg-background/15 px-2 py-0.5 text-[11px] font-medium opacity-80">
             {decoderName === "native" ? "Native live" : "ZXing live"}
           </span>

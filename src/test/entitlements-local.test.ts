@@ -12,7 +12,12 @@ import { AppError } from "@/lib/errors";
 import { localPosStore } from "@/lib/local-pos/store";
 import { memoryKV } from "@/lib/offline/kv";
 
-function makeCtx(slug: string, tier: PlanTier, status: SubscriptionStatus, maxProducts: number): AccountContext {
+function makeCtx(
+  slug: string,
+  tier: PlanTier,
+  status: SubscriptionStatus,
+  maxProducts: number,
+): AccountContext {
   const plan: Plan = {
     id: `plan-${slug}`,
     slug,
@@ -131,7 +136,11 @@ describe("localPosStore (Free plan IndexedDB engine)", () => {
     const kv = memoryKV();
     const shopId = "shop-free-1";
     for (let i = 1; i <= 10; i++) {
-      await localPosStore.saveProduct(shopId, { product: { name: `Item ${i}`, price: 100 + i } }, kv);
+      await localPosStore.saveProduct(
+        shopId,
+        { product: { name: `Item ${i}`, price: 100 + i } },
+        kv,
+      );
     }
     const list = await localPosStore.listProducts(shopId, {}, kv);
     expect(list.total).toBe(10);
@@ -139,6 +148,23 @@ describe("localPosStore (Free plan IndexedDB engine)", () => {
     await expect(
       localPosStore.saveProduct(shopId, { product: { name: "Item 11", price: 200 } }, kv),
     ).rejects.toMatchObject({ code: "PLAN_LIMIT_PRODUCTS" } satisfies Partial<AppError>);
+  });
+
+  it("blocks duplicate barcodes including UPC-A / EAN-13 zero-prefix equivalents on Free plan", async () => {
+    const kv = memoryKV();
+    const shopId = "shop-free-dup";
+    await localPosStore.saveProduct(
+      shopId,
+      { product: { name: "Soda", price: 40, barcode: "012345678905" } },
+      kv,
+    );
+    await expect(
+      localPosStore.saveProduct(
+        shopId,
+        { product: { name: "Soda Copy", price: 40, barcode: "0012345678905" } },
+        kv,
+      ),
+    ).rejects.toMatchObject({ code: "DUPLICATE_BARCODE" } satisfies Partial<AppError>);
   });
 
   it("completes local cash checkout, blocks credit checkout, supports refund restock, and exports migration bundle", async () => {
@@ -149,7 +175,11 @@ describe("localPosStore (Free plan IndexedDB engine)", () => {
       { product: { name: "Tea Pack", price: 50, stock: 10 } },
       kv,
     );
-    const cust = await localPosStore.createCustomer(shopId, { name: "Asha", phone: "9876543210" }, kv);
+    const cust = await localPosStore.createCustomer(
+      shopId,
+      { name: "Asha", phone: "9876543210" },
+      kv,
+    );
 
     await expect(
       localPosStore.checkout(
@@ -182,7 +212,11 @@ describe("localPosStore (Free plan IndexedDB engine)", () => {
     const afterSaleProd = await localPosStore.listProducts(shopId, {}, kv);
     expect(afterSaleProd.items[0]?.stock).toBe(7);
 
-    const summaryBeforeRefund = await localPosStore.dailySummary(shopId, sale.date.slice(0, 10), kv);
+    const summaryBeforeRefund = await localPosStore.dailySummary(
+      shopId,
+      sale.date.slice(0, 10),
+      kv,
+    );
     expect(summaryBeforeRefund.totalSales).toBe(140);
     expect(summaryBeforeRefund.cash).toBe(140);
     expect(summaryBeforeRefund.itemsSold).toBe(3);

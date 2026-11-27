@@ -51,7 +51,15 @@ import { cn } from "@/lib/utils";
 
 const payIcons = { cash: Banknote, upi: Smartphone, card: CreditCard, credit: HandCoins } as const;
 
-export function CartPanel({ onClose, onComplete }: { onClose?: () => void; onComplete: (s: Sale) => void }) {
+export function CartPanel({
+  onClose,
+  onComplete,
+  checkoutRequestId = 0,
+}: {
+  onClose?: () => void;
+  onComplete: (s: Sale) => void;
+  checkoutRequestId?: number;
+}) {
   const { shop } = useSession();
   const entitlements = useEntitlements();
   const navigate = useNavigate();
@@ -126,6 +134,25 @@ export function CartPanel({ onClose, onComplete }: { onClose?: () => void; onCom
   const loyaltyOffers = activeOffers.filter((o) => o.offerType === "loyalty_reward" && (o.pointsCost ?? 0) > 0);
   const cartCustomerId = customer?.id;
   const unavailable = cart.filter((l) => l.unavailable);
+  const handledCheckoutReq = useRef(0);
+
+  const openCheckoutFlow = () => {
+    if (cart.length === 0) return;
+    if (unavailable.length) {
+      toast.error("Remove items that are no longer available first.");
+      return;
+    }
+    setSection(null);
+    setLoyaltyQuickAdd(null);
+    setStep(customer || !entitlements.loyalty ? "checkout" : "loyalty");
+  };
+
+  useEffect(() => {
+    if (!checkoutRequestId || checkoutRequestId === handledCheckoutReq.current) return;
+    handledCheckoutReq.current = checkoutRequestId;
+    if (cart.length > 0) openCheckoutFlow();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [checkoutRequestId]);
 
   const loyaltyEnabled = entitlements.loyalty && (loyaltySettingsQ.data?.enabled ?? true);
   const pointValue = loyaltySettingsQ.data?.pointValueAmount ?? 1;
@@ -1401,15 +1428,7 @@ export function CartPanel({ onClose, onComplete }: { onClose?: () => void; onCom
         <Button
           size="xl"
           className="w-full"
-          onClick={() => {
-            if (unavailable.length) {
-              toast.error("Remove items that are no longer available first.");
-              return;
-            }
-            setSection(null);
-            setLoyaltyQuickAdd(null);
-            setStep(customer || !entitlements.loyalty ? "checkout" : "loyalty");
-          }}
+          onClick={openCheckoutFlow}
         >
           Checkout
         </Button>
