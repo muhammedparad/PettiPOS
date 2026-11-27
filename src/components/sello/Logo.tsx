@@ -122,7 +122,7 @@ export function Logo({
   className,
   markSize = 36,
   textSize = "text-xl",
-  theme = "dark",
+  theme = "light",
 }: {
   className?: string;
   markSize?: number;

@@ -223,7 +223,7 @@ function Index() {
       <header className="sticky top-0 z-40 border-b border-purple-950/15 bg-[#16022e]/95 text-white backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link to="/" className="flex items-center">
-            <Logo markSize={34} textSize="text-lg" />
+            <Logo theme="dark" markSize={34} textSize="text-lg" />
           </Link>
 
           <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-purple-100/80">
@@ -307,7 +307,7 @@ function Index() {
           <div className="lg:col-span-6">
             <div className="rounded-3xl border border-purple-400/25 bg-[#1b033b]/90 p-5 sm:p-6 shadow-2xl">
               <div className="flex items-center justify-between border-b border-purple-800/60 pb-3.5 mb-4">
-                <Logo markSize={26} textSize="text-sm" />
+                <Logo theme="dark" markSize={26} textSize="text-sm" />
                 <span className="text-xs font-medium text-[#d8b4fe] bg-purple-950 px-2.5 py-1 rounded-full">
                   Counter Ready
                 </span>
@@ -616,7 +616,7 @@ function Index() {
       =================================================================== */}
       <footer className="bg-[#16022e] text-purple-100/70 py-10 border-t border-purple-900/60">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-6">
-          <Logo markSize={28} textSize="text-base" />
+          <Logo theme="dark" markSize={28} textSize="text-base" />
           <div className="flex flex-wrap items-center justify-center gap-6 text-xs font-medium">
             <a href="#about" className="hover:text-white">About</a>
             <a href="#pricing" className="hover:text-white">Pricing</a>

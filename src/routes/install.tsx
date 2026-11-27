@@ -62,7 +62,7 @@ function InstallPwaPage() {
     <div className="min-h-[100dvh] w-full bg-[#16022e] text-white flex flex-col items-center justify-center px-6 py-12 select-none">
       <div className="w-full max-w-md rounded-3xl bg-[#23034a] border border-purple-400/25 p-8 shadow-2xl text-center animate-rise">
         <div className="flex justify-center mb-6">
-          <Logo markSize={44} textSize="text-2xl" />
+          <Logo theme="dark" markSize={44} textSize="text-2xl" />
         </div>
 
         <div className="mx-auto mb-5 grid size-14 place-items-center rounded-2xl bg-[#6302D1]/25 border border-purple-400/30 text-[#d8b4fe]">

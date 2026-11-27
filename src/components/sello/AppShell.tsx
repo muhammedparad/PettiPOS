@@ -67,7 +67,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <aside className="sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-sidebar print:hidden md:flex md:w-20 lg:w-60">
         <div className="flex h-16 items-center px-5 lg:px-5">
           <LogoMark className="lg:hidden" />
-          <Logo className="hidden lg:flex" />
+          <Logo theme="light" className="hidden lg:flex" />
         </div>
         <nav className="flex flex-1 flex-col gap-1 px-3 py-2">
           {nav.map((n) => {

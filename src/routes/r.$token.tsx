@@ -91,7 +91,7 @@ function PublicReceiptPage() {
           {busy ? <Loader2 className="animate-spin" /> : <FileDown />}Download PDF
         </Button>
         <div className="mt-10 flex justify-center opacity-70 print:hidden">
-          <Logo />
+          <Logo theme="light" />
         </div>
       </div>
     </div>

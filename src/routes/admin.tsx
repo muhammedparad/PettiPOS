@@ -175,7 +175,7 @@ function SuperAdminPortal() {
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-[#16022e] text-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6 h-16">
           <div className="flex items-center gap-3">
-            <Logo markSize={32} textSize="text-lg" />
+            <Logo theme="dark" markSize={32} textSize="text-lg" />
             <span className="rounded-full bg-[#6302D1]/40 border border-[#d8b4fe]/40 px-2.5 py-0.5 text-[11px] font-semibold text-[#e9d5ff]">
               Super Admin
             </span>
