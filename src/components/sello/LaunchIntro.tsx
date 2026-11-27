@@ -12,6 +12,10 @@ export function resetLaunchIntro() {
   introPlayedThisLaunch = false;
 }
 
+export function markLaunchIntroPlayed() {
+  introPlayedThisLaunch = true;
+}
+
 export function LaunchIntroGate() {
   const [visible, setVisible] = useState(!introPlayedThisLaunch);
   const [exiting, setExiting] = useState(false);
@@ -19,15 +23,20 @@ export function LaunchIntroGate() {
   useEffect(() => {
     if (introPlayedThisLaunch) return;
 
+    // Drawing + settle finishes at 3400ms; hold final logo on screen for 1 full second (4400ms).
+    let exitTimer: ReturnType<typeof setTimeout> | undefined;
     const holdTimer = setTimeout(() => {
       setExiting(true);
-      setTimeout(() => {
+      exitTimer = setTimeout(() => {
         introPlayedThisLaunch = true;
         setVisible(false);
-      }, 360);
-    }, 1850);
+      }, 500);
+    }, 4400);
 
-    return () => clearTimeout(holdTimer);
+    return () => {
+      clearTimeout(holdTimer);
+      if (exitTimer) clearTimeout(exitTimer);
+    };
   }, []);
 
   if (!visible) return null;
@@ -35,7 +44,7 @@ export function LaunchIntroGate() {
   return (
     <div
       aria-label="Launching PettiPOS"
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#16022e] text-white select-none transition-all duration-350 ease-out ${
+      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#16022e] text-white select-none transition-all duration-500 ease-out ${
         exiting ? "opacity-0 scale-95 pointer-events-none" : "opacity-100 scale-100"
       }`}
     >
@@ -44,7 +53,7 @@ export function LaunchIntroGate() {
         className="mt-6 flex items-baseline tracking-tight"
         style={{
           opacity: 0,
-          animation: "rise 550ms cubic-bezier(0.22, 1, 0.36, 1) 1150ms forwards",
+          animation: "rise 850ms cubic-bezier(0.22, 1, 0.36, 1) 1950ms forwards",
         }}
       >
         <span className="text-3xl font-extrabold tracking-tight text-white">

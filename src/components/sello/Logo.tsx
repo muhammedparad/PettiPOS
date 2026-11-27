@@ -19,7 +19,7 @@ export function LogoMark({
       height={size}
       style={{ width: size, height: size }}
       className={cn(
-        "shrink-0 select-none object-contain pointer-events-none drop-shadow-[0_4px_14px_rgba(4,26,15,0.28)]",
+        "shrink-0 select-none object-contain pointer-events-none drop-shadow-[0_4px_14px_rgba(22,2,46,0.32)]",
         className
       )}
     />
@@ -27,11 +27,11 @@ export function LogoMark({
 }
 
 /**
- * Signature 6-stage PettiPOS Launch Logo Animation:
+ * Signature PettiPOS Launch Logo Animation:
  * 1. Dark canvas + ambient violet glow
- * 2. White lower smile draws itself (~750ms) with rounded caps
- * 3. Upper lavender receipt-fold arch draws smoothly (~550ms)
- * 4. Exact supplied `/pettipos-logo.png` asset settles (0.92 -> 1.0) seamlessly
+ * 2. White lower smile draws itself (~1350ms) with rounded caps
+ * 3. Upper lavender receipt-fold arch draws smoothly (~1100ms)
+ * 4. Exact supplied `/pettipos-logo.png` asset settles smoothly (~1050ms, finished at 3400ms)
  */
 export function AnimatedLogoMark({
   size = 88,
@@ -48,7 +48,7 @@ export function AnimatedLogoMark({
       {/* Stage 1: Restrained ambient violet glow */}
       <div
         className="absolute -inset-4 rounded-full bg-[#6302D1]/30 blur-2xl pointer-events-none"
-        style={{ animation: "soft-pulse 3.2s ease-in-out infinite" }}
+        style={{ animation: "soft-pulse 3.6s ease-in-out infinite" }}
       />
 
       {/* Stage 2 & 3: SVG Stroke Draw-In matching exact PettiPOS geometry */}
@@ -66,14 +66,14 @@ export function AnimatedLogoMark({
           width="88"
           height="88"
           rx="24"
-          fill="#066a33"
-          fillOpacity="0.18"
+          fill="#6302D1"
+          fillOpacity="0.22"
           stroke="#c084fc"
-          strokeOpacity="0.25"
+          strokeOpacity="0.3"
           strokeWidth="1.5"
         />
 
-        {/* Stage 2: White lower smile draws itself (1050ms) */}
+        {/* Stage 2: White lower smile draws itself (250ms -> 1600ms) */}
         <path
           d="M 27 54 C 31 74, 69 74, 73 54"
           stroke="#ffffff"
@@ -82,11 +82,11 @@ export function AnimatedLogoMark({
           strokeDasharray="90"
           strokeDashoffset="90"
           style={{
-            animation: "draw-path 1050ms cubic-bezier(0.22, 1, 0.36, 1) 150ms forwards",
+            animation: "draw-path 1350ms cubic-bezier(0.22, 1, 0.36, 1) 250ms forwards",
           }}
         />
 
-        {/* Stage 3: Upper lavender receipt-fold arch reveals (800ms) */}
+        {/* Stage 3: Upper lavender receipt-fold arch reveals (1400ms -> 2500ms) */}
         <path
           d="M 32 45 L 32 34 C 32 27, 37 23, 45 23 L 58 23 L 68 34 L 68 45"
           stroke="#d8b4fe"
@@ -96,22 +96,22 @@ export function AnimatedLogoMark({
           strokeDasharray="110"
           strokeDashoffset="110"
           style={{
-            filter: "drop-shadow(0 0 6px rgba(163, 230, 53, 0.45))",
-            animation: "draw-path 800ms cubic-bezier(0.22, 1, 0.36, 1) 1050ms forwards",
+            filter: "drop-shadow(0 0 6px rgba(216, 180, 254, 0.45))",
+            animation: "draw-path 1100ms cubic-bezier(0.22, 1, 0.36, 1) 1400ms forwards",
           }}
         />
       </svg>
 
-      {/* Stage 4: Exact supplied PettiPOS raster logo settles smoothly (0.92 -> 1.0) */}
+      {/* Stage 4: Exact supplied PettiPOS raster logo settles smoothly (2350ms -> 3400ms) */}
       <img
         src="/pettipos-logo.png"
         alt="PettiPOS"
         width={size}
         height={size}
-        className="relative z-10 w-full h-full object-contain pointer-events-none drop-shadow-[0_10px_28px_rgba(16,185,129,0.3)]"
+        className="relative z-10 w-full h-full object-contain pointer-events-none drop-shadow-[0_10px_28px_rgba(99,2,209,0.35)]"
         style={{
           opacity: 0,
-          animation: "logo-settle 850ms cubic-bezier(0.22, 1, 0.36, 1) 1650ms forwards",
+          animation: "logo-settle 1050ms cubic-bezier(0.22, 1, 0.36, 1) 2350ms forwards",
         }}
       />
     </div>

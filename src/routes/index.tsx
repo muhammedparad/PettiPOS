@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AnimatedLogoMark, Logo } from "@/components/sello/Logo";
-import { resetLaunchIntro } from "@/components/sello/LaunchIntro";
+import { markLaunchIntroPlayed } from "@/components/sello/LaunchIntro";
 import { useAccountContext, usePublicPlans, useSession } from "@/lib/hooks/queries";
 import type { Plan } from "@/lib/domain/types";
 
@@ -186,9 +186,9 @@ function Index() {
       return undefined;
     } else {
       const t = setTimeout(() => {
-        resetLaunchIntro();
+        markLaunchIntroPlayed();
         navigate({ to: "/sell" });
-      }, 1500);
+      }, 4400);
       return () => clearTimeout(t);
     }
   }, [signedIn, ctx, navigate]);
@@ -202,7 +202,7 @@ function Index() {
           className="mt-6 flex items-baseline tracking-tight"
           style={{
             opacity: 0,
-            animation: "rise 550ms cubic-bezier(0.22, 1, 0.36, 1) 1050ms forwards",
+            animation: "rise 850ms cubic-bezier(0.22, 1, 0.36, 1) 1950ms forwards",
           }}
         >
           <span className="text-3xl font-extrabold tracking-tight text-white">
