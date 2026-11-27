@@ -32,11 +32,12 @@ export function AuthLayout({
   return (
     <div className="relative min-h-[100dvh] w-full bg-white flex flex-col md:grid md:grid-cols-12 overflow-x-hidden select-none">
       {/* ===================================================================
-          MOBILE HEADER (< 768px): Deep green header + subtle organic wave
+          MOBILE HEADER (< 768px): Deep green header + taller organic wave
       =================================================================== */}
-      <header className="relative md:hidden w-full bg-[#041d11] pt-10 pb-12 px-6 flex flex-col items-center justify-center text-center overflow-hidden">
+      <header className="relative md:hidden w-full bg-[#041d11] pt-14 pb-24 px-6 flex flex-col items-center justify-center text-center overflow-hidden shrink-0">
         {/* Subtle restrained ambient glow */}
-        <div className="absolute -top-12 right-0 w-48 h-48 rounded-full bg-emerald-500/15 blur-2xl pointer-events-none" />
+        <div className="absolute -top-12 right-0 w-56 h-56 rounded-full bg-emerald-500/15 blur-2xl pointer-events-none" />
+        <div className="absolute bottom-6 -left-10 w-48 h-48 rounded-full bg-lime-400/10 blur-2xl pointer-events-none" />
 
         {/* Subtle slow contour lines */}
         <svg
@@ -44,28 +45,34 @@ export function AuthLayout({
           xmlns="http://www.w3.org/2000/svg"
           aria-hidden="true"
         >
-          <path d="M-40,35 Q120,10 280,50 T580,25" fill="none" stroke="#a3e635" strokeWidth="1.2" />
-          <path d="M-40,75 Q160,40 340,90 T620,60" fill="none" stroke="#10b981" strokeWidth="1.2" />
+          <path d="M-40,40 Q120,15 280,60 T580,30" fill="none" stroke="#a3e635" strokeWidth="1.2" />
+          <path d="M-40,95 Q160,55 340,115 T620,80" fill="none" stroke="#10b981" strokeWidth="1.2" />
+          <path d="M-40,150 Q140,115 320,165 T600,135" fill="none" stroke="#059669" strokeWidth="1.2" />
         </svg>
 
-        <Link to="/" className="relative z-10 flex flex-col items-center gap-2.5 active:scale-95 transition-transform">
-          <LogoMark size={58} />
-          <span className="text-xl font-extrabold tracking-tight text-white">
+        <Link to="/" className="relative z-10 flex flex-col items-center gap-3 active:scale-95 transition-transform">
+          <LogoMark size={64} />
+          <span className="text-2xl font-extrabold tracking-tight text-white">
             Petti<span className="text-[#a3e635]">POS</span>
           </span>
         </Link>
 
-        {/* Minimal artistic wave transition */}
+        {/* Deeper artistic wave transition bringing the top shape down */}
         <div className="absolute -bottom-px inset-x-0 w-full leading-none pointer-events-none">
           <svg
-            viewBox="0 0 1440 100"
+            viewBox="0 0 1440 140"
             preserveAspectRatio="none"
-            className="w-full h-9 text-white"
+            className="w-full h-16 text-white"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
           >
             <path
-              d="M0,45 C320,105 560,5 840,50 C1100,90 1280,20 1440,42 L1440,100 L0,100 Z"
+              d="M0,35 C300,145 580,5 900,70 C1140,115 1310,30 1440,55 L1440,140 L0,140 Z"
+              fill="#a3e635"
+              fillOpacity="0.18"
+            />
+            <path
+              d="M0,55 C320,150 560,15 860,72 C1120,120 1290,38 1440,65 L1440,140 L0,140 Z"
               fill="#ffffff"
             />
           </svg>
@@ -164,7 +171,7 @@ export function AuthLayout({
       {/* ===================================================================
           FORM SECTION (Clean white card on Mobile, Tablet & Desktop)
       =================================================================== */}
-      <main className="relative md:col-span-7 lg:col-span-6 flex-1 flex flex-col items-center justify-center px-6 py-8 sm:px-10 lg:px-16 bg-white">
+      <main className="relative md:col-span-7 lg:col-span-6 flex-1 flex flex-col items-center justify-start pt-5 pb-10 md:justify-center md:py-8 px-6 sm:px-10 lg:px-16 bg-white">
         <div className="w-full max-w-[360px] animate-rise">
           <div className="text-left mb-7">
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
