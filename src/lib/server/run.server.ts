@@ -93,6 +93,11 @@ export function mapAuthError(e: AuthLikeError): AppError {
     return new AppError("VALIDATION", "Choose a password different from your current one.", {
       field: "password",
     });
+  if (code === "over_email_send_rate_limit")
+    return new AppError(
+      "RATE_LIMITED",
+      "Email sending limit reached right now. Please try again later or contact support.",
+    );
   if (code.startsWith("over_") || e.status === 429) return new AppError("RATE_LIMITED");
   if (
     code === "otp_expired" ||
