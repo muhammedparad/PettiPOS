@@ -26,7 +26,7 @@ create table if not exists public.plans (
 
 create index if not exists plans_public_active_idx on public.plans (is_active, is_public, sort_order);
 
--- Seed default plans (idempotent)
+-- Seed default starter plan (Pro & Business are seeded in 006_plan_entitlements_and_offers.sql)
 insert into public.plans (slug, name, description, price_amount, currency, billing_cycle, trial_days, features, limits, is_active, is_public, sort_order)
 values
   (
@@ -42,36 +42,14 @@ values
     true,
     true,
     1
-  ),
-  (
-    'growth-pro',
-    'Growth Pro',
-    'For growing retail shops needing unlimited billing and stock tracking.',
-    499,
-    'INR',
-    'monthly',
-    14,
-    '["Up to 1,000 products", "Unlimited monthly sales", "Stock & barcode tracking", "Business insights & CSV export"]'::jsonb,
-    '{"max_products": 1000, "max_monthly_sales": -1, "max_staff": 3}'::jsonb,
-    true,
-    true,
-    2
-  ),
-  (
-    'business-scale',
-    'Business Scale',
-    'Full power for busy counters with multi-staff access and priority support.',
-    1299,
-    'INR',
-    'monthly',
-    14,
-    '["Unlimited products", "Unlimited monthly sales", "Up to 10 staff members", "Full audit logs & priority support"]'::jsonb,
-    '{"max_products": -1, "max_monthly_sales": -1, "max_staff": 10}'::jsonb,
-    true,
-    true,
-    3
   )
 on conflict (slug) do nothing;
+
+-- Hide legacy duplicate plans if previously seeded
+update public.plans
+set is_active = false,
+    is_public = false
+where slug in ('growth-pro', 'business-scale');
 
 -- -----------------------------------------------------------------------------
 -- 2. account_profiles — User approval status, plan intent & Super Admin flag
