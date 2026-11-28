@@ -264,6 +264,7 @@ export type AccountProfile = {
   userId: string;
   email: string;
   fullName: string;
+  phone?: string | undefined;
   approvalStatus: ApprovalStatus;
   selectedPlanId?: string | undefined;
   rejectionReason?: string | undefined;
@@ -292,6 +293,7 @@ export type AdminRegistration = {
   userId: string;
   email: string;
   fullName: string;
+  phone?: string | undefined;
   approvalStatus: ApprovalStatus;
   rejectionReason?: string | undefined;
   isSuperAdmin: boolean;

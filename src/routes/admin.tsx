@@ -266,6 +266,7 @@ function SuperAdminPortal() {
                 <thead className="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
                   <tr>
                     <th className="px-4 py-3">User</th>
+                    <th className="px-4 py-3">Phone</th>
                     <th className="px-4 py-3">Selected Plan</th>
                     <th className="px-4 py-3">Status</th>
                     <th className="px-4 py-3 text-right">Actions</th>
@@ -278,8 +279,11 @@ function SuperAdminPortal() {
                         <p className="font-semibold text-slate-900">{r.fullName}</p>
                         <p className="text-xs text-slate-500">{r.email}</p>
                       </td>
-                      <td className="px-4 py-3 text-slate-700">
-                        {r.selectedPlanName || "Starter Free"}
+                      <td className="px-4 py-3 text-slate-700 tabular-nums">{r.phone || "—"}</td>
+                      <td className="px-4 py-3">
+                        <span className="inline-flex rounded-full bg-purple-50 border border-purple-200 px-2.5 py-0.5 text-xs font-semibold text-[#6302D1]">
+                          {r.selectedPlanName || "Starter Free"}
+                        </span>
                       </td>
                       <td className="px-4 py-3">
                         <span
@@ -336,7 +340,7 @@ function SuperAdminPortal() {
                   ))}
                   {!regsQ.data?.length && (
                     <tr>
-                      <td colSpan={4} className="px-4 py-8 text-center text-slate-500">
+                      <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
                         No registrations found yet.
                       </td>
                     </tr>

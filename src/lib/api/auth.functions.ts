@@ -63,7 +63,13 @@ export const getSessionFn = createServerFn({ method: "POST" }).handler(() =>
 
 export const signUpFn = createServerFn({ method: "POST" })
   .validator(
-    (d: { name: string; email: string; password: string; planSlug?: string | undefined }) => d,
+    (d: {
+      name: string;
+      email: string;
+      phone: string;
+      password: string;
+      planSlug?: string | undefined;
+    }) => d,
   )
   .handler(({ data }) =>
     run(async () => {
@@ -74,17 +80,22 @@ export const signUpFn = createServerFn({ method: "POST" })
         email: input.email,
         password: input.password,
         options: {
-          data: { full_name: input.name, selected_plan: data.planSlug ?? "starter-free" },
+          data: {
+            full_name: input.name,
+            phone: input.phone,
+            selected_plan: data.planSlug ?? "starter-free",
+          },
           emailRedirectTo: `${siteOrigin()}/auth/callback?next=/pending${planParam}`,
         },
       });
       if (error) throw mapAuthError(error);
       // With email confirmation on, Supabase returns no session (and hides whether the email exists).
       if (!res.session) return { needsConfirmation: true as const, session: null };
-      // Register account intent + selected plan on backend immediately
+      // Register account intent + selected plan + phone on backend immediately
       await supabase.rpc("register_account_intent", {
         p_plan_slug: data.planSlug ?? null,
         p_full_name: input.name,
+        p_phone: input.phone,
       });
       return { needsConfirmation: false as const, session: await sessionInfo(supabase) };
     }),
@@ -175,6 +186,18 @@ export const completeAuthLinkFn = createServerFn({ method: "POST" })
         if (error) throw mapAuthError(error);
       } else {
         throw new AppError("AUTH_LINK_INVALID");
+      }
+      if (type !== "recovery") {
+        const { data: authUser } = await supabase.auth.getUser();
+        const meta = (authUser.user?.user_metadata ?? {}) as Record<string, unknown>;
+        const planSlug = typeof meta["selected_plan"] === "string" ? meta["selected_plan"] : null;
+        const fullName = typeof meta["full_name"] === "string" ? meta["full_name"] : null;
+        const phone = typeof meta["phone"] === "string" ? meta["phone"] : null;
+        await supabase.rpc("register_account_intent", {
+          p_plan_slug: planSlug,
+          p_full_name: fullName,
+          p_phone: phone,
+        });
       }
       const next = safeNext(data.next, type === "recovery" ? "/reset-password" : "/sell");
       return { next, session: await sessionInfo(supabase) };

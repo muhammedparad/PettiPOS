@@ -38,6 +38,12 @@ export const phoneSchema = z
   .refine((s) => s === "" || /^[0-9+() -]{6,20}$/.test(s), "Enter a valid phone number")
   .transform((s) => (s ? s : undefined));
 
+export const requiredPhoneSchema = z
+  .string()
+  .trim()
+  .min(1, "Enter your phone number")
+  .refine((s) => /^[0-9+() -]{6,20}$/.test(s), "Enter a valid phone number");
+
 export const emailSchema = z
   .string()
   .trim()
@@ -52,6 +58,7 @@ export const passwordSchema = z
 export const signUpSchema = z.object({
   name: required(80, "Enter your name"),
   email: emailSchema,
+  phone: requiredPhoneSchema,
   password: passwordSchema,
 });
 export const signInSchema = z.object({

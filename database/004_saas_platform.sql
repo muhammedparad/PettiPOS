@@ -80,6 +80,7 @@ create table if not exists public.account_profiles (
   user_id uuid primary key references auth.users (id) on delete cascade,
   email text not null default '',
   full_name text not null default '',
+  phone text not null default '',
   approval_status text not null default 'pending'
     check (approval_status in ('pending', 'approved', 'rejected', 'suspended')),
   selected_plan_id uuid references public.plans (id) on delete set null,
@@ -90,6 +91,9 @@ create table if not exists public.account_profiles (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.account_profiles
+  add column if not exists phone text not null default '';
 
 create index if not exists account_profiles_status_idx on public.account_profiles (approval_status, created_at desc);
 create index if not exists account_profiles_plan_idx on public.account_profiles (selected_plan_id);
@@ -315,9 +319,12 @@ as $$
   where is_active = true and is_public = true;
 $$;
 
+drop function if exists public.register_account_intent(text, text);
+
 create or replace function public.register_account_intent(
   p_plan_slug text default null,
-  p_full_name text default null
+  p_full_name text default null,
+  p_phone text default null
 )
 returns jsonb
 language plpgsql
@@ -328,6 +335,9 @@ declare
   v_uid uuid := (select auth.uid());
   v_email text;
   v_name text;
+  v_phone text;
+  v_meta_plan text;
+  v_plan_slug text;
   v_plan_id uuid;
   v_profile public.account_profiles%rowtype;
 begin
@@ -335,28 +345,36 @@ begin
     raise exception 'UNAUTHENTICATED: Not signed in';
   end if;
 
-  select email, coalesce(raw_user_meta_data->>'full_name', '') into v_email, v_name
+  select
+    email,
+    coalesce(raw_user_meta_data->>'full_name', ''),
+    coalesce(raw_user_meta_data->>'phone', ''),
+    coalesce(raw_user_meta_data->>'selected_plan', '')
+  into v_email, v_name, v_phone, v_meta_plan
   from auth.users where id = v_uid;
 
-  if p_plan_slug is not null and btrim(p_plan_slug) <> '' then
-    select id into v_plan_id from public.plans where slug = btrim(p_plan_slug) and is_active = true limit 1;
+  v_plan_slug := coalesce(nullif(btrim(p_plan_slug), ''), nullif(btrim(v_meta_plan), ''));
+  if v_plan_slug is not null then
+    select id into v_plan_id from public.plans where slug = v_plan_slug and is_active = true limit 1;
   end if;
 
   if v_plan_id is null then
     select id into v_plan_id from public.plans where is_active = true and is_public = true order by sort_order asc limit 1;
   end if;
 
-  insert into public.account_profiles (user_id, email, full_name, selected_plan_id, approval_status)
+  insert into public.account_profiles (user_id, email, full_name, phone, selected_plan_id, approval_status)
   values (
     v_uid,
     coalesce(v_email, ''),
     coalesce(nullif(btrim(p_full_name), ''), nullif(v_name, ''), split_part(coalesce(v_email, ''), '@', 1)),
+    coalesce(nullif(btrim(p_phone), ''), nullif(btrim(v_phone), ''), ''),
     v_plan_id,
     'pending'
   )
   on conflict (user_id) do update set
     email = coalesce(nullif(excluded.email, ''), public.account_profiles.email),
     full_name = coalesce(nullif(excluded.full_name, ''), public.account_profiles.full_name),
+    phone = coalesce(nullif(excluded.phone, ''), public.account_profiles.phone),
     selected_plan_id = coalesce(v_plan_id, public.account_profiles.selected_plan_id),
     updated_at = now()
   returning * into v_profile;
@@ -365,6 +383,7 @@ begin
     'userId', v_profile.user_id,
     'email', v_profile.email,
     'fullName', v_profile.full_name,
+    'phone', v_profile.phone,
     'approvalStatus', v_profile.approval_status,
     'selectedPlanId', v_profile.selected_plan_id,
     'isSuperAdmin', v_profile.is_super_admin
@@ -382,6 +401,9 @@ declare
   v_uid uuid := (select auth.uid());
   v_email text;
   v_name text;
+  v_phone text;
+  v_meta_plan text;
+  v_plan_id uuid;
   v_profile public.account_profiles%rowtype;
   v_shop jsonb;
   v_shop_id uuid;
@@ -393,14 +415,28 @@ begin
 
   select * into v_profile from public.account_profiles where user_id = v_uid;
   if not found then
-    select email, coalesce(raw_user_meta_data->>'full_name', '') into v_email, v_name
+    select
+      email,
+      coalesce(raw_user_meta_data->>'full_name', ''),
+      coalesce(raw_user_meta_data->>'phone', ''),
+      coalesce(raw_user_meta_data->>'selected_plan', '')
+    into v_email, v_name, v_phone, v_meta_plan
     from auth.users where id = v_uid;
 
-    insert into public.account_profiles (user_id, email, full_name, approval_status)
+    if nullif(btrim(v_meta_plan), '') is not null then
+      select id into v_plan_id from public.plans where slug = btrim(v_meta_plan) and is_active = true limit 1;
+    end if;
+    if v_plan_id is null then
+      select id into v_plan_id from public.plans where is_active = true and is_public = true order by sort_order asc limit 1;
+    end if;
+
+    insert into public.account_profiles (user_id, email, full_name, phone, selected_plan_id, approval_status)
     values (
       v_uid,
       coalesce(v_email, ''),
       coalesce(nullif(v_name, ''), split_part(coalesce(v_email, ''), '@', 1)),
+      coalesce(nullif(btrim(v_phone), ''), ''),
+      v_plan_id,
       'pending'
     )
     on conflict (user_id) do nothing;
@@ -441,6 +477,7 @@ begin
       'userId', v_profile.user_id,
       'email', v_profile.email,
       'fullName', v_profile.full_name,
+      'phone', v_profile.phone,
       'approvalStatus', v_profile.approval_status,
       'selectedPlanId', v_profile.selected_plan_id,
       'rejectionReason', v_profile.rejection_reason,
@@ -526,6 +563,7 @@ begin
         'userId', ap.user_id,
         'email', ap.email,
         'fullName', ap.full_name,
+        'phone', ap.phone,
         'approvalStatus', ap.approval_status,
         'rejectionReason', ap.rejection_reason,
         'isSuperAdmin', ap.is_super_admin,

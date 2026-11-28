@@ -211,14 +211,25 @@ describe("validation", () => {
   });
 
   it("validates sign up and shop settings", () => {
-    expect(fieldErrors(signUpSchema, { name: "", email: "bad", password: "123" })).toEqual({
+    expect(
+      fieldErrors(signUpSchema, { name: "", email: "bad", phone: "", password: "123" }),
+    ).toEqual({
       name: "Enter your name",
       email: "Enter a valid email address",
+      phone: "Enter your phone number",
       password: "Use at least 6 characters",
     });
     expect(
-      parseInput(signUpSchema, { name: "M", email: " Me@Shop.COM ", password: "secret1" }).email,
-    ).toBe("me@shop.com");
+      parseInput(signUpSchema, {
+        name: "M",
+        email: " Me@Shop.COM ",
+        phone: " +91 98765 43210 ",
+        password: "secret1",
+      }),
+    ).toMatchObject({
+      email: "me@shop.com",
+      phone: "+91 98765 43210",
+    });
     expect(() => parseInput(shopPatchSchema, { currency: "JPY" })).toThrow(AppError);
     expect(
       parseInput(shopPatchSchema, { receiptSettings: { footer: "  Visit   again " } }),

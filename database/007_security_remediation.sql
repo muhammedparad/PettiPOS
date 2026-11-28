@@ -787,7 +787,7 @@ grant execute on function public.get_public_receipt(text) to anon, authenticated
 -- Authenticated-only RPCs & RLS helpers
 grant execute on function public.is_account_approved() to authenticated;
 grant execute on function public.is_super_admin() to authenticated;
-grant execute on function public.register_account_intent(text, text) to authenticated;
+grant execute on function public.register_account_intent(text, text, text) to authenticated;
 grant execute on function public.get_my_account_context() to authenticated;
 grant execute on function public.activate_initial_shop_subscription(uuid) to authenticated;
 grant execute on function public.request_plan_transition(uuid, text) to authenticated;

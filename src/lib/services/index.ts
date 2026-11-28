@@ -48,6 +48,7 @@ export const authService = {
   signUp: (data: {
     name: string;
     email: string;
+    phone: string;
     password: string;
     planSlug?: string | undefined;
   }) => unwrap(auth.signUpFn({ data })),
@@ -248,8 +249,11 @@ export const importExportService = {
 export const platformService = {
   publicPlans: () => unwrap(platform.getPublicPlansFn()),
   accountContext: () => unwrap(platform.getAccountContextFn()),
-  registerIntent: (data: { planSlug?: string | undefined; fullName?: string | undefined }) =>
-    unwrap(platform.registerAccountIntentFn({ data })),
+  registerIntent: (data: {
+    planSlug?: string | undefined;
+    fullName?: string | undefined;
+    phone?: string | undefined;
+  }) => unwrap(platform.registerAccountIntentFn({ data })),
   activateInitialSubscription: (shopId: string) =>
     unwrap(platform.activateInitialSubscriptionFn({ data: { shopId } })),
   requestPlanTransition: (data: { shopId: string; targetPlanSlug: string }) =>

@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Eye, EyeOff, Loader2, Lock, Mail, MailCheck, Sparkles, User } from "lucide-react";
+import { Eye, EyeOff, Loader2, Lock, Mail, MailCheck, Phone, Sparkles, User } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,7 +34,7 @@ function SignUp() {
   const search = Route.useSearch();
   const selectedPlan = plans?.find((p) => p.slug === search.plan) ?? plans?.[0];
 
-  const [f, setF] = useState({ name: "", email: "", password: "" });
+  const [f, setF] = useState({ name: "", email: "", phone: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<Partial<typeof f>>({});
   const [busy, setBusy] = useState(false);
@@ -43,8 +43,11 @@ function SignUp() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const er: Partial<typeof f> = {};
+    const trimmedPhone = f.phone.trim();
     if (!f.name.trim()) er.name = "Enter your name";
     if (!/^\S+@\S+\.\S+$/.test(f.email)) er.email = "Enter a valid email address";
+    if (!trimmedPhone) er.phone = "Enter your phone number";
+    else if (!/^[0-9+() -]{6,20}$/.test(trimmedPhone)) er.phone = "Enter a valid phone number";
     if (f.password.length < 6) er.password = "Use at least 6 characters";
     setErrors(er);
     if (Object.keys(er).length) return;
@@ -53,6 +56,7 @@ function SignUp() {
       const res = await authService.signUp({
         name: f.name.trim(),
         email: f.email,
+        phone: trimmedPhone,
         password: f.password,
         planSlug: selectedPlan?.slug ?? search.plan,
       });
@@ -73,6 +77,7 @@ function SignUp() {
       if (code === "AUTH_USER_EXISTS" || field === "email") setErrors({ email: errorMessage(err) });
       else if (code === "AUTH_WEAK_PASSWORD" || field === "password")
         setErrors({ password: errorMessage(err) });
+      else if (field === "phone") setErrors({ phone: errorMessage(err) });
       else if (field === "name") setErrors({ name: errorMessage(err) });
       else toast.error(errorMessage(err));
     } finally {
@@ -160,6 +165,20 @@ function SignUp() {
               value={f.email}
               onChange={(e) => setF({ ...f, email: e.target.value })}
               placeholder="you@business.com"
+              className="pl-10 h-12 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-[#6302D1] focus-visible:ring-2 focus-visible:ring-[#6302D1]/15 text-slate-900 transition-all"
+            />
+          </div>
+        </Field>
+
+        <Field label="Phone Number" error={errors.phone}>
+          <div className="group relative flex items-center">
+            <Phone className="absolute left-3.5 size-4 text-slate-400 group-focus-within:text-[#6302D1] shrink-0 transition-colors pointer-events-none" />
+            <Input
+              type="tel"
+              autoComplete="tel"
+              value={f.phone}
+              onChange={(e) => setF({ ...f, phone: e.target.value })}
+              placeholder="+91 98765 43210"
               className="pl-10 h-12 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-[#6302D1] focus-visible:ring-2 focus-visible:ring-[#6302D1]/15 text-slate-900 transition-all"
             />
           </div>

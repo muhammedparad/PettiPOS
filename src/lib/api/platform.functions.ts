@@ -41,7 +41,13 @@ export const getAccountContextFn = createServerFn({ method: "POST" }).handler(()
 );
 
 export const registerAccountIntentFn = createServerFn({ method: "POST" })
-  .validator((d: { planSlug?: string | undefined; fullName?: string | undefined }) => d)
+  .validator(
+    (d: {
+      planSlug?: string | undefined;
+      fullName?: string | undefined;
+      phone?: string | undefined;
+    }) => d,
+  )
   .handler(({ data }) =>
     run(async () => {
       const { supabase } = await requireUser();
@@ -49,6 +55,7 @@ export const registerAccountIntentFn = createServerFn({ method: "POST" })
         await supabase.rpc("register_account_intent", {
           p_plan_slug: typeof data.planSlug === "string" ? data.planSlug.trim().slice(0, 60) : null,
           p_full_name: typeof data.fullName === "string" ? data.fullName.trim().slice(0, 80) : null,
+          p_phone: typeof data.phone === "string" ? data.phone.trim().slice(0, 20) : null,
         }),
       );
       return stripNulls(
@@ -56,6 +63,7 @@ export const registerAccountIntentFn = createServerFn({ method: "POST" })
           userId: string;
           email: string;
           fullName: string;
+          phone?: string | undefined;
           approvalStatus: string;
           selectedPlanId?: string | undefined;
           isSuperAdmin: boolean;
