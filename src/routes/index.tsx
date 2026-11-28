@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowRight,
   Check,
@@ -248,24 +248,6 @@ const FAQS = [
   },
 ];
 
-function useCountUp(target: number, active: boolean, durationMs = 1100) {
-  const [val, setVal] = useState(0);
-  useEffect(() => {
-    if (!active) return;
-    let raf = 0;
-    const start = performance.now();
-    const step = (now: number) => {
-      const p = Math.min(1, (now - start) / durationMs);
-      const eased = 1 - Math.pow(1 - p, 3);
-      setVal(Math.round(target * eased));
-      if (p < 1) raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [target, active, durationMs]);
-  return val;
-}
-
 function Index() {
   const { status } = useSession();
   const { data: ctx } = useAccountContext(status !== "signedOut" && status !== "loading");
@@ -286,8 +268,6 @@ function Index() {
 
   // Pointer-reactive hero waves & subtle parallax
   const [pointer, setPointer] = useState({ x: 50, y: 50 });
-  const statsRef = useRef<HTMLDivElement>(null);
-  const [statsVisible, setStatsVisible] = useState(false);
 
   useEffect(() => {
     const fadeTimer = setTimeout(() => setSplashFade(true), 2200);
@@ -300,30 +280,6 @@ function Index() {
       clearTimeout(hideTimer);
     };
   }, []);
-
-  useEffect(() => {
-    const el = statsRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") {
-      setStatsVisible(true);
-      return;
-    }
-    const obs = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          setStatsVisible(true);
-          obs.disconnect();
-        }
-      },
-      { threshold: 0.25 },
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
-
-  const statSkus = useCountUp(2500, statsVisible);
-  const statSetup = useCountUp(60, statsVisible);
-  const statPlans = useCountUp(3, statsVisible);
-  const statRls = useCountUp(100, statsVisible);
 
   const activeFeature = FEATURE_ITEMS.find((f) => f.id === activeFeatureId) ?? FEATURE_ITEMS[0]!;
 
@@ -578,125 +534,7 @@ function Index() {
           </div>
         </section>
 
-        {/* 3. MISSION + CENTER COUNTER SHOWCASE + ANIMATED COUNT-UP STATS */}
-        <section
-          ref={statsRef}
-          className="relative z-10 mx-auto max-w-[1440px] px-6 py-14 md:px-[58px] lg:px-[100px]"
-        >
-          <div className="grid items-center gap-10 md:grid-cols-[280px_1fr] lg:grid-cols-[310px_1.8fr_250px]">
-            {/* Left Mission */}
-            <div className="space-y-4">
-              <h2 className="text-3xl sm:text-4xl font-extrabold leading-[1.05] text-white">
-                Sell in seconds.
-                <br />
-                <span className="text-[#d8b4fe]">Skip the sweat.</span>
-              </h2>
-              <p className="text-sm sm:text-base leading-relaxed text-white/90">
-                No clunky desktop hardware or bloated menus. Open PettiPOS on any phone, tablet, or
-                counter PC and ring up sales in under a minute.
-              </p>
-              <div className="flex items-center gap-3 pt-2">
-                <div className="flex items-center">
-                  {["FK", "RM", "SV"].map((init, i) => (
-                    <span
-                      key={init}
-                      className={`grid size-10 place-items-center rounded-full border-2 border-white bg-[#16022e] text-xs font-bold text-[#d8b4fe] ${
-                        i > 0 ? "-ml-3" : ""
-                      }`}
-                    >
-                      {init}
-                    </span>
-                  ))}
-                </div>
-                <div className="text-xs leading-tight">
-                  <p className="font-bold text-white">Hear from shop owners</p>
-                  <a href="#reviews" className="text-purple-200 underline hover:text-white">
-                    Read merchant reviews
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            {/* Center Dashboard / Counter Showcase */}
-            <div className="rounded-[32px] border border-white/25 bg-[#16022e]/90 p-5 sm:p-6 shadow-2xl backdrop-blur-xl">
-              <div className="flex items-center justify-between border-b border-white/10 pb-4">
-                <div className="flex items-center gap-2.5">
-                  <div className="grid size-9 place-items-center rounded-xl bg-[#6302D1] text-white">
-                    <Store className="size-4" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold text-white">PettiPOS Counter OS</p>
-                    <p className="text-[11px] text-purple-200/75">
-                      Recent Scanned &amp; Instant Checkout
-                    </p>
-                  </div>
-                </div>
-                <span className="rounded-full bg-[#d8b4fe]/20 px-3 py-1 text-[11px] font-bold text-[#d8b4fe]">
-                  Live Sync
-                </span>
-              </div>
-
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                <div className="rounded-2xl bg-white/5 border border-white/10 p-3.5">
-                  <p className="text-[11px] uppercase tracking-wider text-purple-200/70">
-                    Recent Scanned #1
-                  </p>
-                  <p className="mt-1 font-bold text-white">Arabica Coffee 250g</p>
-                  <div className="mt-2 flex items-center justify-between text-xs">
-                    <span className="text-purple-200/80">₹240 × 2</span>
-                    <span className="font-extrabold text-[#d8b4fe]">₹480</span>
-                  </div>
-                </div>
-                <div className="rounded-2xl bg-white/5 border border-white/10 p-3.5">
-                  <p className="text-[11px] uppercase tracking-wider text-purple-200/70">
-                    Customer Linked
-                  </p>
-                  <p className="mt-1 font-bold text-white">Amina · 98765 43210</p>
-                  <div className="mt-2 flex items-center justify-between text-xs">
-                    <span className="text-emerald-300 font-semibold">+120 pts</span>
-                    <span className="text-purple-200/80">Change: ₹320</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Animated Count-Up Metrics */}
-            <div className="space-y-4">
-              <div>
-                <p className="text-5xl sm:text-6xl font-black leading-none text-white tabular-nums">
-                  {statRls}%
-                </p>
-                <p className="mt-1 text-xs sm:text-sm font-semibold text-purple-100/85">
-                  Shop Data RLS Isolated
-                </p>
-              </div>
-              <div className="grid grid-cols-2 gap-4 border-t border-dashed border-white/30 pt-4">
-                <div>
-                  <p className="text-2xl font-extrabold text-white tabular-nums">
-                    {statSkus.toLocaleString()}+
-                  </p>
-                  <p className="text-xs text-purple-100/75">Pro SKU Capacity</p>
-                </div>
-                <div>
-                  <p className="text-2xl font-extrabold text-white tabular-nums">
-                    &lt;{statSetup}s
-                  </p>
-                  <p className="text-xs text-purple-100/75">Account Setup</p>
-                </div>
-                <div>
-                  <p className="text-2xl font-extrabold text-white tabular-nums">{statPlans}</p>
-                  <p className="text-xs text-purple-100/75">Flexible Plans</p>
-                </div>
-                <div>
-                  <p className="text-2xl font-extrabold text-white tabular-nums">₹0</p>
-                  <p className="text-xs text-purple-100/75">To Start Free</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 4. ROUNDED WHITE RETAIL CATEGORY MARQUEE STRIP */}
+        {/* 3. ROUNDED WHITE RETAIL CATEGORY MARQUEE STRIP */}
         <section className="relative z-10 py-6">
           <div className="relative mx-0 md:mx-8 overflow-hidden rounded-none md:rounded-[28px] border border-zinc-100 bg-white py-8 md:py-10 shadow-sm">
             <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 md:w-28 bg-gradient-to-r from-white to-transparent" />
