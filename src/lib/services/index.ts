@@ -56,6 +56,8 @@ export const authService = {
   signOut: () => unwrap(auth.signOutFn()),
   requestPasswordReset: (email: string) => unwrap(auth.requestPasswordResetFn({ data: { email } })),
   resendConfirmation: (email: string) => unwrap(auth.resendConfirmationFn({ data: { email } })),
+  verifySignupOtp: (data: { email: string; token: string }) =>
+    unwrap(auth.verifySignupOtpFn({ data })),
   completeLink: (data: { code?: string; tokenHash?: string; type?: string; next?: string }) =>
     unwrap(auth.completeAuthLinkFn({ data })),
   updatePassword: (password: string) => unwrap(auth.updatePasswordFn({ data: { password } })),
@@ -266,6 +268,7 @@ export const platformService = {
     decision: "approve" | "reject" | "suspend" | "reactivate";
     reason?: string | undefined;
   }) => unwrap(platform.adminReviewUserFn({ data })),
+  adminDeleteUser: (userId: string) => unwrap(platform.adminDeleteUserFn({ data: { userId } })),
   adminListPlans: () => unwrap(platform.adminListPlansFn()),
   adminUpsertPlan: (data: platform.UpsertPlanInput) => unwrap(platform.adminUpsertPlanFn({ data })),
   adminListSubscriptions: () => unwrap(platform.adminListSubscriptionsFn()),

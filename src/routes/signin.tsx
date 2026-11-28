@@ -45,6 +45,8 @@ function SignIn() {
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [busy, setBusy] = useState(false);
   const [unconfirmed, setUnconfirmed] = useState(false);
+  const [otp, setOtp] = useState("");
+  const [verifyingOtp, setVerifyingOtp] = useState(false);
 
   const routeByContext = useCallback(
     (c: Awaited<ReturnType<typeof platformService.accountContext>>) => {
@@ -116,9 +118,29 @@ function SignIn() {
   const resend = async () => {
     try {
       await authService.resendConfirmation(email);
-      toast.success(`We sent a new confirmation link to ${email}`);
+      toast.success(`We sent a new verification code to ${email}. Check your spam folder too.`);
     } catch (err) {
       toast.error(errorMessage(err));
+    }
+  };
+
+  const verifyOtp = async () => {
+    const clean = otp.replace(/\s+/g, "").trim();
+    if (!/^[0-9]{6,8}$/.test(clean)) {
+      toast.error("Enter the 6-digit verification code from your email");
+      return;
+    }
+    setVerifyingOtp(true);
+    try {
+      const res = await authService.verifySignupOtp({ email, token: clean });
+      qc.clear();
+      setSession(res.session);
+      const accountCtx = await platformService.accountContext();
+      routeByContext(accountCtx);
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setVerifyingOtp(false);
     }
   };
 
@@ -255,14 +277,40 @@ function SignIn() {
         )}
 
         {unconfirmed && (
-          <div className="text-right">
-            <button
-              type="button"
-              onClick={resend}
-              className="text-xs font-semibold text-[#6302D1] hover:underline cursor-pointer"
-            >
-              Resend confirmation email
-            </button>
+          <div className="rounded-xl border border-purple-200 bg-purple-50/60 p-3.5 space-y-2.5">
+            <p className="text-xs text-slate-700">
+              Enter your 6-digit email verification code (also{" "}
+              <strong>check your spam or junk folder</strong>):
+            </p>
+            <div className="flex gap-2">
+              <Input
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={8}
+                value={otp}
+                onChange={(e) => setOtp(e.target.value.replace(/[^0-9]/g, ""))}
+                placeholder="6-digit code"
+                className="h-10 rounded-lg bg-white font-mono tracking-widest"
+              />
+              <Button
+                type="button"
+                size="sm"
+                disabled={verifyingOtp}
+                onClick={verifyOtp}
+                className="h-10 px-4 rounded-lg bg-[#6302D1] hover:bg-[#5102ad] text-white shrink-0"
+              >
+                {verifyingOtp ? <Loader2 className="animate-spin size-4" /> : "Verify"}
+              </Button>
+            </div>
+            <div className="text-right">
+              <button
+                type="button"
+                onClick={resend}
+                className="text-xs font-semibold text-[#6302D1] hover:underline cursor-pointer"
+              >
+                Resend verification code
+              </button>
+            </div>
           </div>
         )}
 

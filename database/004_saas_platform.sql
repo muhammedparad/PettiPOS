@@ -668,6 +668,70 @@ begin
 end;
 $$;
 
+create or replace function public.admin_delete_user(p_user_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  v_actor uuid := (select auth.uid());
+  v_email text;
+  v_is_admin boolean;
+begin
+  if not public.is_super_admin() then
+    raise exception 'FORBIDDEN: Super Admin access required';
+  end if;
+
+  if p_user_id is null then
+    raise exception 'VALIDATION: User ID is required';
+  end if;
+
+  if p_user_id = v_actor then
+    raise exception 'VALIDATION: Cannot delete your own Super Admin account';
+  end if;
+
+  select is_super_admin into v_is_admin
+  from public.account_profiles
+  where user_id = p_user_id;
+
+  if coalesce(v_is_admin, false) then
+    raise exception 'FORBIDDEN: Cannot delete a Super Admin account';
+  end if;
+
+  select email into v_email from auth.users where id = p_user_id;
+  if not found then
+    raise exception 'NOT_FOUND: User does not exist';
+  end if;
+
+  insert into public.platform_audit_logs (actor_id, target_user_id, action, metadata)
+  values (
+    v_actor,
+    null,
+    'user_deleted',
+    jsonb_build_object('deletedUserId', p_user_id, 'email', coalesce(v_email, ''))
+  );
+
+  -- Clean up any shop operational tables first so restrict FKs on products/customers cannot block cascade
+  delete from public.stock_movements
+  where shop_id in (select id from public.shops where owner_id = p_user_id);
+
+  delete from public.sale_items
+  where shop_id in (select id from public.shops where owner_id = p_user_id);
+
+  delete from public.payments
+  where shop_id in (select id from public.shops where owner_id = p_user_id);
+
+  delete from public.refunds
+  where shop_id in (select id from public.shops where owner_id = p_user_id);
+
+  delete from public.shops where owner_id = p_user_id;
+  delete from auth.users where id = p_user_id;
+
+  return jsonb_build_object('deletedUserId', p_user_id, 'email', coalesce(v_email, ''));
+end;
+$$;
+
 create or replace function public.admin_list_plans()
 returns jsonb
 language plpgsql

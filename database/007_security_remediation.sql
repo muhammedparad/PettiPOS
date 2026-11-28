@@ -758,7 +758,7 @@ begin
         'enforce_shop_subscription_limits', 'guard_free_cloud_operational_writes', 'handle_sale_loyalty',
         'get_public_plans', 'register_account_intent', 'get_my_account_context',
         'activate_initial_shop_subscription', 'request_plan_transition', 'migrate_local_data_to_cloud',
-        'admin_list_registrations', 'admin_review_user', 'admin_list_plans', 'admin_upsert_plan',
+        'admin_list_registrations', 'admin_review_user', 'admin_delete_user', 'admin_list_plans', 'admin_upsert_plan',
         'admin_list_subscriptions', 'admin_update_subscription', 'admin_list_audit_logs',
         'get_loyalty_settings', 'upsert_loyalty_settings', 'list_loyalty_customers',
         'get_customer_loyalty_detail', 'redeem_customer_points', 'list_promotional_offers',
@@ -796,6 +796,7 @@ grant execute on function public.migrate_local_data_to_cloud(uuid, jsonb, jsonb)
 -- Super Admin RPCs (still require is_super_admin() inside Postgres)
 grant execute on function public.admin_list_registrations() to authenticated;
 grant execute on function public.admin_review_user(uuid, text, text) to authenticated;
+grant execute on function public.admin_delete_user(uuid) to authenticated;
 grant execute on function public.admin_list_plans() to authenticated;
 grant execute on function public.admin_upsert_plan(uuid, text, text, text, numeric, text, text, integer, jsonb, jsonb, boolean, boolean, integer) to authenticated;
 grant execute on function public.admin_list_subscriptions() to authenticated;

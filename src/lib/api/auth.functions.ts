@@ -164,6 +164,45 @@ export const resendConfirmationFn = createServerFn({ method: "POST" })
     }),
   );
 
+export const verifySignupOtpFn = createServerFn({ method: "POST" })
+  .validator((d: { email: string; token: string }) => d)
+  .handler(({ data }) =>
+    run(async () => {
+      const input = parseInput(emailOnlySchema, { email: data.email });
+      const cleanToken =
+        typeof data.token === "string" ? data.token.replace(/\s+/g, "").trim() : "";
+      if (!/^[0-9]{6,8}$/.test(cleanToken)) {
+        throw new AppError("VALIDATION", "Enter the 6-digit verification code from your email.", {
+          field: "otp",
+        });
+      }
+      const supabase = getSupabaseServerClient();
+      const { error } = await supabase.auth.verifyOtp({
+        email: input.email,
+        token: cleanToken,
+        type: "signup",
+      });
+      if (error) {
+        const mapped = mapAuthError(error);
+        if (mapped.code === "AUTH_LINK_INVALID") {
+          throw new AppError(
+            "AUTH_LINK_INVALID",
+            "That code is invalid or expired. Check your email (and spam folder) or request a new code.",
+          );
+        }
+        throw mapped;
+      }
+      const { data: authUser } = await supabase.auth.getUser();
+      const meta = (authUser.user?.user_metadata ?? {}) as Record<string, unknown>;
+      await supabase.rpc("register_account_intent", {
+        p_plan_slug: typeof meta["selected_plan"] === "string" ? meta["selected_plan"] : null,
+        p_full_name: typeof meta["full_name"] === "string" ? meta["full_name"] : null,
+        p_phone: typeof meta["phone"] === "string" ? meta["phone"] : null,
+      });
+      return { session: await sessionInfo(supabase) };
+    }),
+  );
+
 type OtpType = "signup" | "recovery" | "email" | "email_change" | "invite" | "magiclink";
 const otpTypes: OtpType[] = ["signup", "recovery", "email", "email_change", "invite", "magiclink"];
 

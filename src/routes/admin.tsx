@@ -10,6 +10,7 @@ import {
   RefreshCw,
   ShieldCheck,
   Store,
+  Trash2,
   Users,
   XCircle,
 } from "lucide-react";
@@ -109,6 +110,24 @@ function SuperAdminPortal() {
       await platformService.adminReviewUser({ userId, decision, reason });
       toast.success(`User ${decision}d`);
       regsQ.refetch();
+    } catch (e) {
+      toast.error(errorMessage(e));
+    }
+  };
+
+  const deleteUser = async (userId: string, email: string) => {
+    if (
+      !window.confirm(
+        `Permanently kick & delete ${email} from the database? Their account and shop data will be removed and they must register again from scratch.`,
+      )
+    ) {
+      return;
+    }
+    try {
+      await platformService.adminDeleteUser(userId);
+      toast.success(`Deleted ${email}`);
+      regsQ.refetch();
+      subsQ.refetch();
     } catch (e) {
       toast.error(errorMessage(e));
     }
@@ -340,6 +359,17 @@ function SuperAdminPortal() {
                             onClick={() => reviewUser(r.userId, "suspend")}
                           >
                             Suspend
+                          </Button>
+                        )}
+                        {!r.isSuperAdmin && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="text-rose-700 border-rose-200 hover:bg-rose-50"
+                            onClick={() => deleteUser(r.userId, r.email)}
+                          >
+                            <Trash2 className="size-3.5" />
+                            Delete
                           </Button>
                         )}
                       </td>

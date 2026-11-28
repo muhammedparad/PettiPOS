@@ -122,6 +122,24 @@ export const adminReviewUserFn = createServerFn({ method: "POST" })
     }),
   );
 
+export const adminDeleteUserFn = createServerFn({ method: "POST" })
+  .validator((d: { userId: string }) => d)
+  .handler(({ data }) =>
+    run(async () => {
+      const userId = typeof data.userId === "string" ? data.userId.trim() : "";
+      if (!/^[0-9a-f-]{36}$/i.test(userId)) {
+        throw new AppError("VALIDATION", "Invalid user ID");
+      }
+      const { supabase } = await requireUser();
+      const res = check(
+        await supabase.rpc("admin_delete_user", {
+          p_user_id: userId,
+        }),
+      );
+      return stripNulls(res as { deletedUserId: string; email: string });
+    }),
+  );
+
 export const adminListPlansFn = createServerFn({ method: "POST" }).handler(() =>
   run(async () => {
     const { supabase } = await requireUser();

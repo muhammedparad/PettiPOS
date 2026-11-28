@@ -1,7 +1,18 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Eye, EyeOff, Loader2, Lock, Mail, MailCheck, Phone, Sparkles, User } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  KeyRound,
+  Loader2,
+  Lock,
+  Mail,
+  MailCheck,
+  Phone,
+  Sparkles,
+  User,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,6 +50,10 @@ function SignUp() {
   const [errors, setErrors] = useState<Partial<typeof f>>({});
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
+  const [otp, setOtp] = useState("");
+  const [otpError, setOtpError] = useState<string | undefined>();
+  const [verifyingOtp, setVerifyingOtp] = useState(false);
+  const [resending, setResending] = useState(false);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -85,26 +100,104 @@ function SignUp() {
     }
   };
 
+  const verifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = otp.replace(/\s+/g, "").trim();
+    if (!/^[0-9]{6,8}$/.test(clean)) {
+      setOtpError("Enter the 6-digit verification code from your email");
+      return;
+    }
+    setOtpError(undefined);
+    setVerifyingOtp(true);
+    try {
+      const res = await authService.verifySignupOtp({ email: f.email, token: clean });
+      qc.clear();
+      setSession(res.session);
+      const ctx = await platformService.accountContext();
+      if (ctx?.profile.isSuperAdmin) {
+        navigate({ to: "/admin" });
+      } else if (ctx?.profile.approvalStatus === "approved") {
+        navigate({ to: res.session.membership ? "/sell" : "/setup" });
+      } else {
+        navigate({ to: "/pending" });
+      }
+    } catch (err) {
+      setOtpError(errorMessage(err));
+    } finally {
+      setVerifyingOtp(false);
+    }
+  };
+
+  const resendOtp = async () => {
+    setResending(true);
+    try {
+      await authService.resendConfirmation(f.email);
+      toast.success(`New code sent to ${f.email}. Check your spam folder too.`);
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setResending(false);
+    }
+  };
+
   if (sent) {
     return (
       <AuthLayout
-        title="Confirm your email"
-        subtitle={`We sent a confirmation link to ${f.email}. Open it to finish creating your account.`}
+        title="Enter verification code"
+        subtitle={`We sent a 6-digit OTP code to ${f.email}. Enter it below to verify your account.`}
         panelTitle="Start Selling Today"
         panelSubtitle="Set up your shop catalog and take your first payment in under a minute."
         panelActionLabel="Sign In"
         panelActionTo="/signin"
       >
-        <div className="mb-6 grid size-14 place-items-center rounded-2xl bg-purple-100 text-[#6302D1] animate-pop">
-          <MailCheck className="size-7" />
+        <div className="mb-4 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50/80 px-3.5 py-3 text-xs text-amber-900">
+          <MailCheck className="size-4 text-amber-700 shrink-0 mt-0.5" />
+          <span>
+            Can&apos;t find the code in your inbox? <strong>Check your spam or junk folder</strong>{" "}
+            for an email from PettiPOS.
+          </span>
         </div>
-        <Button
-          size="xl"
-          className="w-full h-12 rounded-xl bg-[#6302D1] hover:bg-[#5102ad] text-white"
-          asChild
-        >
-          <Link to="/signin">Back to sign in</Link>
-        </Button>
+
+        <form onSubmit={verifyOtp} className="space-y-4" noValidate>
+          <Field label="6-Digit Verification Code" error={otpError}>
+            <div className="group relative flex items-center">
+              <KeyRound className="absolute left-3.5 size-4 text-slate-400 group-focus-within:text-[#6302D1] shrink-0 transition-colors pointer-events-none" />
+              <Input
+                autoFocus
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={8}
+                value={otp}
+                onChange={(e) => setOtp(e.target.value.replace(/[^0-9]/g, ""))}
+                placeholder="123456"
+                className="pl-10 h-12 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-[#6302D1] focus-visible:ring-2 focus-visible:ring-[#6302D1]/15 text-slate-900 font-mono tracking-[0.25em] text-base transition-all"
+              />
+            </div>
+          </Field>
+
+          <Button
+            type="submit"
+            size="xl"
+            disabled={verifyingOtp}
+            className="w-full h-12 rounded-xl bg-[#6302D1] hover:bg-[#5102ad] text-white font-semibold"
+          >
+            {verifyingOtp ? <Loader2 className="animate-spin size-4" /> : "Verify & Continue"}
+          </Button>
+        </form>
+
+        <div className="mt-4 flex items-center justify-between text-xs">
+          <button
+            type="button"
+            onClick={resendOtp}
+            disabled={resending}
+            className="font-semibold text-[#6302D1] hover:underline disabled:opacity-50 cursor-pointer"
+          >
+            {resending ? "Sending…" : "Resend code"}
+          </button>
+          <Link to="/signin" className="text-slate-500 hover:text-slate-800 hover:underline">
+            Back to sign in
+          </Link>
+        </div>
       </AuthLayout>
     );
   }
