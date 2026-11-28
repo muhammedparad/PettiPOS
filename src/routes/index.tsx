@@ -1,8 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import {
   ArrowRight,
   Check,
+  CheckCircle2,
   Menu,
   Minus,
   Package,
@@ -11,6 +13,7 @@ import {
   Receipt,
   ScanLine,
   ShieldCheck,
+  ShoppingCart,
   Sparkles,
   Store,
   TrendingUp,
@@ -19,6 +22,7 @@ import {
   Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { AnimatedLogoMark, Logo } from "@/components/sello/Logo";
 import { markLaunchIntroPlayed } from "@/components/sello/LaunchIntro";
 import { useAccountContext, usePublicPlans, useSession } from "@/lib/hooks/queries";
@@ -27,13 +31,13 @@ import type { Plan } from "@/lib/domain/types";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "PettiPOS — Your shop. Your sales. Simplified." },
+      { title: "PettiPOS — Sell. Smile. Repeat." },
       {
         name: "description",
         content:
           "PettiPOS helps retail shops run billing, barcode scanning, inventory, customer balances, loyalty, and receipts from any device.",
       },
-      { property: "og:title", content: "PettiPOS — Your shop. Your sales. Simplified." },
+      { property: "og:title", content: "PettiPOS — Sell. Smile. Repeat." },
       {
         property: "og:description",
         content:
@@ -151,33 +155,6 @@ const SHOP_TYPES = [
   "Beauty & Cosmetics",
 ];
 
-const CAPABILITY_ROWS = [
-  [
-    { label: "Camera Barcode Scan", solid: true },
-    { label: "USB & Bluetooth Wedge", solid: false },
-    { label: "Cash Change Calculator", solid: true },
-    { label: "Two-Way Customer Balances", solid: false },
-    { label: "QR Receipt Links", solid: true },
-    { label: "WhatsApp Share", solid: false },
-  ],
-  [
-    { label: "Scan-to-Add Products", solid: false },
-    { label: "Loyalty Points & Offers", solid: true },
-    { label: "Low-Stock Alerts", solid: false },
-    { label: "CSV Bulk Import", solid: true },
-    { label: "PDF Invoices", solid: false },
-    { label: "Offline Queue Sync", solid: true },
-  ],
-  [
-    { label: "Free Local Device Mode", solid: true },
-    { label: "Pro Cloud Sync", solid: false },
-    { label: "Profit & Margin Insights", solid: true },
-    { label: "Customer Segmentation", solid: false },
-    { label: "Atomic Refunds & Voids", solid: true },
-    { label: "RLS Multi-Tenant Isolation", solid: false },
-  ],
-];
-
 type Review = {
   quote: string;
   fullQuote: string;
@@ -248,6 +225,13 @@ const FAQS = [
   },
 ];
 
+const revealUp = {
+  initial: { opacity: 0, y: 28 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, amount: 0.18 },
+  transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] as const },
+};
+
 function Index() {
   const { status } = useSession();
   const { data: ctx } = useAccountContext(status !== "signedOut" && status !== "loading");
@@ -264,21 +248,14 @@ function Index() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [activeReview, setActiveReview] = useState<Review | null>(null);
   const [showSplash, setShowSplash] = useState(true);
-  const [splashFade, setSplashFade] = useState(false);
-
-  // Pointer-reactive hero waves & subtle parallax
   const [pointer, setPointer] = useState({ x: 50, y: 50 });
 
   useEffect(() => {
-    const fadeTimer = setTimeout(() => setSplashFade(true), 2200);
     const hideTimer = setTimeout(() => {
       setShowSplash(false);
       markLaunchIntroPlayed();
-    }, 2800);
-    return () => {
-      clearTimeout(fadeTimer);
-      clearTimeout(hideTimer);
-    };
+    }, 2400);
+    return () => clearTimeout(hideTimer);
   }, []);
 
   const activeFeature = FEATURE_ITEMS.find((f) => f.id === activeFeatureId) ?? FEATURE_ITEMS[0]!;
@@ -301,689 +278,846 @@ function Index() {
   };
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#6302D1] text-slate-900 flex flex-col selection:bg-[#d8b4fe]/40 selection:text-[#16022e]">
-      {/* Splash Overlay */}
-      {showSplash && (
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen overflow-x-clip bg-[#6302D1] text-slate-900 flex flex-col selection:bg-[#d8b4fe]/40 selection:text-[#16022e]">
+        {/* Splash Overlay */}
+        <AnimatePresence>
+          {showSplash && (
+            <motion.div
+              initial={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.45, ease: "easeOut" }}
+              className="fixed inset-0 z-[2000] flex flex-col items-center justify-center bg-[#16022e] text-white"
+            >
+              <motion.div
+                initial={{ scale: 0.92, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ type: "spring", stiffness: 220, damping: 22 }}
+                className="flex flex-col items-center gap-4"
+              >
+                <AnimatedLogoMark size={76} />
+                <div className="text-center">
+                  <p className="text-2xl font-extrabold tracking-tight text-white">PettiPOS</p>
+                  <p className="text-xs font-medium tracking-widest uppercase text-[#d8b4fe]/80 mt-1">
+                    Sell. Smile. Repeat.
+                  </p>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* ===================================================================
+            TOP CANVAS: HEADER + HERO (FLOATING UI) + MARQUEES
+        =================================================================== */}
         <div
-          className={`fixed inset-0 z-[2000] flex flex-col items-center justify-center bg-[#16022e] text-white transition-opacity duration-500 ${
-            splashFade ? "opacity-0 pointer-events-none" : "opacity-100"
-          }`}
+          className="relative bg-gradient-to-b from-[#6302D1] via-[#4f02a8] to-[#320270] text-white"
+          onMouseMove={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const x = Math.round(((e.clientX - rect.left) / rect.width) * 100);
+            const y = Math.round(((e.clientY - rect.top) / Math.min(rect.height, 900)) * 100);
+            setPointer({ x, y });
+          }}
         >
-          <div className="flex flex-col items-center gap-4">
-            <AnimatedLogoMark size={76} />
-            <div className="text-center animate-rise">
-              <p className="text-2xl font-extrabold tracking-tight text-white">PettiPOS</p>
-              <p className="text-xs font-medium tracking-widest uppercase text-[#d8b4fe]/80 mt-1">
-                Your shop. Your sales. Simplified.
-              </p>
-            </div>
+          {/* Interactive Contour SVG Waves */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-[760px] overflow-hidden opacity-45">
+            <svg
+              viewBox="0 0 1440 720"
+              preserveAspectRatio="none"
+              className="h-full w-full transition-transform duration-700 ease-out"
+              style={{
+                transform: `translate3d(${(pointer.x - 50) * -0.18}px, ${(pointer.y - 50) * -0.12}px, 0) scale(1.04)`,
+              }}
+            >
+              {[0, 1, 2, 3, 4, 5].map((i) => (
+                <path
+                  key={i}
+                  fill="none"
+                  stroke="rgba(216, 180, 254, 0.32)"
+                  strokeWidth="1.5"
+                  d={`M-80,${110 + i * 95} C320,${40 + i * 65} 680,${260 + i * 75} 1520,${95 + i * 88}`}
+                />
+              ))}
+            </svg>
+            <div
+              className="absolute inset-0"
+              style={{
+                background: `radial-gradient(650px circle at ${pointer.x}% ${Math.min(pointer.y, 70)}%, rgba(216,180,254,0.22), transparent 70%)`,
+              }}
+            />
+            <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#5802bd] to-transparent" />
           </div>
-        </div>
-      )}
 
-      {/* ===================================================================
-          TOP CANVAS: HEADER + HERO + STATS + MARQUEES (PettiPOS Violet Theme)
-      =================================================================== */}
-      <div
-        className="relative bg-gradient-to-b from-[#6302D1] via-[#4f02a8] to-[#320270] text-white"
-        onMouseMove={(e) => {
-          const rect = e.currentTarget.getBoundingClientRect();
-          const x = Math.round(((e.clientX - rect.left) / rect.width) * 100);
-          const y = Math.round(((e.clientY - rect.top) / Math.min(rect.height, 900)) * 100);
-          setPointer({ x, y });
-        }}
-      >
-        {/* Interactive Contour SVG Waves (Festie-inspired wave field in PettiPOS lavender) */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[760px] overflow-hidden opacity-45">
-          <svg
-            viewBox="0 0 1440 720"
-            preserveAspectRatio="none"
-            className="h-full w-full transition-transform duration-700 ease-out"
-            style={{
-              transform: `translate3d(${(pointer.x - 50) * -0.18}px, ${(pointer.y - 50) * -0.12}px, 0) scale(1.04)`,
-            }}
-          >
-            {[0, 1, 2, 3, 4, 5].map((i) => (
-              <path
-                key={i}
-                fill="none"
-                stroke="rgba(216, 180, 254, 0.32)"
-                strokeWidth="1.5"
-                d={`M-80,${110 + i * 95} C320,${40 + i * 65} 680,${260 + i * 75} 1520,${95 + i * 88}`}
-              />
-            ))}
-          </svg>
-          <div
-            className="absolute inset-0"
-            style={{
-              background: `radial-gradient(650px circle at ${pointer.x}% ${Math.min(pointer.y, 70)}%, rgba(216,180,254,0.22), transparent 70%)`,
-            }}
-          />
-          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#5802bd] to-transparent" />
-        </div>
+          {/* 1. HEADER */}
+          <header className="relative z-[1000] w-full">
+            <div className="mx-auto flex max-w-[1440px] items-center justify-between px-5 py-4 md:px-[58px] lg:px-[100px] md:py-[24px]">
+              <Link to="/" className="flex items-center gap-2 transition-transform hover:scale-105">
+                <Logo theme="dark" markSize={32} textSize="text-xl tracking-tight" />
+              </Link>
 
-        {/* 1. HEADER */}
-        <header className="relative z-[1000] w-full">
-          <div className="mx-auto flex max-w-[1440px] items-center justify-between px-6 py-4 md:px-[58px] lg:px-[100px] md:py-[24px]">
-            <Link to="/" className="flex items-center gap-2 transition-transform hover:scale-105">
-              <Logo theme="dark" markSize={32} textSize="text-xl tracking-tight" />
-            </Link>
-
-            <nav className="hidden md:flex items-center gap-8 text-base font-medium text-white/90">
-              <a href="#features" className="transition-transform hover:scale-105 hover:text-white">
-                Features
-              </a>
-              <a href="#pricing" className="transition-transform hover:scale-105 hover:text-white">
-                Pricing
-              </a>
-              <a href="#faq" className="transition-transform hover:scale-105 hover:text-white">
-                FAQ
-              </a>
-            </nav>
-
-            <div className="hidden md:flex items-center gap-3">
-              {status !== "signedOut" && status !== "loading" ? (
-                <button
-                  type="button"
-                  onClick={goToApp}
-                  className="rounded-full bg-white px-6 py-2.5 text-sm font-bold text-[#16022e] shadow-md transition-all hover:scale-105 active:scale-95 cursor-pointer"
+              <nav className="hidden md:flex items-center gap-8 text-base font-medium text-white/90">
+                <a
+                  href="#features"
+                  className="transition-transform hover:scale-105 hover:text-white"
                 >
-                  Open POS
-                </button>
-              ) : (
-                <>
-                  <Link
-                    to="/signin"
-                    className="px-4 py-2 text-sm font-semibold text-white/90 hover:text-white transition-colors"
+                  Features
+                </a>
+                <a
+                  href="#pricing"
+                  className="transition-transform hover:scale-105 hover:text-white"
+                >
+                  Pricing
+                </a>
+                <a href="#faq" className="transition-transform hover:scale-105 hover:text-white">
+                  FAQ
+                </a>
+              </nav>
+
+              <div className="hidden md:flex items-center gap-3">
+                {status !== "signedOut" && status !== "loading" ? (
+                  <motion.button
+                    whileHover={{ scale: 1.04 }}
+                    whileTap={{ scale: 0.96 }}
+                    type="button"
+                    onClick={goToApp}
+                    className="rounded-full bg-white px-6 py-2.5 text-sm font-bold text-[#16022e] shadow-md cursor-pointer"
                   >
-                    Sign In
-                  </Link>
+                    Open POS
+                  </motion.button>
+                ) : (
+                  <>
+                    <Link
+                      to="/signin"
+                      className="px-4 py-2 text-sm font-semibold text-white/90 hover:text-white transition-colors"
+                    >
+                      Sign In
+                    </Link>
+                    <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
+                      <Link
+                        to="/signup"
+                        className="inline-block rounded-full bg-white px-6 py-2.5 text-sm font-bold text-[#16022e] shadow-md"
+                      >
+                        Start Free
+                      </Link>
+                    </motion.div>
+                  </>
+                )}
+              </div>
+
+              <button
+                type="button"
+                className="md:hidden rounded-full bg-white/15 p-2.5 text-white backdrop-blur-md border border-white/20"
+                aria-label="Toggle navigation menu"
+                onClick={() => setMobileMenu((v) => !v)}
+              >
+                {mobileMenu ? <X className="size-5" /> : <Menu className="size-5" />}
+              </button>
+            </div>
+
+            <AnimatePresence>
+              {mobileMenu && (
+                <motion.div
+                  initial={{ opacity: 0, y: -12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -12 }}
+                  transition={{ duration: 0.22 }}
+                  className="md:hidden mx-4 mb-4 rounded-3xl border border-white/20 bg-[#16022e]/95 p-5 backdrop-blur-xl space-y-3"
+                >
+                  <a
+                    href="#features"
+                    onClick={() => setMobileMenu(false)}
+                    className="block py-1.5 text-sm font-medium"
+                  >
+                    Features
+                  </a>
+                  <a
+                    href="#pricing"
+                    onClick={() => setMobileMenu(false)}
+                    className="block py-1.5 text-sm font-medium"
+                  >
+                    Pricing
+                  </a>
+                  <a
+                    href="#faq"
+                    onClick={() => setMobileMenu(false)}
+                    className="block py-1.5 text-sm font-medium"
+                  >
+                    FAQ
+                  </a>
+                  <div className="pt-2 flex flex-col gap-2">
+                    <Link
+                      to="/signin"
+                      className="w-full rounded-full border border-white/25 py-2.5 text-center text-sm font-semibold text-white"
+                    >
+                      Sign In
+                    </Link>
+                    <Link
+                      to="/signup"
+                      className="w-full rounded-full bg-white py-2.5 text-center text-sm font-bold text-[#16022e]"
+                    >
+                      Start Free
+                    </Link>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </header>
+
+          {/* 2. HERO (Minimal Tagline + Dual Pills + Floating New Sale Card + 3 Feature Icons) */}
+          <section className="relative z-10 flex flex-col items-center justify-center px-4 pt-6 pb-14 text-center">
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-30 mx-auto max-w-4xl"
+            >
+              <h1 className="font-black uppercase leading-[0.88] tracking-[-0.04em] select-none">
+                <span className="block text-[clamp(44px,11vw,124px)]">
+                  <span className="text-[#16022e]">SELL. </span>
+                  <span className="text-[#d8b4fe]">SMILE.</span>
+                </span>
+                <span className="block text-[clamp(44px,11vw,124px)] text-white drop-shadow-[0_6px_28px_rgba(22,2,46,0.3)]">
+                  REPEAT.
+                </span>
+              </h1>
+
+              <p className="mx-auto mt-5 max-w-md text-sm sm:text-lg leading-relaxed text-white/90 font-medium">
+                Fast billing, barcode scanning, and loyalty for modern retail shops.
+              </p>
+
+              <div className="mt-7 flex items-center justify-center gap-3.5">
+                <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
                   <Link
                     to="/signup"
-                    className="rounded-full bg-white px-6 py-2.5 text-sm font-bold text-[#16022e] shadow-md transition-all hover:scale-105 active:scale-95"
+                    className="inline-block rounded-full bg-[#16022e] px-7 py-3 text-sm sm:text-base font-bold text-white shadow-xl"
                   >
-                    Start Free Trial
+                    Start Free
                   </Link>
-                </>
-              )}
-            </div>
+                </motion.div>
+                <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
+                  <a
+                    href="#pricing"
+                    className="inline-block rounded-full bg-white px-7 py-3 text-sm sm:text-base font-bold text-[#16022e] shadow-xl"
+                  >
+                    View Pricing
+                  </a>
+                </motion.div>
+              </div>
+            </motion.div>
 
-            <button
-              type="button"
-              className="md:hidden rounded-full bg-white/15 p-2.5 text-white backdrop-blur-md"
-              aria-label="Toggle navigation menu"
-              onClick={() => setMobileMenu((v) => !v)}
+            {/* Floating Tilted "New Sale" POS UI Card (Mobile + Desktop) */}
+            <motion.div
+              initial={{ opacity: 0, y: 40, rotate: -4 }}
+              animate={{ opacity: 1, y: 0, rotate: -2 }}
+              transition={{ type: "spring", stiffness: 120, damping: 16, delay: 0.18 }}
+              className="relative z-20 mt-12 w-full max-w-[330px] sm:max-w-[360px]"
             >
-              {mobileMenu ? <X className="size-5" /> : <Menu className="size-5" />}
-            </button>
-          </div>
+              {/* Playful corner sparkle ticks */}
+              <div className="pointer-events-none absolute -top-6 -right-3 flex gap-1 text-white/90">
+                <span className="h-3.5 w-0.5 rotate-[-20deg] rounded-full bg-white" />
+                <span className="h-4 w-0.5 rotate-[12deg] rounded-full bg-white" />
+                <span className="h-3 w-0.5 rotate-[38deg] rounded-full bg-white" />
+              </div>
 
-          {mobileMenu && (
-            <div className="md:hidden mx-4 mb-4 rounded-3xl border border-white/20 bg-[#16022e]/95 p-5 backdrop-blur-xl space-y-3 animate-rise">
-              <a
-                href="#features"
-                onClick={() => setMobileMenu(false)}
-                className="block py-1.5 text-sm font-medium"
+              {/* Layered shadow card behind */}
+              <div className="absolute inset-0 translate-y-3 translate-x-2 rotate-[4deg] rounded-[28px] bg-[#16022e]/25 backdrop-blur-sm" />
+
+              {/* Main Floating New Sale Card */}
+              <motion.div
+                animate={{ y: [0, -7, 0] }}
+                transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
+                className="relative rounded-[28px] bg-white p-5 text-left text-[#16022e] shadow-2xl"
               >
-                Features
-              </a>
-              <a
-                href="#pricing"
-                onClick={() => setMobileMenu(false)}
-                className="block py-1.5 text-sm font-medium"
-              >
-                Pricing
-              </a>
-              <a
-                href="#faq"
-                onClick={() => setMobileMenu(false)}
-                className="block py-1.5 text-sm font-medium"
-              >
-                FAQ
-              </a>
-              <div className="pt-2 flex flex-col gap-2">
-                <Link
-                  to="/signin"
-                  className="w-full rounded-full border border-white/25 py-2.5 text-center text-sm font-semibold text-white"
-                >
-                  Sign In
-                </Link>
+                <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
+                  <div className="flex items-center gap-2 text-sm font-bold">
+                    <ShoppingCart className="size-4 text-[#6302D1]" />
+                    <span>New Sale</span>
+                  </div>
+                  <ScanLine className="size-4 text-[#6302D1]" />
+                </div>
+
+                <div className="mt-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between rounded-2xl bg-slate-50 px-3.5 py-2.5">
+                    <div>
+                      <p className="text-xs sm:text-sm font-bold text-slate-900">
+                        Filter Coffee 250g
+                      </p>
+                      <p className="text-[11px] text-slate-500">×1</p>
+                    </div>
+                    <span className="text-xs sm:text-sm font-bold tabular-nums">₹180.00</span>
+                  </div>
+                  <div className="flex items-center justify-between rounded-2xl bg-slate-50 px-3.5 py-2.5">
+                    <div>
+                      <p className="text-xs sm:text-sm font-bold text-slate-900">Milk 1 L</p>
+                      <p className="text-[11px] text-slate-500">×2</p>
+                    </div>
+                    <span className="text-xs sm:text-sm font-bold tabular-nums">₹110.00</span>
+                  </div>
+                </div>
+
+                <div className="mt-4 flex items-center justify-between pt-2">
+                  <span className="text-sm font-bold text-slate-700">Total</span>
+                  <span className="text-lg font-black tabular-nums text-[#16022e]">₹290.00</span>
+                </div>
+
                 <Link
                   to="/signup"
-                  className="w-full rounded-full bg-white py-2.5 text-center text-sm font-bold text-[#16022e]"
+                  className="mt-3.5 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#6302D1] py-3 text-xs sm:text-sm font-bold text-white shadow-md shadow-[#6302D1]/30 transition-colors hover:bg-[#5102ad]"
                 >
-                  Start Free Trial
+                  <CheckCircle2 className="size-4" />
+                  <span>Complete Sale</span>
                 </Link>
-              </div>
-            </div>
-          )}
-        </header>
+              </motion.div>
+            </motion.div>
 
-        {/* 2. HERO (Minimal Giant Stacked Headline + Dual Pills) */}
-        <section className="relative z-10 flex min-h-[calc(100vh-110px)] flex-col items-center justify-center px-4 pt-6 pb-16 text-center">
-          <div className="relative z-30 mx-auto max-w-5xl animate-rise">
-            <h1 className="font-black uppercase leading-[0.86] tracking-[-0.04em] select-none">
-              <span className="block text-[clamp(52px,11.5vw,136px)]">
-                <span className="text-[#16022e]">SELL </span>
-                <span className="text-[#d8b4fe]">IN</span>
-              </span>
-              <span className="block text-[clamp(52px,11.5vw,136px)] text-white drop-shadow-[0_6px_28px_rgba(22,2,46,0.3)]">
-                SECONDS.
-              </span>
-            </h1>
-
-            <p className="mx-auto mt-6 max-w-lg text-base sm:text-xl leading-7 text-white/90 font-medium">
-              Fast billing, barcode scanning, and loyalty for modern retail shops.
-            </p>
-
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-              <Link
-                to="/signup"
-                className="rounded-full bg-[#16022e] px-8 py-3.5 text-base font-bold text-white shadow-xl transition-all hover:scale-105 active:scale-95"
-              >
-                Start Free
-              </Link>
-              <a
-                href="#pricing"
-                className="rounded-full border border-white/30 bg-white px-8 py-3.5 text-base font-bold text-[#16022e] shadow-xl transition-all hover:scale-105 active:scale-95"
-              >
-                View Pricing
-              </a>
-            </div>
-          </div>
-        </section>
-
-        {/* 3. ROUNDED WHITE RETAIL CATEGORY MARQUEE STRIP */}
-        <section className="relative z-10 py-6">
-          <div className="relative mx-0 md:mx-8 overflow-hidden rounded-none md:rounded-[28px] border border-zinc-100 bg-white py-8 md:py-10 shadow-sm">
-            <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 md:w-28 bg-gradient-to-r from-white to-transparent" />
-            <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 md:w-28 bg-gradient-to-l from-white to-transparent" />
-            <div className="flex w-max animate-slide-scroll items-center gap-10 hover:[animation-play-state:paused]">
-              {[...SHOP_TYPES, ...SHOP_TYPES].map((label, i) => (
+            {/* Bottom 3-Icon Quick Capabilities Strip */}
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.35 }}
+              className="mt-10 grid grid-cols-3 items-center gap-4 sm:gap-10 max-w-md w-full"
+            >
+              {[
+                { icon: Zap, label: "Billing" },
+                { icon: Package, label: "Inventory" },
+                { icon: Users, label: "Loyalty" },
+              ].map((item, idx) => (
                 <div
-                  key={`${label}-${i}`}
-                  className="flex items-center gap-3 px-4 text-slate-800 opacity-85 hover:opacity-100 transition-opacity"
+                  key={item.label}
+                  className={`flex flex-col items-center gap-2 ${
+                    idx > 0 ? "border-l border-white/20" : ""
+                  }`}
                 >
-                  <span className="grid size-10 place-items-center rounded-2xl bg-[#f3e8ff] text-[#6302D1]">
-                    <Store className="size-5" />
+                  <span className="grid size-10 place-items-center rounded-xl bg-white/15 backdrop-blur-md text-white">
+                    <item.icon className="size-4" />
                   </span>
-                  <span className="whitespace-nowrap text-base md:text-lg font-extrabold tracking-tight">
-                    {label}
-                  </span>
+                  <span className="text-xs font-semibold text-white/90">{item.label}</span>
                 </div>
               ))}
-            </div>
-          </div>
-        </section>
+            </motion.div>
+          </section>
 
-        {/* 5. INTERACTIVE FEATURE SHOWCASE + 3-COLUMN VERTICAL MARQUEE */}
-        <section
-          id="features"
-          className="relative z-10 mx-auto max-w-[1440px] px-6 py-16 md:px-[58px] lg:px-[100px]"
-        >
-          <div className="flex flex-col lg:flex-row lg:items-center gap-12">
-            {/* Left Dynamic Showcase */}
-            <div className="lg:w-[46%] space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-white backdrop-blur-md shadow-sm">
-                <activeFeature.icon className="size-3.5 text-[#d8b4fe]" />
-                <span>{activeFeature.badge}</span>
-              </div>
-
-              <h2
-                key={activeFeature.id}
-                className="text-4xl sm:text-5xl lg:text-[54px] font-extrabold leading-[1.06] tracking-tight text-white animate-rise"
-              >
-                {activeFeature.title}
-              </h2>
-
-              <p className="text-base sm:text-lg leading-relaxed text-white/90 min-h-[84px]">
-                {activeFeature.description}
-              </p>
-
-              <div>
-                <Link
-                  to="/signup"
-                  className="inline-flex items-center gap-2 rounded-full bg-white px-8 py-3.5 text-base font-extrabold text-[#6302D1] shadow-xl transition-all hover:scale-105 active:scale-95"
-                >
-                  Create my shop <ArrowRight className="size-4" />
-                </Link>
-              </div>
-            </div>
-
-            {/* Right 3-Column Vertical Marquee (Click any card to switch feature!) */}
-            <div className="lg:w-[54%]">
-              <div className="marquee-container mask-fade-y grid h-[430px] sm:h-[470px] grid-cols-3 gap-2.5 sm:gap-3.5 overflow-hidden px-1">
-                {[
-                  { items: col1, cls: "animate-marquee-col-down" },
-                  { items: col2, cls: "animate-marquee-col-up" },
-                  { items: col3, cls: "animate-marquee-col-down" },
-                ].map((col, colIdx) => (
-                  <div key={colIdx} className="relative overflow-hidden">
-                    <div className={`marquee-track flex flex-col gap-3 ${col.cls}`}>
-                      {[...col.items, ...col.items].map((feat, idx) => {
-                        const active = feat.id === activeFeature.id;
-                        return (
-                          <button
-                            key={`${feat.id}-${idx}`}
-                            type="button"
-                            onClick={() => setActiveFeatureId(feat.id)}
-                            className={`text-left rounded-[18px] sm:rounded-[24px] p-3.5 sm:p-5 backdrop-blur-md transition-all duration-300 cursor-pointer ${
-                              active
-                                ? "bg-white/90 text-[#16022e] scale-[1.03] shadow-xl z-20"
-                                : "bg-white/15 border border-white/15 text-white hover:bg-white/25"
-                            }`}
-                          >
-                            <feat.icon
-                              className={`size-5 mb-2.5 ${active ? "text-[#6302D1]" : "text-[#d8b4fe]"}`}
-                            />
-                            <p className="text-xs sm:text-sm font-bold leading-snug">
-                              {feat.shortTitle}
-                            </p>
-                            <p
-                              className={`mt-1 text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold ${
-                                active ? "text-[#6302D1]" : "text-purple-200/75"
-                              }`}
-                            >
-                              {feat.badge}
-                            </p>
-                          </button>
-                        );
-                      })}
-                    </div>
+          {/* 3. ROUNDED WHITE RETAIL CATEGORY MARQUEE STRIP */}
+          <motion.section {...revealUp} className="relative z-10 py-6">
+            <div className="relative mx-0 md:mx-8 overflow-hidden rounded-none md:rounded-[28px] border border-zinc-100 bg-white py-8 md:py-10 shadow-sm">
+              <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 md:w-28 bg-gradient-to-r from-white to-transparent" />
+              <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 md:w-28 bg-gradient-to-l from-white to-transparent" />
+              <div className="flex w-max animate-slide-scroll items-center gap-10 hover:[animation-play-state:paused]">
+                {[...SHOP_TYPES, ...SHOP_TYPES].map((label, i) => (
+                  <div
+                    key={`${label}-${i}`}
+                    className="flex items-center gap-3 px-4 text-slate-800 opacity-85 hover:opacity-100 transition-opacity"
+                  >
+                    <span className="grid size-10 place-items-center rounded-2xl bg-[#f3e8ff] text-[#6302D1]">
+                      <Store className="size-5" />
+                    </span>
+                    <span className="whitespace-nowrap text-base md:text-lg font-extrabold tracking-tight">
+                      {label}
+                    </span>
                   </div>
                 ))}
               </div>
             </div>
-          </div>
-        </section>
+          </motion.section>
 
-        {/* 6. 3-ROW HORIZONTAL CAPABILITY PILL MARQUEE */}
-        <section className="relative z-10 pb-20 pt-4">
-          <div className="mask-fade-x flex flex-col gap-3.5 sm:gap-5 overflow-hidden">
-            {CAPABILITY_ROWS.map((row, rowIdx) => {
-              const anim =
-                rowIdx === 0
-                  ? "animate-tag-left-slow"
-                  : rowIdx === 1
-                    ? "animate-tag-right"
-                    : "animate-tag-left";
-              return (
-                <div
-                  key={rowIdx}
-                  className={`flex w-max items-center gap-3.5 sm:gap-5 ${anim} hover:[animation-play-state:paused]`}
+          {/* 4. INTERACTIVE FEATURE SHOWCASE + 3-COLUMN VERTICAL MARQUEE */}
+          <motion.section
+            {...revealUp}
+            id="features"
+            className="relative z-10 mx-auto max-w-[1440px] px-6 py-16 md:px-[58px] lg:px-[100px]"
+          >
+            <div className="flex flex-col lg:flex-row lg:items-center gap-12">
+              {/* Left Dynamic Showcase with AnimatePresence */}
+              <div className="lg:w-[46%] space-y-6">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeFeature.id}
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -12 }}
+                    transition={{ duration: 0.25, ease: "easeOut" }}
+                    className="space-y-5"
+                  >
+                    <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-white backdrop-blur-md shadow-sm">
+                      <activeFeature.icon className="size-3.5 text-[#d8b4fe]" />
+                      <span>{activeFeature.badge}</span>
+                    </div>
+
+                    <h2 className="text-4xl sm:text-5xl lg:text-[54px] font-extrabold leading-[1.06] tracking-tight text-white">
+                      {activeFeature.title}
+                    </h2>
+
+                    <p className="text-base sm:text-lg leading-relaxed text-white/90 min-h-[84px]">
+                      {activeFeature.description}
+                    </p>
+                  </motion.div>
+                </AnimatePresence>
+
+                <motion.div
+                  whileHover={{ scale: 1.04 }}
+                  whileTap={{ scale: 0.96 }}
+                  className="inline-block"
                 >
-                  {[...row, ...row].map((pill, i) => (
-                    <span
-                      key={`${pill.label}-${i}`}
-                      className={`whitespace-nowrap rounded-[20px] sm:rounded-[30px] border sm:border-2 border-white px-4 py-2 sm:px-6 sm:py-2.5 text-xs sm:text-sm font-bold shadow-[0_2px_10px_rgba(255,255,255,0.28)] transition-transform hover:scale-105 ${
-                        pill.solid ? "bg-white text-[#16022e]" : "bg-transparent text-white"
-                      }`}
-                    >
-                      {pill.label}
-                    </span>
+                  <Link
+                    to="/signup"
+                    className="inline-flex items-center gap-2 rounded-full bg-white px-8 py-3.5 text-base font-extrabold text-[#6302D1] shadow-xl"
+                  >
+                    Create my shop <ArrowRight className="size-4" />
+                  </Link>
+                </motion.div>
+              </div>
+
+              {/* Right 3-Column Vertical Marquee */}
+              <div className="lg:w-[54%]">
+                <div className="marquee-container mask-fade-y grid h-[430px] sm:h-[470px] grid-cols-3 gap-2.5 sm:gap-3.5 overflow-hidden px-1">
+                  {[
+                    { items: col1, cls: "animate-marquee-col-down" },
+                    { items: col2, cls: "animate-marquee-col-up" },
+                    { items: col3, cls: "animate-marquee-col-down" },
+                  ].map((col, colIdx) => (
+                    <div key={colIdx} className="relative overflow-hidden">
+                      <div className={`marquee-track flex flex-col gap-3 ${col.cls}`}>
+                        {[...col.items, ...col.items].map((feat, idx) => {
+                          const active = feat.id === activeFeature.id;
+                          return (
+                            <button
+                              key={`${feat.id}-${idx}`}
+                              type="button"
+                              onClick={() => setActiveFeatureId(feat.id)}
+                              className={`text-left rounded-[18px] sm:rounded-[24px] p-3.5 sm:p-5 backdrop-blur-md transition-all duration-300 cursor-pointer ${
+                                active
+                                  ? "bg-white/90 text-[#16022e] scale-[1.03] shadow-xl z-20"
+                                  : "bg-white/15 border border-white/15 text-white hover:bg-white/25"
+                              }`}
+                            >
+                              <feat.icon
+                                className={`size-5 mb-2.5 ${active ? "text-[#6302D1]" : "text-[#d8b4fe]"}`}
+                              />
+                              <p className="text-xs sm:text-sm font-bold leading-snug">
+                                {feat.shortTitle}
+                              </p>
+                              <p
+                                className={`mt-1 text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold ${
+                                  active ? "text-[#6302D1]" : "text-purple-200/75"
+                                }`}
+                              >
+                                {feat.badge}
+                              </p>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
                   ))}
                 </div>
-              );
-            })}
-          </div>
-        </section>
-      </div>
-
-      {/* ===================================================================
-          7. ROUNDED-TOP WHITE SHEET: LIVE PRICING + REVIEWS MARQUEE + FAQ + CTA
-      =================================================================== */}
-      <div className="relative z-20 -mt-10 rounded-t-[40px] md:rounded-t-[50px] bg-white pt-16 md:pt-24 pb-20">
-        {/* LIVE PLANS (Connected to Supabase get_public_plans) */}
-        <section id="pricing" className="mx-auto max-w-6xl px-4 sm:px-6 pb-20">
-          <div className="text-center max-w-2xl mx-auto space-y-3">
-            <span className="inline-block rounded-full bg-[#f3e8ff] px-3.5 py-1 text-xs font-extrabold uppercase tracking-widest text-[#6302D1]">
-              Plans &amp; Pricing
-            </span>
-            <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#040404]">
-              Simple, transparent plans
-            </h2>
-            <p className="text-slate-600 text-sm sm:text-base">
-              Start free locally on your device, or scale with Pro cloud backup and Business
-              loyalty.
-            </p>
-          </div>
-
-          <div className="mt-12 grid gap-6 md:grid-cols-3 items-stretch">
-            {plansLoading ? (
-              Array.from({ length: 3 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="h-[420px] rounded-[28px] border border-slate-200 bg-slate-50 animate-pulse p-7"
-                />
-              ))
-            ) : plansError || !plans?.length ? (
-              <div className="md:col-span-3 rounded-[28px] border border-slate-200 bg-slate-50 p-8 text-center">
-                <p className="text-base font-semibold text-slate-900">
-                  Couldn&apos;t load subscription plans right now
-                </p>
-                <p className="mt-1 text-sm text-slate-500">
-                  Live plans are loaded directly from the backend database. Please try again.
-                </p>
-                <Button
-                  variant="outline"
-                  className="mt-4 rounded-full"
-                  onClick={() => void refetchPlans()}
-                >
-                  Try again
-                </Button>
               </div>
-            ) : (
-              plans
-                .slice()
-                .sort((a, b) => a.sortOrder - b.sortOrder)
-                .map((plan: Plan) => {
-                  const popular = plan.slug === "pro";
-                  return (
-                    <div
-                      key={plan.id}
-                      className={`relative rounded-[28px] p-7 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 ${
-                        popular
-                          ? "bg-[#16022e] text-white border-2 border-[#6302D1] shadow-2xl shadow-[#6302D1]/20"
-                          : "bg-[#f8f7fa] text-slate-900 border border-slate-200/80 shadow-xs hover:shadow-lg"
-                      }`}
-                    >
-                      {popular && (
-                        <span className="absolute -top-3.5 right-6 rounded-full bg-[#d8b4fe] px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#16022e]">
-                          Most Popular
-                        </span>
-                      )}
-                      <div>
-                        <h3
-                          className={`text-xl font-extrabold ${popular ? "text-white" : "text-slate-900"}`}
-                        >
-                          {plan.name}
-                        </h3>
-                        <p
-                          className={`mt-1 text-xs ${popular ? "text-purple-200/80" : "text-slate-500"}`}
-                        >
-                          {plan.description}
-                        </p>
-                        <div className="mt-5 flex items-baseline gap-1">
-                          <span className="text-4xl font-black tabular-nums">
-                            {plan.priceAmount === 0 ? "₹0" : `₹${plan.priceAmount}`}
-                          </span>
-                          <span
-                            className={`text-xs ${popular ? "text-purple-200/70" : "text-slate-500"}`}
-                          >
-                            {plan.priceAmount === 0 ? "/ forever" : `/ ${plan.billingCycle}`}
-                          </span>
-                        </div>
-                        <ul className="mt-6 space-y-2.5">
-                          {(plan.features ?? []).map((feat) => (
-                            <li key={feat} className="flex items-start gap-2.5 text-sm">
-                              <Check
-                                className={`size-4 shrink-0 mt-0.5 ${popular ? "text-[#d8b4fe]" : "text-[#6302D1]"}`}
-                              />
-                              <span className={popular ? "text-purple-100/90" : "text-slate-700"}>
-                                {feat}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
+            </div>
+          </motion.section>
+        </div>
 
-                      <Button
-                        asChild
-                        size="lg"
-                        className={`mt-8 w-full rounded-full font-bold transition-transform hover:scale-[1.02] ${
+        {/* ===================================================================
+            ROUNDED-TOP WHITE SHEET: LIVE PRICING + REVIEWS + FAQ + CTA
+        =================================================================== */}
+        <div className="relative z-20 -mt-8 rounded-t-[40px] md:rounded-t-[50px] bg-white pt-16 md:pt-24 pb-20">
+          {/* LIVE PLANS (With Skeleton Loading States) */}
+          <section id="pricing" className="mx-auto max-w-6xl px-4 sm:px-6 pb-20">
+            <motion.div {...revealUp} className="text-center max-w-2xl mx-auto space-y-3">
+              <span className="inline-block rounded-full bg-[#f3e8ff] px-3.5 py-1 text-xs font-extrabold uppercase tracking-widest text-[#6302D1]">
+                Plans &amp; Pricing
+              </span>
+              <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#040404]">
+                Simple, transparent plans
+              </h2>
+              <p className="text-slate-600 text-sm sm:text-base">
+                Start free locally on your device, or scale with Pro cloud backup and Business
+                loyalty.
+              </p>
+            </motion.div>
+
+            <div className="mt-12 grid gap-6 md:grid-cols-3 items-stretch">
+              {plansLoading ? (
+                Array.from({ length: 3 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="rounded-[28px] border border-slate-200/80 bg-[#f8f7fa] p-7 flex flex-col justify-between space-y-6"
+                  >
+                    <div className="space-y-3">
+                      <Skeleton className="h-6 w-28" />
+                      <Skeleton className="h-4 w-48" />
+                      <Skeleton className="h-10 w-32 mt-4" />
+                      <div className="space-y-2.5 pt-4">
+                        <Skeleton className="h-4 w-full" />
+                        <Skeleton className="h-4 w-5/6" />
+                        <Skeleton className="h-4 w-4/5" />
+                        <Skeleton className="h-4 w-3/4" />
+                      </div>
+                    </div>
+                    <Skeleton className="h-11 w-full rounded-full" />
+                  </div>
+                ))
+              ) : plansError || !plans?.length ? (
+                <div className="md:col-span-3 rounded-[28px] border border-slate-200 bg-slate-50 p-8 text-center">
+                  <p className="text-base font-semibold text-slate-900">
+                    Couldn&apos;t load subscription plans right now
+                  </p>
+                  <p className="mt-1 text-sm text-slate-500">
+                    Live plans are loaded directly from the backend database. Please try again.
+                  </p>
+                  <Button
+                    variant="outline"
+                    className="mt-4 rounded-full"
+                    onClick={() => void refetchPlans()}
+                  >
+                    Try again
+                  </Button>
+                </div>
+              ) : (
+                plans
+                  .slice()
+                  .sort((a, b) => a.sortOrder - b.sortOrder)
+                  .map((plan: Plan, idx: number) => {
+                    const popular = plan.slug === "pro";
+                    return (
+                      <motion.div
+                        key={plan.id}
+                        initial={{ opacity: 0, y: 28 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.15 }}
+                        transition={{ duration: 0.5, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                        whileHover={{ y: -6 }}
+                        className={`relative rounded-[28px] p-7 flex flex-col justify-between transition-shadow duration-300 ${
                           popular
-                            ? "bg-[#d8b4fe] hover:bg-[#e9d5ff] text-[#16022e]"
-                            : "bg-[#6302D1] hover:bg-[#5102ad] text-white"
+                            ? "bg-[#16022e] text-white border-2 border-[#6302D1] shadow-2xl shadow-[#6302D1]/20"
+                            : "bg-[#f8f7fa] text-slate-900 border border-slate-200/80 shadow-xs hover:shadow-lg"
                         }`}
                       >
-                        <Link to="/signup" search={{ plan: plan.slug }}>
-                          {plan.priceAmount === 0 ? "Start Free" : `Choose ${plan.name}`}
-                        </Link>
-                      </Button>
-                    </div>
-                  );
-                })
-            )}
-          </div>
-        </section>
+                        {popular && (
+                          <span className="absolute -top-3.5 right-6 rounded-full bg-[#d8b4fe] px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#16022e]">
+                            Most Popular
+                          </span>
+                        )}
+                        <div>
+                          <h3
+                            className={`text-xl font-extrabold ${popular ? "text-white" : "text-slate-900"}`}
+                          >
+                            {plan.name}
+                          </h3>
+                          <p
+                            className={`mt-1 text-xs ${popular ? "text-purple-200/80" : "text-slate-500"}`}
+                          >
+                            {plan.description}
+                          </p>
+                          <div className="mt-5 flex items-baseline gap-1">
+                            <span className="text-4xl font-black tabular-nums">
+                              {plan.priceAmount === 0 ? "₹0" : `₹${plan.priceAmount}`}
+                            </span>
+                            <span
+                              className={`text-xs ${popular ? "text-purple-200/70" : "text-slate-500"}`}
+                            >
+                              {plan.priceAmount === 0 ? "/ forever" : `/ ${plan.billingCycle}`}
+                            </span>
+                          </div>
+                          <ul className="mt-6 space-y-2.5">
+                            {(plan.features ?? []).map((feat) => (
+                              <li key={feat} className="flex items-start gap-2.5 text-sm">
+                                <Check
+                                  className={`size-4 shrink-0 mt-0.5 ${popular ? "text-[#d8b4fe]" : "text-[#6302D1]"}`}
+                                />
+                                <span className={popular ? "text-purple-100/90" : "text-slate-700"}>
+                                  {feat}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
 
-        {/* TESTIMONIALS HORIZONTAL MARQUEE */}
-        <section id="reviews" className="py-10 overflow-hidden">
-          <div className="mx-auto max-w-4xl px-4 text-center mb-12">
-            <h2 className="text-4xl sm:text-5xl md:text-[64px] font-normal leading-[1.05] tracking-tight text-[#040404]">
-              It&apos;s not about saving time.
-            </h2>
-            <p className="mt-3 text-base sm:text-lg text-zinc-600">
-              It&apos;s about running a calm, fast, trustworthy counter every single day.
-            </p>
-          </div>
-
-          <div className="mask-fade-x overflow-hidden py-2">
-            <div className="flex w-max animate-tag-left gap-5 px-4 hover:[animation-play-state:paused]">
-              {[...REVIEWS, ...REVIEWS].map((rev, i) => (
-                <article
-                  key={`${rev.author}-${i}`}
-                  className="w-[300px] sm:w-[340px] shrink-0 rounded-[28px] border border-[#e7e5e0] bg-[#f8f7f5] p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-md flex flex-col justify-between"
-                >
-                  <div>
-                    <p className="text-sm text-zinc-700 leading-[1.6] min-h-[82px]">
-                      &ldquo;{rev.quote}&rdquo;
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => setActiveReview(rev)}
-                      className="mt-3 text-xs font-semibold underline text-zinc-700 hover:text-[#6302D1] cursor-pointer"
-                    >
-                      Read full review
-                    </button>
-                  </div>
-                  <div className="mt-5 pt-4 border-t border-[#e7e5e0] flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-sm font-bold text-slate-900 truncate">{rev.author}</p>
-                      <p className="text-xs text-zinc-500 truncate">{rev.shop}</p>
-                    </div>
-                    <span className="shrink-0 rounded-[4px] bg-[#00c07f] px-2 py-0.5 text-[10px] font-bold tracking-widest text-white">
-                      ★★★★★
-                    </span>
-                  </div>
-                </article>
-              ))}
+                        <Button
+                          asChild
+                          size="lg"
+                          className={`mt-8 w-full rounded-full font-bold transition-transform hover:scale-[1.02] ${
+                            popular
+                              ? "bg-[#d8b4fe] hover:bg-[#e9d5ff] text-[#16022e]"
+                              : "bg-[#6302D1] hover:bg-[#5102ad] text-white"
+                          }`}
+                        >
+                          <Link to="/signup" search={{ plan: plan.slug }}>
+                            {plan.priceAmount === 0 ? "Start Free" : `Choose ${plan.name}`}
+                          </Link>
+                        </Button>
+                      </motion.div>
+                    );
+                  })
+              )}
             </div>
-          </div>
-        </section>
+          </section>
 
-        {/* STICKY LEFT / ACCORDION RIGHT FAQ */}
-        <section id="faq" className="mx-auto max-w-[1200px] px-4 sm:px-6 pt-20">
-          <div className="grid gap-10 lg:grid-cols-[1fr_1.15fr] items-start">
-            <div className="lg:sticky lg:top-28 space-y-3">
-              <h2 className="text-4xl sm:text-6xl xl:text-[72px] leading-[0.95] tracking-tight">
-                <span className="block font-semibold text-[#111827]">Frequently asked</span>
-                <span className="block font-medium text-[#6302D1]">questions</span>
+          {/* TESTIMONIALS HORIZONTAL MARQUEE */}
+          <motion.section {...revealUp} id="reviews" className="py-10 overflow-hidden">
+            <div className="mx-auto max-w-4xl px-4 text-center mb-12">
+              <h2 className="text-4xl sm:text-5xl md:text-[64px] font-normal leading-[1.05] tracking-tight text-[#040404]">
+                It&apos;s not about saving time.
               </h2>
-              <p className="text-sm sm:text-base text-[#6b7280] max-w-sm">
-                Everything you need to know about plans, barcode hardware, offline storage, and data
-                security.
+              <p className="mt-3 text-base sm:text-lg text-zinc-600">
+                It&apos;s about running a calm, fast, trustworthy counter every single day.
               </p>
             </div>
 
-            <div className="space-y-3.5">
-              {FAQS.map((item, idx) => {
-                const open = openFaq === idx;
-                return (
+            <div className="mask-fade-x overflow-hidden py-2">
+              <div className="flex w-max animate-tag-left gap-5 px-4 hover:[animation-play-state:paused]">
+                {[...REVIEWS, ...REVIEWS].map((rev, i) => (
                   <article
-                    key={item.q}
-                    className={`rounded-2xl p-5 sm:p-6 transition-all duration-300 ${
-                      open
-                        ? "border border-[#d8b4fe] bg-[#faf5ff] shadow-[0_4px_20px_-4px_rgba(99,2,209,0.12)]"
-                        : "bg-[#f8f7fa] border border-transparent shadow-xs"
-                    }`}
+                    key={`${rev.author}-${i}`}
+                    className="w-[300px] sm:w-[340px] shrink-0 rounded-[28px] border border-[#e7e5e0] bg-[#f8f7f5] p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-md flex flex-col justify-between"
                   >
-                    <button
-                      type="button"
-                      onClick={() => setOpenFaq(open ? null : idx)}
-                      className="flex w-full items-center justify-between gap-4 text-left font-bold text-slate-900 cursor-pointer"
-                    >
-                      <span className="text-base">{item.q}</span>
-                      <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#6302D1] text-white">
-                        {open ? <Minus className="size-4" /> : <Plus className="size-4" />}
-                      </span>
-                    </button>
-                    {open && (
-                      <p className="mt-3 text-sm text-slate-600 leading-relaxed animate-rise">
-                        {item.a}
+                    <div>
+                      <p className="text-sm text-zinc-700 leading-[1.6] min-h-[82px]">
+                        &ldquo;{rev.quote}&rdquo;
                       </p>
-                    )}
+                      <button
+                        type="button"
+                        onClick={() => setActiveReview(rev)}
+                        className="mt-3 text-xs font-semibold underline text-zinc-700 hover:text-[#6302D1] cursor-pointer"
+                      >
+                        Read full review
+                      </button>
+                    </div>
+                    <div className="mt-5 pt-4 border-t border-[#e7e5e0] flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-slate-900 truncate">{rev.author}</p>
+                        <p className="text-xs text-zinc-500 truncate">{rev.shop}</p>
+                      </div>
+                      <span className="shrink-0 rounded-[4px] bg-[#00c07f] px-2 py-0.5 text-[10px] font-bold tracking-widest text-white">
+                        ★★★★★
+                      </span>
+                    </div>
                   </article>
-                );
-              })}
+                ))}
+              </div>
             </div>
-          </div>
-        </section>
+          </motion.section>
 
-        {/* BOTTOM GIANT CTA */}
-        <section className="mx-auto max-w-4xl px-4 pt-24 text-center space-y-6">
-          <h2 className="text-4xl sm:text-6xl lg:text-[76px] font-semibold leading-[0.96] tracking-tight text-[#040404]">
-            Ready to run your next sale?
-          </h2>
-          <p className="text-base sm:text-lg text-zinc-600 max-w-lg mx-auto">
-            Launch your PettiPOS counter in under a minute — free to start, built to grow.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
-            <Link
-              to="/signup"
-              className="rounded-full bg-[#16022e] px-8 py-3.5 text-base sm:text-lg font-bold text-white shadow-lg transition-all hover:scale-105 active:scale-95"
-            >
-              Start Free Trial
-            </Link>
-            <Link
-              to="/signin"
-              className="rounded-full bg-[#6302D1] px-8 py-3.5 text-base sm:text-lg font-bold text-white shadow-lg transition-all hover:scale-105 active:scale-95"
-            >
-              Sign In
-            </Link>
-          </div>
-        </section>
-      </div>
-
-      {/* ===================================================================
-          8. BLACK FOOTER + OVERSIZED EDGE-TO-EDGE PETTIPOS WORDMARK
-      =================================================================== */}
-      <footer className="bg-black text-white border-t border-white/10 pt-14 overflow-hidden">
-        <div className="mx-auto max-w-[1440px] px-6 md:px-12 grid gap-10 lg:grid-cols-12 pb-12">
-          <div className="lg:col-span-4 space-y-4">
-            <Logo theme="dark" markSize={32} textSize="text-xl" />
-            <p className="text-sm text-[#7c839b] max-w-xs leading-relaxed">
-              Modern point of sale for retail shops — fast counter checkout, barcode scanning,
-              inventory, customer balances, and loyalty.
-            </p>
-            <a
-              href="mailto:support@pettipos.app"
-              className="inline-block text-sm text-[#d8b4fe] hover:underline"
-            >
-              support@pettipos.app
-            </a>
-          </div>
-
-          <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-8 text-sm">
-            <div className="space-y-3">
-              <p className="font-bold text-white">Product</p>
-              <ul className="space-y-2 text-[#7c839b]">
-                <li>
-                  <a href="#features" className="hover:text-white">
-                    Features
-                  </a>
-                </li>
-                <li>
-                  <a href="#pricing" className="hover:text-white">
-                    Pricing
-                  </a>
-                </li>
-                <li>
-                  <a href="#faq" className="hover:text-white">
-                    FAQ
-                  </a>
-                </li>
-              </ul>
-            </div>
-            <div className="space-y-3">
-              <p className="font-bold text-white">Capabilities</p>
-              <ul className="space-y-2 text-[#7c839b]">
-                <li>Barcode Camera Scan</li>
-                <li>Two-Way Balances</li>
-                <li>Business Loyalty</li>
-              </ul>
-            </div>
-            <div className="space-y-3">
-              <p className="font-bold text-white">Account</p>
-              <ul className="space-y-2 text-[#7c839b]">
-                <li>
-                  <Link to="/signup" className="hover:text-white">
-                    Create Shop
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/signin" className="hover:text-white">
-                    Sign In
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/install" className="hover:text-white">
-                    Install App
-                  </Link>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        <div className="mx-auto max-w-[1440px] px-6 md:px-12 border-t border-white/10 py-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#7c839b]">
-          <p>© {new Date().getFullYear()} PettiPOS. All rights reserved.</p>
-          <p>Isolated multi-tenant POS backed by PostgreSQL RLS</p>
-        </div>
-
-        {/* Oversized Wordmark */}
-        <div className="select-none text-center overflow-hidden pt-2">
-          <p className="text-[clamp(64px,19vw,280px)] font-black leading-[0.82] tracking-[-0.05em] bg-gradient-to-b from-white via-[#d8b4fe]/70 to-[#6302D1]/20 bg-clip-text text-transparent">
-            PETTIPOS
-          </p>
-        </div>
-      </footer>
-
-      {/* Review Modal */}
-      {activeReview && (
-        <div
-          className="fixed inset-0 z-[2100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
-          onClick={() => setActiveReview(null)}
-        >
-          <div
-            className="w-full max-w-lg rounded-3xl bg-white p-7 text-slate-900 shadow-2xl animate-rise"
-            onClick={(e) => e.stopPropagation()}
+          {/* STICKY LEFT / ACCORDION RIGHT FAQ */}
+          <motion.section
+            {...revealUp}
+            id="faq"
+            className="mx-auto max-w-[1200px] px-4 sm:px-6 pt-20"
           >
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <span className="inline-block rounded-[4px] bg-[#00c07f] px-2 py-0.5 text-[10px] font-bold tracking-widest text-white">
-                  ★★★★★
-                </span>
-                <h3 className="mt-2 text-lg font-extrabold">{activeReview.author}</h3>
-                <p className="text-xs text-slate-500">
-                  {activeReview.shop} · {activeReview.date}
+            <div className="grid gap-10 lg:grid-cols-[1fr_1.15fr] items-start">
+              <div className="lg:sticky lg:top-28 space-y-3">
+                <h2 className="text-4xl sm:text-6xl xl:text-[72px] leading-[0.95] tracking-tight">
+                  <span className="block font-semibold text-[#111827]">Frequently asked</span>
+                  <span className="block font-medium text-[#6302D1]">questions</span>
+                </h2>
+                <p className="text-sm sm:text-base text-[#6b7280] max-w-sm">
+                  Everything you need to know about plans, barcode hardware, offline storage, and
+                  data security.
                 </p>
               </div>
-              <button
-                type="button"
-                aria-label="Close review"
-                onClick={() => setActiveReview(null)}
-                className="rounded-full bg-slate-100 p-2 text-slate-600 hover:bg-slate-200 cursor-pointer"
-              >
-                <X className="size-4" />
-              </button>
+
+              <div className="space-y-3.5">
+                {FAQS.map((item, idx) => {
+                  const open = openFaq === idx;
+                  return (
+                    <article
+                      key={item.q}
+                      className={`rounded-2xl p-5 sm:p-6 transition-all duration-300 ${
+                        open
+                          ? "border border-[#d8b4fe] bg-[#faf5ff] shadow-[0_4px_20px_-4px_rgba(99,2,209,0.12)]"
+                          : "bg-[#f8f7fa] border border-transparent shadow-xs"
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaq(open ? null : idx)}
+                        className="flex w-full items-center justify-between gap-4 text-left font-bold text-slate-900 cursor-pointer"
+                      >
+                        <span className="text-base">{item.q}</span>
+                        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#6302D1] text-white">
+                          {open ? <Minus className="size-4" /> : <Plus className="size-4" />}
+                        </span>
+                      </button>
+                      <AnimatePresence initial={false}>
+                        {open && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: "auto", opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.25, ease: "easeInOut" }}
+                            className="overflow-hidden"
+                          >
+                            <p className="mt-3 text-sm text-slate-600 leading-relaxed">{item.a}</p>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </article>
+                  );
+                })}
+              </div>
             </div>
-            <p className="mt-4 text-sm leading-relaxed text-slate-700">
-              &ldquo;{activeReview.fullQuote}&rdquo;
+          </motion.section>
+
+          {/* BOTTOM GIANT CTA */}
+          <motion.section
+            {...revealUp}
+            className="mx-auto max-w-4xl px-4 pt-24 text-center space-y-6"
+          >
+            <h2 className="text-4xl sm:text-6xl lg:text-[76px] font-semibold leading-[0.96] tracking-tight text-[#040404]">
+              Ready to run your next sale?
+            </h2>
+            <p className="text-base sm:text-lg text-zinc-600 max-w-lg mx-auto">
+              Launch your PettiPOS counter in under a minute — free to start, built to grow.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
+              <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
+                <Link
+                  to="/signup"
+                  className="inline-block rounded-full bg-[#16022e] px-8 py-3.5 text-base sm:text-lg font-bold text-white shadow-lg"
+                >
+                  Start Free Trial
+                </Link>
+              </motion.div>
+              <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
+                <Link
+                  to="/signin"
+                  className="inline-block rounded-full bg-[#6302D1] px-8 py-3.5 text-base sm:text-lg font-bold text-white shadow-lg"
+                >
+                  Sign In
+                </Link>
+              </motion.div>
+            </div>
+          </motion.section>
+        </div>
+
+        {/* ===================================================================
+            BLACK FOOTER + OVERSIZED EDGE-TO-EDGE PETTIPOS WORDMARK
+        =================================================================== */}
+        <footer className="bg-black text-white border-t border-white/10 pt-14 overflow-hidden">
+          <div className="mx-auto max-w-[1440px] px-6 md:px-12 grid gap-10 lg:grid-cols-12 pb-12">
+            <div className="lg:col-span-4 space-y-4">
+              <Logo theme="dark" markSize={32} textSize="text-xl" />
+              <p className="text-sm text-[#7c839b] max-w-xs leading-relaxed">
+                Modern point of sale for retail shops — fast counter checkout, barcode scanning,
+                inventory, customer balances, and loyalty.
+              </p>
+              <a
+                href="mailto:support@pettipos.app"
+                className="inline-block text-sm text-[#d8b4fe] hover:underline"
+              >
+                support@pettipos.app
+              </a>
+            </div>
+
+            <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-8 text-sm">
+              <div className="space-y-3">
+                <p className="font-bold text-white">Product</p>
+                <ul className="space-y-2 text-[#7c839b]">
+                  <li>
+                    <a href="#features" className="hover:text-white">
+                      Features
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#pricing" className="hover:text-white">
+                      Pricing
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#faq" className="hover:text-white">
+                      FAQ
+                    </a>
+                  </li>
+                </ul>
+              </div>
+              <div className="space-y-3">
+                <p className="font-bold text-white">Capabilities</p>
+                <ul className="space-y-2 text-[#7c839b]">
+                  <li>Barcode Camera Scan</li>
+                  <li>Two-Way Balances</li>
+                  <li>Business Loyalty</li>
+                </ul>
+              </div>
+              <div className="space-y-3">
+                <p className="font-bold text-white">Account</p>
+                <ul className="space-y-2 text-[#7c839b]">
+                  <li>
+                    <Link to="/signup" className="hover:text-white">
+                      Create Shop
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/signin" className="hover:text-white">
+                      Sign In
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/install" className="hover:text-white">
+                      Install App
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div className="mx-auto max-w-[1440px] px-6 md:px-12 border-t border-white/10 py-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#7c839b]">
+            <p>© {new Date().getFullYear()} PettiPOS. All rights reserved.</p>
+            <p>Isolated multi-tenant POS backed by PostgreSQL RLS</p>
+          </div>
+
+          {/* Oversized Wordmark */}
+          <div className="select-none text-center overflow-hidden pt-2">
+            <p className="text-[clamp(64px,19vw,280px)] font-black leading-[0.82] tracking-[-0.05em] bg-gradient-to-b from-white via-[#d8b4fe]/70 to-[#6302D1]/20 bg-clip-text text-transparent">
+              PETTIPOS
             </p>
           </div>
-        </div>
-      )}
-    </div>
+        </footer>
+
+        {/* Review Modal with AnimatePresence */}
+        <AnimatePresence>
+          {activeReview && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 z-[2100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+              onClick={() => setActiveReview(null)}
+            >
+              <motion.div
+                initial={{ opacity: 0, scale: 0.94, y: 12 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.94, y: 12 }}
+                transition={{ type: "spring", stiffness: 260, damping: 24 }}
+                className="w-full max-w-lg rounded-3xl bg-white p-7 text-slate-900 shadow-2xl"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <span className="inline-block rounded-[4px] bg-[#00c07f] px-2 py-0.5 text-[10px] font-bold tracking-widest text-white">
+                      ★★★★★
+                    </span>
+                    <h3 className="mt-2 text-lg font-extrabold">{activeReview.author}</h3>
+                    <p className="text-xs text-slate-500">
+                      {activeReview.shop} · {activeReview.date}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Close review"
+                    onClick={() => setActiveReview(null)}
+                    className="rounded-full bg-slate-100 p-2 text-slate-600 hover:bg-slate-200 cursor-pointer"
+                  >
+                    <X className="size-4" />
+                  </button>
+                </div>
+                <p className="mt-4 text-sm leading-relaxed text-slate-700">
+                  &ldquo;{activeReview.fullQuote}&rdquo;
+                </p>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </MotionConfig>
   );
 }
