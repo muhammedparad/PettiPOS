@@ -57,7 +57,7 @@ function SignIn() {
       }
       const ap = c.profile.approvalStatus;
       if (ap === "pending" && !c.profile.isSuperAdmin) {
-        navigate({ to: "/pending" });
+        navigate({ to: "/sell" });
       } else if (ap === "rejected" || ap === "suspended") {
         navigate({ to: "/account-status" });
       } else if (!c.membership) {

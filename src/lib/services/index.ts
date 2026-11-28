@@ -40,7 +40,9 @@ export function getServiceEntitlements(): PlanEntitlements {
 }
 
 const isLocalMode = () =>
-  !!runtimeScope.shopId && runtimeScope.entitlements.storageMode === "local";
+  !!runtimeScope.shopId &&
+  (runtimeScope.shopId.startsWith("pending-preview-") ||
+    runtimeScope.entitlements.storageMode === "local");
 const localShopId = () => runtimeScope.shopId!;
 
 export const authService = {

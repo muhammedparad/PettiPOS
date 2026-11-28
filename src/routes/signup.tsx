@@ -83,8 +83,13 @@ function SignUp() {
         navigate({ to: "/admin" });
       } else if (ctx?.profile.approvalStatus === "approved") {
         navigate({ to: res.session.membership ? "/sell" : "/setup" });
+      } else if (
+        ctx?.profile.approvalStatus === "rejected" ||
+        ctx?.profile.approvalStatus === "suspended"
+      ) {
+        navigate({ to: "/account-status" });
       } else {
-        navigate({ to: "/pending" });
+        navigate({ to: "/sell" });
       }
     } catch (err) {
       const code = errorCode(err);
@@ -118,8 +123,13 @@ function SignUp() {
         navigate({ to: "/admin" });
       } else if (ctx?.profile.approvalStatus === "approved") {
         navigate({ to: res.session.membership ? "/sell" : "/setup" });
+      } else if (
+        ctx?.profile.approvalStatus === "rejected" ||
+        ctx?.profile.approvalStatus === "suspended"
+      ) {
+        navigate({ to: "/account-status" });
       } else {
-        navigate({ to: "/pending" });
+        navigate({ to: "/sell" });
       }
     } catch (err) {
       setOtpError(errorMessage(err));

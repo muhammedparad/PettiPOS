@@ -274,7 +274,7 @@ function Index() {
     if (ctx?.profile.isSuperAdmin && !ctx.membership) {
       void navigate({ to: "/admin", replace: true });
     } else if (ctx?.profile.approvalStatus === "pending" && !ctx.profile.isSuperAdmin) {
-      void navigate({ to: "/pending", replace: true });
+      void navigate({ to: "/dashboard", replace: true });
     } else if (status === "needsShop" || (ctx && !ctx.membership)) {
       void navigate({ to: "/setup", replace: true });
     } else if (status === "ready") {
@@ -293,7 +293,7 @@ function Index() {
     if (ctx?.profile.isSuperAdmin && !ctx.membership) {
       void navigate({ to: "/admin" });
     } else if (ctx?.profile.approvalStatus === "pending" && !ctx.profile.isSuperAdmin) {
-      void navigate({ to: "/pending" });
+      void navigate({ to: "/sell" });
     } else if (!ctx?.membership) {
       void navigate({ to: "/setup" });
     } else {

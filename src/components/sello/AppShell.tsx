@@ -33,7 +33,13 @@ const nav = [
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { status, user, shop, error, refetch } = useSession();
-  const { data: accountCtx } = useAccountContext(status !== "signedOut" && status !== "loading");
+  const {
+    data: accountCtx,
+    refetch: refetchAccountCtx,
+    isFetching: fetchingAccountCtx,
+  } = useAccountContext(status !== "signedOut" && status !== "loading");
+  const isPendingApproval =
+    accountCtx?.profile.approvalStatus === "pending" && !accountCtx.profile.isSuperAdmin;
   const entitlements = useEntitlements();
   const { online, pending, syncing, syncNow } = useOffline();
   const { canShowBanner, hasNativePrompt, installing, triggerInstall, dismissLater } =
@@ -49,10 +55,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     }
     if (accountCtx) {
       const approval = accountCtx.profile.approvalStatus;
-      if (approval === "pending" && !accountCtx.profile.isSuperAdmin) {
-        navigate({ to: "/pending" });
-        return;
-      }
       if (approval === "rejected" || approval === "suspended") {
         navigate({ to: "/account-status" });
         return;
@@ -211,7 +213,47 @@ export function AppShell({ children }: { children: ReactNode }) {
             </button>
           </div>
         )}
-        {entitlements.storageMode === "local" && path !== "/subscription" && (
+        {isPendingApproval && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-amber-200 bg-amber-50/95 px-4 py-2.5 text-xs text-amber-950 print:hidden md:px-8">
+            <div className="flex flex-col gap-1">
+              <span className="font-semibold">Waiting for admin approval — Preview Mode</span>
+              <span className="text-amber-900/85">
+                Your account isn&apos;t approved by an admin yet. Explore the app and install it on
+                your device now; changes stay on this device until approved.
+              </span>
+              <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[11px] font-medium">
+                <span className="text-amber-900/75">Quick guide:</span>
+                <Link to="/products" className="text-[#6302D1] underline underline-offset-2">
+                  1. Add Products
+                </Link>
+                <span className="text-amber-400">·</span>
+                <Link to="/sell" className="text-[#6302D1] underline underline-offset-2">
+                  2. Try Billing
+                </Link>
+                <span className="text-amber-400">·</span>
+                <Link to="/dashboard" className="text-[#6302D1] underline underline-offset-2">
+                  3. View Dashboard
+                </Link>
+                <span className="text-amber-400">·</span>
+                <Link to="/install" className="text-[#6302D1] underline underline-offset-2">
+                  4. Install App
+                </Link>
+              </div>
+            </div>
+            <button
+              type="button"
+              disabled={fetchingAccountCtx}
+              onClick={() => void refetchAccountCtx()}
+              className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-white px-3 py-1.5 font-semibold text-amber-950 hover:bg-amber-100 disabled:opacity-50 cursor-pointer shrink-0"
+            >
+              <RefreshCw
+                className={cn("size-3.5 text-amber-700", fetchingAccountCtx && "animate-spin")}
+              />
+              Check Approval
+            </button>
+          </div>
+        )}
+        {!isPendingApproval && entitlements.storageMode === "local" && path !== "/subscription" && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 bg-amber-50/90 px-4 py-2 text-xs text-amber-950 print:hidden md:px-8">
             <span className="flex items-center gap-2 font-medium">
               <HardDriveDownload className="size-3.5 shrink-0 text-amber-700" />

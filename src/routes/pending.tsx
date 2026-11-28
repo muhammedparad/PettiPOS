@@ -1,7 +1,7 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Clock, LogOut, RefreshCw } from "lucide-react";
+import { ArrowRight, Clock, Download, LogOut, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AuthLayout } from "@/components/sello/AuthLayout";
 import { qk, useAccountContext, useSession } from "@/lib/hooks/queries";
@@ -69,11 +69,33 @@ function PendingApproval() {
 
         <div className="flex flex-col gap-2.5">
           <Button
+            asChild
+            size="xl"
+            className="w-full h-12 rounded-xl bg-[#6302D1] hover:bg-[#5102ad] text-white font-semibold"
+          >
+            <Link to="/sell">
+              Explore App in Preview Mode
+              <ArrowRight className="size-4" />
+            </Link>
+          </Button>
+          <Button
+            asChild
+            variant="outline"
+            size="xl"
+            className="w-full h-12 rounded-xl border-purple-200 text-[#6302D1] hover:bg-purple-50 font-semibold"
+          >
+            <Link to="/install">
+              <Download className="size-4" />
+              Install PettiPOS App
+            </Link>
+          </Button>
+          <Button
             type="button"
+            variant="outline"
             size="xl"
             onClick={() => refetch()}
             disabled={isFetching}
-            className="w-full h-12 rounded-xl bg-[#6302D1] hover:bg-[#5102ad] text-white font-semibold"
+            className="w-full h-11 rounded-xl font-medium"
           >
             <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
             Check Approval Status

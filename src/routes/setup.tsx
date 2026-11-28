@@ -110,7 +110,7 @@ function Setup() {
     if (accountCtx) {
       const ap = accountCtx.profile.approvalStatus;
       if (ap === "pending" && !accountCtx.profile.isSuperAdmin) {
-        navigate({ to: "/pending" });
+        navigate({ to: "/sell" });
         return;
       }
       if (ap === "rejected" || ap === "suspended") {

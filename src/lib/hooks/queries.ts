@@ -66,10 +66,51 @@ export function useSession() {
     retry: (n, e) => isRetryable(e) && n < 2,
   });
   const data = q.data;
+  const ctxQ = useQuery({
+    queryKey: qk.accountContext,
+    queryFn: async () => {
+      const ctx = await platformService.accountContext();
+      const effectiveId =
+        ctx?.membership?.shop.id ??
+        (ctx?.profile.approvalStatus === "pending" && !ctx.profile.isSuperAdmin
+          ? `pending-preview-${ctx.profile.userId}`
+          : undefined);
+      setServiceRuntimeContext(effectiveId, ctx);
+      return ctx;
+    },
+    enabled: !!data?.user,
+    staleTime: 30_000,
+    refetchOnWindowFocus: true,
+  });
+  const pendingPreviewShop = useMemo(() => {
+    const u = data?.user;
+    const ctx = ctxQ.data;
+    if (!u || data?.membership) return null;
+    if (ctx?.profile.approvalStatus !== "pending" || ctx.profile.isSuperAdmin) return null;
+    const previewShop = {
+      id: `pending-preview-${u.id}`,
+      name: "Preview Shop",
+      shopType: "retail",
+      currency: "INR",
+      language: "English",
+      timezone: "Asia/Kolkata",
+      trackStock: true,
+      useBarcode: true,
+      defaultPayment: "cash" as const,
+      receiptSettings: {},
+    };
+    setServiceRuntimeContext(previewShop.id, ctx);
+    return previewShop;
+  }, [data?.user, data?.membership, ctxQ.data]);
+
+  const effectiveMembership =
+    data?.membership ??
+    (pendingPreviewShop ? { role: "owner" as const, shop: pendingPreviewShop } : null);
+
   const status: SessionStatus = data
     ? !data.user
       ? "signedOut"
-      : !data.membership
+      : !effectiveMembership
         ? "needsShop"
         : "ready"
     : q.isError
@@ -79,8 +120,9 @@ export function useSession() {
   return {
     status,
     user: data?.user ?? null,
-    membership: data?.membership ?? null,
-    shop: data?.membership?.shop ?? null,
+    membership: effectiveMembership,
+    shop: effectiveMembership?.shop ?? null,
+    isPendingPreview: !!pendingPreviewShop,
     error: q.error,
     refetch: q.refetch,
     setSession,
@@ -100,7 +142,12 @@ export function useAccountContext(enabled = true) {
     queryKey: qk.accountContext,
     queryFn: async () => {
       const ctx = await platformService.accountContext();
-      setServiceRuntimeContext(ctx?.membership?.shop.id, ctx);
+      const effectiveId =
+        ctx?.membership?.shop.id ??
+        (ctx?.profile.approvalStatus === "pending" && !ctx.profile.isSuperAdmin
+          ? `pending-preview-${ctx.profile.userId}`
+          : undefined);
+      setServiceRuntimeContext(effectiveId, ctx);
       return ctx;
     },
     enabled,
