@@ -9,11 +9,14 @@ import {
   HardDriveDownload,
   LayoutDashboard,
   RefreshCw,
+  Smartphone,
 } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/errors";
 import { useAccountContext, useEntitlements, useSession } from "@/lib/hooks/queries";
+import { usePwaInstall } from "@/lib/hooks/use-pwa-install";
 import { useOffline } from "@/lib/state/offline";
 import { cn } from "@/lib/utils";
 import { LaunchIntroGate } from "./LaunchIntro";
@@ -33,6 +36,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { data: accountCtx } = useAccountContext(status !== "signedOut" && status !== "loading");
   const entitlements = useEntitlements();
   const { online, pending, syncing, syncNow } = useOffline();
+  const { canShowBanner, hasNativePrompt, installing, triggerInstall, dismissLater } =
+    usePwaInstall();
   const navigate = useNavigate();
   const path = useRouterState({ select: (s) => s.location.pathname });
 
@@ -140,6 +145,40 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <main className="flex min-w-0 flex-1 flex-col pb-16 md:pb-0">
+        {canShowBanner && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-purple-200 bg-purple-50/95 px-4 py-2 text-xs text-purple-950 print:hidden md:px-8">
+            <span className="flex items-center gap-2 font-medium">
+              <Smartphone className="size-3.5 shrink-0 text-[#6302D1]" />
+              Install PettiPOS app on this device for quick counter launch.
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={installing}
+                onClick={async () => {
+                  const res = await triggerInstall();
+                  if (res === "unavailable") {
+                    toast.info(
+                      hasNativePrompt
+                        ? "Install prompt dismissed."
+                        : "Open your browser menu and choose Install App or Add to Home Screen.",
+                    );
+                  }
+                }}
+                className="rounded-full bg-[#6302D1] px-3 py-1 font-semibold text-white hover:bg-[#5102ad] disabled:opacity-50 cursor-pointer"
+              >
+                {installing ? "Installing…" : "Install"}
+              </button>
+              <button
+                type="button"
+                onClick={dismissLater}
+                className="rounded-full px-2.5 py-1 font-medium text-purple-900/75 hover:bg-purple-200/60 cursor-pointer"
+              >
+                Later
+              </button>
+            </div>
+          </div>
+        )}
         {!online && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rose-200 bg-rose-50/95 px-4 py-2 text-xs text-rose-950 print:hidden md:px-8">
             <span className="flex items-center gap-2 font-medium">

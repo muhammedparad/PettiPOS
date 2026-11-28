@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { CartProvider } from "../lib/state/cart";
 import { OfflineProvider } from "../lib/state/offline";
 import { Toaster } from "../components/ui/sonner";
+import { initPwaInstallListener } from "../lib/hooks/use-pwa-install";
 
 function NotFoundComponent() {
   return (
@@ -135,6 +136,7 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   useEffect(() => {
+    initPwaInstallListener();
     if (typeof window !== "undefined" && "serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }

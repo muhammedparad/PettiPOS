@@ -1,10 +1,12 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Download, Globe, Smartphone } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/sello/Logo";
 import { resetLaunchIntro } from "@/components/sello/LaunchIntro";
 import { useSession } from "@/lib/hooks/queries";
+import { usePwaInstall } from "@/lib/hooks/use-pwa-install";
 
 export const Route = createFileRoute("/install")({
   head: () => ({
@@ -13,30 +15,15 @@ export const Route = createFileRoute("/install")({
   component: InstallPwaPage,
 });
 
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
-}
-
 function InstallPwaPage() {
   const { status } = useSession();
   const navigate = useNavigate();
-  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [installing, setInstalling] = useState(false);
+  const { hasNativePrompt, installing, triggerInstall, dismissLater } = usePwaInstall();
 
   useEffect(() => {
     if (status === "signedOut") navigate({ to: "/signin" });
     else if (status === "needsShop") navigate({ to: "/setup" });
   }, [status, navigate]);
-
-  useEffect(() => {
-    const handler = (e: Event) => {
-      e.preventDefault();
-      setInstallPrompt(e as BeforeInstallPromptEvent);
-    };
-    window.addEventListener("beforeinstallprompt", handler);
-    return () => window.removeEventListener("beforeinstallprompt", handler);
-  }, []);
 
   const enterPos = () => {
     resetLaunchIntro();
@@ -44,18 +31,13 @@ function InstallPwaPage() {
   };
 
   const handleInstall = async () => {
-    if (!installPrompt) {
+    if (!hasNativePrompt) {
+      toast.info("Open your browser menu and choose Install App or Add to Home Screen.");
       enterPos();
       return;
     }
-    setInstalling(true);
-    try {
-      await installPrompt.prompt();
-      await installPrompt.userChoice;
-    } finally {
-      setInstalling(false);
-      enterPos();
-    }
+    const outcome = await triggerInstall();
+    if (outcome !== "dismissed") enterPos();
   };
 
   return (
@@ -86,18 +68,21 @@ function InstallPwaPage() {
             className="w-full h-12 rounded-xl bg-[#6302D1] hover:bg-[#5102ad] text-white font-semibold"
           >
             <Download className="size-4" />
-            {installPrompt ? "Install PettiPOS" : "Open App & Enter POS"}
+            {hasNativePrompt ? "Install PettiPOS" : "Open App & Enter POS"}
           </Button>
 
           <Button
             type="button"
             variant="ghost"
             size="xl"
-            onClick={enterPos}
+            onClick={() => {
+              dismissLater();
+              enterPos();
+            }}
             className="w-full h-12 rounded-xl text-purple-100 hover:text-white hover:bg-white/10"
           >
             <Globe className="size-4" />
-            Continue in Browser
+            Later (Continue in Browser)
           </Button>
         </div>
       </div>
