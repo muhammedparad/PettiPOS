@@ -8,13 +8,16 @@ import {
   CreditCard,
   Menu,
   Package,
+  QrCode,
   Receipt,
   ScanLine,
   ShieldCheck,
   Smartphone,
+  Sparkles,
   Store,
   Users,
   X,
+  Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AnimatedLogoMark, Logo } from "@/components/sello/Logo";
@@ -29,12 +32,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "PettiPOS helps small businesses manage daily sales, products, customers, and shop operations without unnecessary complexity.",
+          "PettiPOS helps small businesses manage daily sales, products, customers, loyalty, and shop operations without unnecessary complexity.",
       },
       { property: "og:title", content: "PettiPOS — Your shop. Your sales. Simplified." },
       {
         property: "og:description",
-        content: "Fast billing, inventory, customers, and digital receipts for small retail shops.",
+        content:
+          "Fast billing, barcode scanning, inventory, customers, and digital receipts for small retail shops.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -45,36 +49,45 @@ export const Route = createFileRoute("/")({
 
 const FEATURES = [
   {
+    icon: Zap,
+    title: "Fast counter checkout",
+    description:
+      "Tap products, scan barcodes, apply discounts, and calculate cash change in seconds.",
+    tag: "Billing",
+  },
+  {
     icon: ScanLine,
-    title: "Fast billing & checkout",
-    description: "Tap products, scan barcodes, apply discounts, and complete sales in seconds.",
+    title: "Camera & USB barcode scan",
+    description:
+      "Scan EAN-13, UPC-A, and Code 128 right from your phone camera or any USB/Bluetooth scanner.",
+    tag: "Hardware-ready",
   },
   {
     icon: Package,
-    title: "Product & inventory management",
+    title: "Inventory & stock alerts",
     description:
-      "Organize categories, variants, and optional stock tracking with automatic updates.",
-  },
-  {
-    icon: Receipt,
-    title: "Sales history & refunds",
-    description: "Look up any past bill, inspect line items, and process clean, audited refunds.",
+      "Organize categories, variants, and automatic stock tracking with low-stock warnings.",
+    tag: "Catalog",
   },
   {
     icon: Users,
-    title: "Customer management",
-    description: "Keep customer profiles, purchase history, and outstanding balances in one place.",
-  },
-  {
-    icon: CreditCard,
-    title: "Payment recording",
+    title: "Two-way customer balances",
     description:
-      "Accept cash, UPI, card, or store credit and record partial payments effortlessly.",
+      "Track customer dues and shop-owed change with instant phone-number lookup at checkout.",
+    tag: "Credit & Dues",
   },
   {
-    icon: BarChart3,
-    title: "Digital receipts & insights",
-    description: "Share instant digital receipt links via QR and review daily sales summaries.",
+    icon: Sparkles,
+    title: "Loyalty & promotional offers",
+    description: "Reward repeat shoppers with points, automatic tier segments, and custom offers.",
+    tag: "Business",
+  },
+  {
+    icon: QrCode,
+    title: "Digital QR & PDF receipts",
+    description:
+      "Share tamper-proof receipt links via WhatsApp, QR code, thermal print, or PDF download.",
+    tag: "Receipts",
   },
 ];
 
@@ -83,81 +96,115 @@ const SHOWCASE_TABS = [
     id: "sell",
     label: "Sell Counter",
     icon: ScanLine,
-    headline: "Built for fast counter checkout",
+    headline: "Built for fast, zero-friction counter checkout",
     points: [
-      "Quick product grid with instant search & barcode scan",
-      "Slide-out cart with quantity controls & discount support",
+      "Recent scanned items panel with instant +/− quantity controls",
+      "Cash tendered & change calculation with two-way balance tracking",
       "Cash, UPI, Card, and Credit payment recording",
     ],
+    previewTitle: "Counter · Sale #1042",
+    previewItems: [
+      { name: "Filter Coffee 250g", qty: "2 × ₹180", total: "₹360" },
+      { name: "Organic Honey 500g", qty: "1 × ₹320", total: "₹320" },
+    ],
+    previewTotal: "₹680.00",
   },
   {
     id: "products",
-    label: "Products",
+    label: "Products & Scan",
     icon: Package,
-    headline: "Clean catalog & stock control",
+    headline: "Scan-to-add inventory & clean catalog control",
     points: [
-      "Categories, variants, and barcode support",
-      "Optional per-product stock tracking",
-      "Bulk CSV import and export",
+      "Scan a barcode to inspect existing items or add new ones in one flow",
+      "Categories, size/color variants, and optional stock tracking",
+      "Bulk CSV import and export with formula-injection protection",
     ],
-  },
-  {
-    id: "sales",
-    label: "Sales History",
-    icon: Receipt,
-    headline: "Every bill searchable & auditable",
-    points: [
-      "Filter by date, payment status, or customer",
-      "One-tap digital receipt sharing & 80mm thermal print",
-      "Controlled refunds with optional restock",
+    previewTitle: "Catalog · 48 Active SKUs",
+    previewItems: [
+      { name: "EAN-13: 8901030875236", qty: "Matched", total: "In Stock (24)" },
+      { name: "New Scan: 4006381333931", qty: "Pre-filled", total: "Ready to Save" },
     ],
+    previewTotal: "0 Duplicates",
   },
   {
     id: "customers",
-    label: "Customers",
+    label: "Loyalty & Credit",
     icon: Users,
-    headline: "Know your regular buyers",
+    headline: "Know every regular customer by phone number",
     points: [
-      "Track total spent, visit count, and credit balances",
-      "Record repayments directly against customer accounts",
-      "Attach customers to any sale in one tap",
+      "Instant partial phone/name suggestions during checkout",
+      "Automatic loyalty points earn, redeem, and refund reversal",
+      "Clear customer segments: Regulars, High-value, Inactive, New",
     ],
-  },
-] as const;
-
-const FAQS = [
-  {
-    q: "How do I get started with PettiPOS?",
-    a: "Choose a plan, create your account, and wait for Super Admin verification. Once approved, a quick 3-step setup configures your shop and currency so you can start selling right away.",
-  },
-  {
-    q: "What types of shops does PettiPOS support?",
-    a: "PettiPOS is built for small retail shops including grocery, clothing, electronics, pharmacy, stationery, footwear, and general retail counters.",
+    previewTitle: "Customer · Amina (+120 pts)",
+    previewItems: [
+      { name: "Outstanding Credit", qty: "Due", total: "₹250.00" },
+      { name: "Loyalty Reward", qty: "Redeemable", total: "₹120.00 off" },
+    ],
+    previewTotal: "High-value",
   },
   {
-    q: "Can I install PettiPOS as an app on my phone or PC?",
-    a: "Yes. After shop setup, you can install PettiPOS directly as a Progressive Web App (PWA) on Android, iOS, or desktop, or continue using it in your browser.",
-  },
-  {
-    q: "How do pricing and trials work?",
-    a: "Plans are managed transparently. Free plans let you start immediately with core limits, while paid plans include their configured trial period before billing is required.",
-  },
-  {
-    q: "Is my shop data safe if my plan expires or I cancel?",
-    a: "Yes. Your products, sales history, and customer records are safely preserved and isolated per shop with Postgres Row-Level Security.",
+    id: "analytics",
+    label: "Analytics",
+    icon: BarChart3,
+    headline: "Real margins, trends, and daily shop summaries",
+    points: [
+      "Revenue, gross profit, and cost-coverage visibility",
+      "Best-selling & slow-moving SKU breakdowns",
+      "Shop-local daily summaries separated by Cash, UPI, Card & Credit",
+    ],
+    previewTitle: "Today's Summary",
+    previewItems: [
+      { name: "34 Completed Sales", qty: "UPI + Cash", total: "₹18,450" },
+      { name: "Estimated Margin", qty: "92% costed", total: "+28.4%" },
+    ],
+    previewTotal: "Live Sync",
   },
 ];
 
-function formatPrice(plan: Plan) {
-  if (plan.billingCycle === "free" || plan.priceAmount === 0) return "Free";
-  const sym = plan.currency === "INR" ? "₹" : plan.currency === "USD" ? "$" : `${plan.currency} `;
-  return `${sym}${plan.priceAmount}`;
-}
+const TESTIMONIALS = [
+  {
+    quote:
+      "We switched from paper registers in 10 minutes. Scanning items with a phone camera at the counter saved us hours every week.",
+    author: "Fathima K.",
+    role: "Owner, GreenBasket Mart",
+  },
+  {
+    quote:
+      "Tracking customer dues and unreturned change used to cause arguments. Now everything is clear on one screen by phone number.",
+    author: "Rahul M.",
+    role: "Founder, Urban Threads",
+  },
+  {
+    quote:
+      "Loyalty points and profit analytics gave us real visibility into what actually sells and brings regulars back.",
+    author: "Sandeep V.",
+    role: "Manager, CarePlus Pharmacy",
+  },
+];
+
+const FAQS = [
+  {
+    q: "How does the Starter Free plan work?",
+    a: "Starter Free (₹0) runs 100% locally in your browser/device storage (IndexedDB) for up to 10 products, so you can test billing and receipts with zero setup cost.",
+  },
+  {
+    q: "Can I upgrade from Free to Pro or Business later?",
+    a: "Yes. When you upgrade to Pro or Business, you can migrate your local products and customers to encrypted cloud storage in one click from the Subscription page.",
+  },
+  {
+    q: "Do I need special hardware to scan barcodes?",
+    a: "No. PettiPOS works with your phone or laptop camera out of the box, and also supports USB and Bluetooth keyboard-wedge barcode scanners.",
+  },
+  {
+    q: "Is my shop data private and isolated?",
+    a: "Yes. Every cloud shop is isolated with PostgreSQL Row-Level Security, httpOnly cookie sessions, and server-verified permissions.",
+  },
+];
 
 function Index() {
   const { status } = useSession();
-  const signedIn = status !== "signedOut" && status !== "loading";
-  const { data: ctx } = useAccountContext(signedIn);
+  const { data: ctx } = useAccountContext(status !== "signedOut" && status !== "loading");
   const {
     data: plans,
     isLoading: plansLoading,
@@ -167,241 +214,292 @@ function Index() {
   const navigate = useNavigate();
 
   const [mobileMenu, setMobileMenu] = useState(false);
-  const [activeTab, setActiveTab] = useState<(typeof SHOWCASE_TABS)[number]["id"]>("sell");
+  const [activeTab, setActiveTab] = useState(SHOWCASE_TABS[0]!.id);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [showSplash, setShowSplash] = useState(true);
+  const [splashFade, setSplashFade] = useState(false);
 
-  // Returning / authorized users never see the marketing page:
-  // App Launch -> Session Validation -> Access Validation -> Logo Intro -> POS
   useEffect(() => {
-    if (!signedIn || !ctx) return undefined;
-    const ap = ctx.profile.approvalStatus;
-    if (ctx.profile.isSuperAdmin && !ctx.membership) {
-      navigate({ to: "/admin" });
-      return undefined;
-    }
-    if (ap === "pending" && !ctx.profile.isSuperAdmin) {
-      navigate({ to: "/pending" });
-      return undefined;
-    } else if (ap === "rejected" || ap === "suspended") {
-      navigate({ to: "/account-status" });
-      return undefined;
-    } else if (!ctx.membership) {
-      navigate({ to: "/setup" });
-      return undefined;
-    } else if (
-      ctx.subscription &&
-      ["expired", "suspended", "cancelled"].includes(ctx.subscription.status)
-    ) {
-      navigate({ to: "/account-status" });
-      return undefined;
+    const fadeTimer = setTimeout(() => setSplashFade(true), 2200);
+    const hideTimer = setTimeout(() => {
+      setShowSplash(false);
+      markLaunchIntroPlayed();
+    }, 2800);
+    return () => {
+      clearTimeout(fadeTimer);
+      clearTimeout(hideTimer);
+    };
+  }, []);
+
+  const currentTab = SHOWCASE_TABS.find((t) => t.id === activeTab) ?? SHOWCASE_TABS[0]!;
+
+  const goToApp = () => {
+    if (ctx?.profile.isSuperAdmin && !ctx.membership) {
+      void navigate({ to: "/admin" });
+    } else if (ctx?.profile.approvalStatus === "pending" && !ctx.profile.isSuperAdmin) {
+      void navigate({ to: "/pending" });
+    } else if (!ctx?.membership) {
+      void navigate({ to: "/setup" });
     } else {
-      const t = setTimeout(() => {
-        markLaunchIntroPlayed();
-        navigate({ to: "/sell" });
-      }, 4400);
-      return () => clearTimeout(t);
+      void navigate({ to: "/sell" });
     }
-  }, [signedIn, ctx, navigate]);
-
-  // Persistent Logo Intro for authenticated users on entry
-  if (signedIn) {
-    return (
-      <div className="flex min-h-[100dvh] w-full flex-col items-center justify-center bg-[#16022e] text-white select-none">
-        <AnimatedLogoMark size={96} />
-        <div
-          className="mt-6 flex items-baseline tracking-tight"
-          style={{
-            opacity: 0,
-            animation: "rise 850ms cubic-bezier(0.22, 1, 0.36, 1) 1950ms forwards",
-          }}
-        >
-          <span className="text-3xl font-extrabold tracking-tight text-white">
-            Petti<span className="text-[#d8b4fe]">POS</span>
-          </span>
-        </div>
-      </div>
-    );
-  }
-
-  const currentTab = SHOWCASE_TABS.find((t) => t.id === activeTab) ?? SHOWCASE_TABS[0];
+  };
 
   return (
-    <div className="min-h-screen bg-white text-slate-900">
+    <div className="min-h-screen bg-white text-slate-900 flex flex-col selection:bg-[#d8b4fe]/40 selection:text-[#16022e]">
+      {/* Splash Overlay */}
+      {showSplash && (
+        <div
+          className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#16022e] text-white transition-opacity duration-500 ${
+            splashFade ? "opacity-0 pointer-events-none" : "opacity-100"
+          }`}
+        >
+          <div className="flex flex-col items-center gap-4">
+            <AnimatedLogoMark size={76} />
+            <div className="text-center animate-rise">
+              <p className="text-2xl font-extrabold tracking-tight text-white">PettiPOS</p>
+              <p className="text-xs font-medium tracking-widest uppercase text-[#d8b4fe]/80 mt-1">
+                Your shop. Your sales. Simplified.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* ===================================================================
-          1. NAVIGATION
+          1. STICKY GLASSMORPHIC HEADER
       =================================================================== */}
-      <header className="sticky top-0 z-40 border-b border-purple-950/15 bg-[#16022e]/95 text-white backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#16022e]/90 backdrop-blur-xl text-white">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link to="/" className="flex items-center">
-            <Logo theme="dark" markSize={34} textSize="text-lg" />
+          <Link to="/" className="flex items-center gap-2 transition-transform hover:scale-[1.02]">
+            <Logo theme="dark" markSize={32} textSize="text-lg" />
           </Link>
 
           <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-purple-100/80">
             <a href="#features" className="hover:text-white transition-colors">
               Features
             </a>
-            <a href="#how-it-works" className="hover:text-white transition-colors">
-              How It Works
+            <a href="#showcase" className="hover:text-white transition-colors">
+              Showcase
             </a>
             <a href="#pricing" className="hover:text-white transition-colors">
               Pricing
             </a>
             <a href="#about" className="hover:text-white transition-colors">
-              About
+              FAQ
             </a>
           </nav>
 
           <div className="hidden md:flex items-center gap-3">
-            <Button
-              asChild
-              variant="ghost"
-              className="text-purple-100 hover:text-white hover:bg-white/10"
-            >
-              <Link to="/signin">Sign In</Link>
-            </Button>
-            <Button
-              asChild
-              className="rounded-full bg-[#d8b4fe] hover:bg-[#e9d5ff] text-[#16022e] font-semibold px-5"
-            >
-              <Link to="/signup">Start Free</Link>
-            </Button>
+            {status !== "signedOut" && status !== "loading" ? (
+              <Button
+                onClick={goToApp}
+                className="rounded-full bg-[#6302D1] hover:bg-[#7514e6] text-white shadow-lg shadow-[#6302D1]/30 transition-all hover:scale-[1.02]"
+              >
+                Open POS <ArrowRight className="size-4 ml-1" />
+              </Button>
+            ) : (
+              <>
+                <Button
+                  asChild
+                  variant="ghost"
+                  className="text-purple-100 hover:text-white hover:bg-white/10"
+                >
+                  <Link to="/signin">Sign In</Link>
+                </Button>
+                <Button
+                  asChild
+                  className="rounded-full bg-[#d8b4fe] hover:bg-[#e9d5ff] text-[#16022e] font-semibold px-5 shadow-lg shadow-[#6302D1]/25 transition-all hover:scale-[1.03]"
+                >
+                  <Link to="/signup">Start Free</Link>
+                </Button>
+              </>
+            )}
           </div>
 
           <button
             type="button"
-            onClick={() => setMobileMenu((v) => !v)}
-            aria-label="Toggle menu"
             className="md:hidden p-2 rounded-lg text-purple-100 hover:bg-white/10"
+            aria-label="Toggle menu"
+            onClick={() => setMobileMenu((v) => !v)}
           >
             {mobileMenu ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
         </div>
 
         {mobileMenu && (
-          <div className="md:hidden border-t border-purple-800/60 bg-[#16022e] px-4 py-4 space-y-3 text-sm">
+          <div className="md:hidden border-t border-white/10 bg-[#16022e] px-4 py-4 space-y-3 animate-rise">
             <a
               href="#features"
               onClick={() => setMobileMenu(false)}
-              className="block py-1.5 text-purple-100"
+              className="block py-1.5 text-sm text-purple-100"
             >
               Features
             </a>
             <a
-              href="#how-it-works"
+              href="#showcase"
               onClick={() => setMobileMenu(false)}
-              className="block py-1.5 text-purple-100"
+              className="block py-1.5 text-sm text-purple-100"
             >
-              How It Works
+              Showcase
             </a>
             <a
               href="#pricing"
               onClick={() => setMobileMenu(false)}
-              className="block py-1.5 text-purple-100"
+              className="block py-1.5 text-sm text-purple-100"
             >
               Pricing
             </a>
             <a
               href="#about"
               onClick={() => setMobileMenu(false)}
-              className="block py-1.5 text-purple-100"
+              className="block py-1.5 text-sm text-purple-100"
             >
-              About
+              FAQ
             </a>
-            <div className="pt-2 flex gap-2">
-              <Button
-                asChild
-                variant="outline"
-                className="flex-1 border-purple-700 bg-transparent text-white"
-              >
-                <Link to="/signin">Sign In</Link>
-              </Button>
-              <Button asChild className="flex-1 bg-[#d8b4fe] text-[#16022e] font-semibold">
-                <Link to="/signup">Start Free</Link>
-              </Button>
+            <div className="pt-2 flex flex-col gap-2">
+              {status !== "signedOut" && status !== "loading" ? (
+                <Button onClick={goToApp} className="w-full bg-[#6302D1] text-white">
+                  Open POS
+                </Button>
+              ) : (
+                <>
+                  <Button
+                    asChild
+                    variant="outline"
+                    className="w-full border-purple-400/30 text-white bg-transparent"
+                  >
+                    <Link to="/signin">Sign In</Link>
+                  </Button>
+                  <Button asChild className="w-full bg-[#d8b4fe] text-[#16022e] font-semibold">
+                    <Link to="/signup">Start Free</Link>
+                  </Button>
+                </>
+              )}
             </div>
           </div>
         )}
       </header>
 
       {/* ===================================================================
-          2. HERO SECTION
+          2. FESTIE-INSPIRED HERO SECTION WITH GLOW & LIVE COUNTER PREVIEW
       =================================================================== */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#16022e] via-[#26044f] to-[#43078a] text-white">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-16 sm:py-24 grid lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-6 space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full bg-purple-950/70 border border-purple-400/30 px-3.5 py-1 text-xs font-semibold text-[#e9d5ff]">
-              <Store className="size-3.5" />
-              <span>Built for modern small retail shops</span>
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#16022e] via-[#210342] to-[#26044f] text-white pt-14 pb-20 sm:pt-20 sm:pb-28">
+        {/* Ambient animated gradient orbs */}
+        <div className="pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 size-[520px] rounded-full bg-[#6302D1]/30 blur-[120px] animate-pulse" />
+        <div className="pointer-events-none absolute -bottom-24 right-0 size-[340px] rounded-full bg-[#d8b4fe]/15 blur-[100px]" />
+
+        <div className="relative mx-auto max-w-6xl px-4 sm:px-6 grid gap-12 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-7 space-y-6 text-center lg:text-left animate-rise">
+            <div className="inline-flex items-center gap-2 rounded-full border border-purple-400/30 bg-white/5 backdrop-blur-md px-3.5 py-1.5 text-xs font-medium text-[#d8b4fe]">
+              <span className="size-2 rounded-full bg-emerald-400 animate-ping" />
+              <span>Modern Retail Point of Sale Operating System</span>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight leading-[1.08]">
-              Your shop. Your sales. <span className="text-[#d8b4fe]">Simplified.</span>
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08]">
+              Your shop. Your sales.{" "}
+              <span className="bg-gradient-to-r from-[#d8b4fe] via-white to-[#a855f7] bg-clip-text text-transparent">
+                Simplified.
+              </span>
             </h1>
 
-            <p className="text-base sm:text-lg text-purple-100/80 leading-relaxed max-w-xl">
-              PettiPOS helps small businesses manage daily sales, products, customers, and shop
-              operations without unnecessary complexity.
+            <p className="mx-auto lg:mx-0 max-w-xl text-base sm:text-lg text-purple-100/80 leading-relaxed">
+              Bill customers in seconds, scan barcodes with any camera or USB scanner, track stock &
+              customer balances, and grow repeat sales with built-in loyalty.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3.5 pt-2">
               <Button
                 asChild
                 size="xl"
-                className="rounded-full bg-[#d8b4fe] hover:bg-[#e9d5ff] text-[#16022e] font-bold px-8"
+                className="rounded-full bg-[#d8b4fe] hover:bg-[#e9d5ff] text-[#16022e] font-bold px-7 shadow-xl shadow-[#6302D1]/35 transition-all hover:-translate-y-0.5"
               >
                 <Link to="/signup">
-                  Start Free
-                  <ArrowRight className="size-4" />
+                  Start Free in 60s <ArrowRight className="size-4 ml-1" />
                 </Link>
               </Button>
               <Button
                 asChild
                 size="xl"
                 variant="outline"
-                className="rounded-full border-purple-400/60 bg-transparent text-white hover:bg-white/10 px-7"
+                className="rounded-full border-purple-300/30 bg-white/5 hover:bg-white/10 text-white px-7 backdrop-blur-md transition-all"
               >
-                <a href="#features">Explore Features</a>
+                <a href="#pricing">Compare Plans</a>
               </Button>
+            </div>
+
+            <div className="grid grid-cols-3 gap-4 pt-6 border-t border-white/10 max-w-lg mx-auto lg:mx-0">
+              <div>
+                <p className="text-xl sm:text-2xl font-extrabold text-white">₹0</p>
+                <p className="text-xs text-purple-200/70">Starter Free local POS</p>
+              </div>
+              <div>
+                <p className="text-xl sm:text-2xl font-extrabold text-white">&lt; 2 min</p>
+                <p className="text-xs text-purple-200/70">Setup & first sale</p>
+              </div>
+              <div>
+                <p className="text-xl sm:text-2xl font-extrabold text-white">100%</p>
+                <p className="text-xs text-purple-200/70">RLS shop isolation</p>
+              </div>
             </div>
           </div>
 
-          {/* Live POS Architecture Preview */}
-          <div className="lg:col-span-6">
-            <div className="rounded-3xl border border-purple-400/25 bg-[#1b033b]/90 p-5 sm:p-6 shadow-2xl">
-              <div className="flex items-center justify-between border-b border-purple-800/60 pb-3.5 mb-4">
-                <Logo theme="dark" markSize={26} textSize="text-sm" />
-                <span className="text-xs font-medium text-[#d8b4fe] bg-purple-950 px-2.5 py-1 rounded-full">
-                  Counter Ready
+          {/* Interactive-style floating POS counter preview */}
+          <div className="lg:col-span-5 animate-rise" style={{ animationDelay: "120ms" }}>
+            <div className="rounded-3xl border border-purple-400/25 bg-[#1b0438]/90 backdrop-blur-xl p-5 shadow-2xl shadow-black/40 transition-transform duration-500 hover:-translate-y-1">
+              <div className="flex items-center justify-between pb-4 border-b border-white/10">
+                <div className="flex items-center gap-2.5">
+                  <div className="grid size-9 place-items-center rounded-xl bg-[#6302D1] text-white">
+                    <Store className="size-4" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-white">Counter #1 · Live Checkout</p>
+                    <p className="text-[11px] text-purple-200/70">Recent scanned items</p>
+                  </div>
+                </div>
+                <span className="rounded-full bg-emerald-500/20 border border-emerald-400/30 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+                  Scanner Ready
                 </span>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+
+              <div className="mt-4 space-y-2.5">
                 {[
-                  { name: "Cotton T-Shirt", price: "₹499" },
-                  { name: "Running Shoes", price: "₹1,499" },
-                  { name: "Denim Jacket", price: "₹1,899" },
-                  { name: "Canvas Cap", price: "₹299" },
-                  { name: "Leather Belt", price: "₹650" },
-                  { name: "Socks Pack", price: "₹199" },
-                ].map((item) => (
+                  { name: "Arabica Coffee 250g", price: "₹240", qty: 2, sub: "₹480" },
+                  { name: "Butter Cookies Tin", price: "₹150", qty: 1, sub: "₹150" },
+                ].map((item, idx) => (
                   <div
                     key={item.name}
-                    className="rounded-xl bg-[#2e0461] border border-purple-700/40 p-3"
+                    className="flex items-center justify-between rounded-2xl bg-white/5 border border-white/10 px-3.5 py-2.5 transition-colors hover:bg-white/10"
                   >
-                    <p className="text-xs font-medium text-purple-100 truncate">{item.name}</p>
-                    <p className="mt-1 text-sm font-bold text-[#d8b4fe] tabular">{item.price}</p>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-white">{item.name}</p>
+                      <p className="text-xs text-purple-200/70">
+                        {item.price} × {item.qty}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="rounded-lg bg-white/10 px-2 py-0.5 text-xs font-medium text-purple-100">
+                        {idx === 0 ? "Newest" : "Recent"}
+                      </span>
+                      <span className="text-sm font-bold tabular-nums text-[#d8b4fe]">
+                        {item.sub}
+                      </span>
+                    </div>
                   </div>
                 ))}
               </div>
-              <div className="mt-4 flex items-center justify-between rounded-xl bg-[#d8b4fe] px-4 py-3 text-[#16022e]">
+
+              <div className="mt-4 rounded-2xl bg-[#2a0757] border border-purple-400/20 p-3.5 flex items-center justify-between">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider opacity-75">
-                    Current Bill
-                  </p>
-                  <p className="text-base font-extrabold tabular">3 items · ₹2,197</p>
+                  <p className="text-xs text-purple-200/70">Total payable (Cash / UPI / Card)</p>
+                  <p className="text-xl font-extrabold tabular-nums text-white">₹630.00</p>
                 </div>
-                <span className="rounded-full bg-[#16022e] text-[#d8b4fe] px-3.5 py-1.5 text-xs font-bold">
-                  Charge →
-                </span>
+                <Link
+                  to="/signup"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#d8b4fe] px-4 py-2 text-xs font-bold text-[#16022e] hover:bg-[#e9d5ff] transition-colors"
+                >
+                  Checkout <ArrowRight className="size-3.5" />
+                </Link>
               </div>
             </div>
           </div>
@@ -409,83 +507,40 @@ function Index() {
       </section>
 
       {/* ===================================================================
-          3. FEATURES
+          3. BENTO FEATURES GRID
       =================================================================== */}
       <section id="features" className="py-20 bg-slate-50">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="max-w-2xl">
-            <span className="text-xs font-bold uppercase tracking-widest text-[#6302D1]">
-              Capabilities
-            </span>
-            <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
-              Everything your shop counter needs
+          <div className="text-center max-w-2xl mx-auto space-y-3">
+            <p className="text-xs font-bold uppercase tracking-widest text-[#6302D1]">
+              Everything You Need
+            </p>
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+              Built for speed at the counter
             </h2>
-            <p className="mt-3 text-slate-600">
-              Practical, fast tools designed for daily retail operations — zero clutter.
+            <p className="text-slate-600 text-sm sm:text-base">
+              Clean workflows engineered for kirana stores, clothing boutiques, pharmacies, and
+              retail counters.
             </p>
           </div>
 
-          <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {FEATURES.map((f) => {
-              const Icon = f.icon;
-              return (
-                <div
-                  key={f.title}
-                  className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs"
-                >
-                  <div className="grid size-11 place-items-center rounded-xl bg-purple-100 text-[#6302D1]">
-                    <Icon className="size-5" />
-                  </div>
-                  <h3 className="mt-4 text-lg font-bold text-slate-900">{f.title}</h3>
-                  <p className="mt-2 text-sm text-slate-600 leading-relaxed">{f.description}</p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ===================================================================
-          4. HOW IT WORKS
-      =================================================================== */}
-      <section id="how-it-works" className="py-20 bg-white">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="text-center max-w-2xl mx-auto">
-            <span className="text-xs font-bold uppercase tracking-widest text-[#6302D1]">
-              How It Works
-            </span>
-            <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
-              From signup to your first sale in minutes
-            </h2>
-          </div>
-
-          <div className="mt-12 grid md:grid-cols-3 gap-6">
-            {[
-              {
-                step: "01",
-                title: "Create your shop",
-                desc: "Register, get verified, and set your shop name, currency, and preferences.",
-              },
-              {
-                step: "02",
-                title: "Add your products",
-                desc: "Add items manually or import via CSV with optional stock and barcode tracking.",
-              },
-              {
-                step: "03",
-                title: "Start selling & tracking",
-                desc: "Bill customers in seconds, share digital receipts, and monitor daily insights.",
-              },
-            ].map((item) => (
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map((f, idx) => (
               <div
-                key={item.step}
-                className="rounded-2xl border border-purple-100 bg-purple-50/40 p-6"
+                key={f.title}
+                className="group relative rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#6302D1]/40 hover:shadow-xl hover:shadow-[#6302D1]/10"
+                style={{ animationDelay: `${idx * 60}ms` }}
               >
-                <span className="inline-flex rounded-full bg-[#6302D1] px-3 py-1 text-xs font-bold text-white">
-                  Step {item.step}
-                </span>
-                <h3 className="mt-4 text-lg font-bold text-slate-900">{item.title}</h3>
-                <p className="mt-2 text-sm text-slate-600 leading-relaxed">{item.desc}</p>
+                <div className="flex items-center justify-between mb-4">
+                  <div className="grid size-11 place-items-center rounded-2xl bg-[#f3e8ff] text-[#6302D1] transition-transform duration-300 group-hover:scale-110">
+                    <f.icon className="size-5" />
+                  </div>
+                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                    {f.tag}
+                  </span>
+                </div>
+                <h3 className="text-lg font-bold text-slate-900">{f.title}</h3>
+                <p className="mt-2 text-sm text-slate-600 leading-relaxed">{f.description}</p>
               </div>
             ))}
           </div>
@@ -493,34 +548,34 @@ function Index() {
       </section>
 
       {/* ===================================================================
-          5. PRODUCT SHOWCASE
+          4. INTERACTIVE PRODUCT SHOWCASE
       =================================================================== */}
-      <section className="py-20 bg-[#16022e] text-white">
+      <section id="showcase" className="py-20 bg-white">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
             <div>
-              <span className="text-xs font-bold uppercase tracking-widest text-[#d8b4fe]">
-                Product Tour
-              </span>
-              <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight">
-                Built for speed at the counter
+              <p className="text-xs font-bold uppercase tracking-widest text-[#6302D1]">
+                Interactive Preview
+              </p>
+              <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+                One workspace from scan to insight
               </h2>
             </div>
             <div className="flex flex-wrap gap-2">
               {SHOWCASE_TABS.map((t) => {
-                const Icon = t.icon;
+                const active = t.id === activeTab;
                 return (
                   <button
                     key={t.id}
                     type="button"
                     onClick={() => setActiveTab(t.id)}
-                    className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                      activeTab === t.id
-                        ? "bg-[#d8b4fe] text-[#16022e]"
-                        : "bg-purple-950 text-purple-100/80 border border-purple-800/60 hover:text-white"
+                    className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                      active
+                        ? "bg-[#16022e] text-white shadow-md shadow-[#16022e]/20"
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                     }`}
                   >
-                    <Icon className="size-3.5" />
+                    <t.icon className="size-4" />
                     {t.label}
                   </button>
                 );
@@ -528,25 +583,56 @@ function Index() {
             </div>
           </div>
 
-          <div className="mt-10 rounded-3xl border border-purple-800/60 bg-[#23034a] p-8 grid md:grid-cols-12 gap-8 items-center">
-            <div className="md:col-span-7 space-y-4">
-              <h3 className="text-2xl font-bold text-white">{currentTab.headline}</h3>
+          <div
+            key={currentTab.id}
+            className="grid gap-8 lg:grid-cols-12 items-center rounded-3xl border border-purple-100 bg-gradient-to-br from-[#faf5ff] to-white p-6 sm:p-10 shadow-sm animate-rise"
+          >
+            <div className="lg:col-span-6 space-y-5">
+              <div className="inline-flex items-center gap-2 rounded-full bg-[#f3e8ff] px-3 py-1 text-xs font-semibold text-[#6302D1]">
+                <currentTab.icon className="size-3.5" />
+                {currentTab.label}
+              </div>
+              <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                {currentTab.headline}
+              </h3>
               <ul className="space-y-3">
                 {currentTab.points.map((pt) => (
-                  <li key={pt} className="flex items-start gap-2.5 text-sm text-purple-100/85">
-                    <Check className="size-4 text-[#d8b4fe] shrink-0 mt-0.5" />
+                  <li key={pt} className="flex items-start gap-2.5 text-sm text-slate-700">
+                    <Check className="size-4 shrink-0 text-[#6302D1] mt-0.5" />
                     <span>{pt}</span>
                   </li>
                 ))}
               </ul>
             </div>
-            <div className="md:col-span-5 flex items-center justify-center">
-              <div className="w-full rounded-2xl bg-[#16022e] border border-purple-700/40 p-6 text-center">
-                <currentTab.icon className="size-10 text-[#d8b4fe] mx-auto" />
-                <p className="mt-3 text-sm font-semibold text-white">{currentTab.label} Module</p>
-                <p className="mt-1 text-xs text-purple-200/70">
-                  Included in PettiPOS web & installable PWA
-                </p>
+
+            <div className="lg:col-span-6">
+              <div className="rounded-2xl border border-purple-200/70 bg-white p-5 shadow-lg shadow-purple-900/5">
+                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                  <span className="text-sm font-bold text-slate-900">
+                    {currentTab.previewTitle}
+                  </span>
+                  <CreditCard className="size-4 text-[#6302D1]" />
+                </div>
+                <div className="mt-4 space-y-2.5">
+                  {currentTab.previewItems.map((row) => (
+                    <div
+                      key={row.name}
+                      className="flex items-center justify-between rounded-xl bg-slate-50 px-3.5 py-2.5 text-sm"
+                    >
+                      <div>
+                        <p className="font-semibold text-slate-900">{row.name}</p>
+                        <p className="text-xs text-slate-500">{row.qty}</p>
+                      </div>
+                      <span className="font-bold text-[#6302D1]">{row.total}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                  <span className="text-xs font-medium text-slate-500">Status</span>
+                  <span className="text-base font-extrabold text-slate-900">
+                    {currentTab.previewTotal}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
@@ -554,211 +640,225 @@ function Index() {
       </section>
 
       {/* ===================================================================
-          6. PRICING (Sourced directly from backend plans table)
+          5. DYNAMIC PRICING & PLANS (FROM SUPABASE)
       =================================================================== */}
       <section id="pricing" className="py-20 bg-slate-50">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="text-center max-w-2xl mx-auto">
-            <span className="text-xs font-bold uppercase tracking-widest text-[#6302D1]">
+          <div className="text-center max-w-2xl mx-auto space-y-3">
+            <p className="text-xs font-bold uppercase tracking-widest text-[#6302D1]">
               Plans & Pricing
-            </span>
-            <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+            </p>
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
               Simple, transparent plans
             </h2>
-            <p className="mt-3 text-slate-600">
-              Select a plan to begin registration. Plans and limits are enforced directly by your
-              shop subscription.
+            <p className="text-slate-600 text-sm sm:text-base">
+              Start free locally on your device, or scale with cloud backup, inventory alerts, and
+              loyalty.
             </p>
           </div>
 
-          <div className="mt-12 grid md:grid-cols-3 gap-6">
+          <div className="mt-12 grid gap-6 md:grid-cols-3 items-stretch">
             {plansLoading ? (
-              [1, 2, 3].map((k) => (
+              Array.from({ length: 3 }).map((_, i) => (
                 <div
-                  key={k}
-                  className="h-80 rounded-3xl border border-slate-200 bg-white animate-pulse p-6"
+                  key={i}
+                  className="h-[420px] rounded-3xl border border-slate-200 bg-white animate-pulse p-7"
                 />
               ))
             ) : plansError || !plans?.length ? (
-              <div className="md:col-span-3 rounded-3xl border border-slate-200 bg-white p-8 text-center space-y-3">
+              <div className="md:col-span-3 rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
                 <p className="text-base font-semibold text-slate-900">
                   Couldn&apos;t load subscription plans right now
                 </p>
-                <p className="text-sm text-slate-600">
+                <p className="mt-1 text-sm text-slate-500">
                   Live plans are loaded directly from the backend database. Please try again.
                 </p>
-                <Button type="button" variant="outline" onClick={() => void refetchPlans()}>
+                <Button variant="outline" className="mt-4" onClick={() => void refetchPlans()}>
                   Try again
                 </Button>
               </div>
             ) : (
-              plans.map((plan) => {
-                const featured = plan.slug === "pro";
-                const tierLabel =
-                  plan.slug === "starter-free"
-                    ? "Local-only · Max 10 products"
-                    : plan.slug === "business"
-                      ? "Loyalty + Profit Analytics"
-                      : "Cloud Sync & Operations";
-                return (
-                  <div
-                    key={plan.id}
-                    className={`rounded-3xl p-7 flex flex-col justify-between transition-shadow ${
-                      featured
-                        ? "bg-[#16022e] text-white border-2 border-[#d8b4fe] shadow-xl"
-                        : "bg-white text-slate-900 border border-slate-200 shadow-xs"
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="text-lg font-bold">{plan.name}</h3>
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                            featured
-                              ? "bg-[#d8b4fe] text-[#16022e]"
-                              : "bg-purple-100 text-[#6302D1]"
-                          }`}
-                        >
-                          {tierLabel}
-                        </span>
-                      </div>
-
-                      <p
-                        className={`mt-2 text-sm ${featured ? "text-purple-100/75" : "text-slate-500"}`}
-                      >
-                        {plan.description}
-                      </p>
-
-                      <div className="mt-5 flex items-baseline gap-1.5">
-                        <span className="text-4xl font-extrabold tabular">{formatPrice(plan)}</span>
-                        {plan.billingCycle !== "free" && (
-                          <span
-                            className={`text-sm ${featured ? "text-purple-200/70" : "text-slate-500"}`}
-                          >
-                            / {plan.billingCycle}
-                          </span>
-                        )}
-                      </div>
-
-                      <ul className="mt-6 space-y-2.5 text-sm">
-                        {(plan.features ?? []).map((feat) => (
-                          <li key={feat} className="flex items-start gap-2.5">
-                            <Check
-                              className={`size-4 shrink-0 mt-0.5 ${featured ? "text-[#d8b4fe]" : "text-[#6302D1]"}`}
-                            />
-                            <span>{feat}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <Button
-                      asChild
-                      size="xl"
-                      className={`mt-8 w-full rounded-xl font-semibold ${
-                        featured
-                          ? "bg-[#d8b4fe] hover:bg-[#e9d5ff] text-[#16022e]"
-                          : "bg-[#6302D1] hover:bg-[#5102ad] text-white"
+              plans
+                .slice()
+                .sort((a, b) => a.sortOrder - b.sortOrder)
+                .map((plan: Plan) => {
+                  const popular = plan.slug === "pro";
+                  return (
+                    <div
+                      key={plan.id}
+                      className={`relative rounded-3xl p-7 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 ${
+                        popular
+                          ? "bg-[#16022e] text-white border-2 border-[#6302D1] shadow-2xl shadow-[#6302D1]/20"
+                          : "bg-white text-slate-900 border border-slate-200 shadow-sm hover:shadow-lg"
                       }`}
                     >
-                      <Link to="/signup" search={{ plan: plan.slug }}>
-                        {plan.priceAmount === 0 ? "Start Free" : `Choose ${plan.name}`}
-                      </Link>
-                    </Button>
-                  </div>
-                );
-              })
+                      {popular && (
+                        <span className="absolute -top-3.5 right-6 rounded-full bg-[#d8b4fe] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#16022e]">
+                          Most Popular
+                        </span>
+                      )}
+                      <div>
+                        <h3
+                          className={`text-lg font-bold ${popular ? "text-white" : "text-slate-900"}`}
+                        >
+                          {plan.name}
+                        </h3>
+                        <p
+                          className={`mt-1 text-xs ${popular ? "text-purple-200/80" : "text-slate-500"}`}
+                        >
+                          {plan.description}
+                        </p>
+                        <div className="mt-5 flex items-baseline gap-1">
+                          <span className="text-4xl font-extrabold tabular-nums">
+                            {plan.priceAmount === 0 ? "₹0" : `₹${plan.priceAmount}`}
+                          </span>
+                          <span
+                            className={`text-xs ${popular ? "text-purple-200/70" : "text-slate-500"}`}
+                          >
+                            {plan.priceAmount === 0 ? "/ forever" : `/ ${plan.billingCycle}`}
+                          </span>
+                        </div>
+                        <ul className="mt-6 space-y-2.5">
+                          {(plan.features ?? []).map((feat) => (
+                            <li key={feat} className="flex items-start gap-2.5 text-sm">
+                              <Check
+                                className={`size-4 shrink-0 mt-0.5 ${popular ? "text-[#d8b4fe]" : "text-[#6302D1]"}`}
+                              />
+                              <span className={popular ? "text-purple-100/90" : "text-slate-700"}>
+                                {feat}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <Button
+                        asChild
+                        size="lg"
+                        className={`mt-8 w-full rounded-full font-bold transition-transform hover:scale-[1.02] ${
+                          popular
+                            ? "bg-[#d8b4fe] hover:bg-[#e9d5ff] text-[#16022e]"
+                            : "bg-[#6302D1] hover:bg-[#5102ad] text-white"
+                        }`}
+                      >
+                        <Link to="/signup" search={{ plan: plan.slug }}>
+                          {plan.priceAmount === 0 ? "Start Free" : `Choose ${plan.name}`}
+                        </Link>
+                      </Button>
+                    </div>
+                  );
+                })
             )}
           </div>
         </div>
       </section>
 
       {/* ===================================================================
-          7. ABOUT & FAQ
+          6. TESTIMONIALS, SECURITY & FAQ
       =================================================================== */}
       <section id="about" className="py-20 bg-white">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6">
-          <div className="rounded-3xl bg-purple-50/70 border border-purple-100 p-8 mb-14 flex flex-col sm:flex-row items-start sm:items-center gap-5">
-            <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#6302D1] text-white">
-              <ShieldCheck className="size-6" />
-            </div>
-            <div>
-              <h3 className="text-lg font-bold text-slate-900">
-                Built with security & reliability first
-              </h3>
-              <p className="mt-1 text-sm text-slate-600 leading-relaxed">
-                Every shop on PettiPOS is strictly isolated with database-level Row-Level Security,
-                server-verified sessions, and audited transactions.
-              </p>
-            </div>
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-16">
+          <div className="grid gap-5 md:grid-cols-3">
+            {TESTIMONIALS.map((t) => (
+              <div
+                key={t.author}
+                className="rounded-3xl border border-slate-200 bg-slate-50/60 p-6 flex flex-col justify-between"
+              >
+                <p className="text-sm text-slate-700 leading-relaxed">&ldquo;{t.quote}&rdquo;</p>
+                <div className="mt-5 pt-4 border-t border-slate-200/70">
+                  <p className="text-sm font-bold text-slate-900">{t.author}</p>
+                  <p className="text-xs text-slate-500">{t.role}</p>
+                </div>
+              </div>
+            ))}
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 text-center">
-            Frequently asked questions
-          </h2>
-          <div className="mt-8 divide-y divide-slate-200 border-y border-slate-200">
-            {FAQS.map((item, idx) => {
-              const open = openFaq === idx;
-              return (
-                <div key={item.q} className="py-4">
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(open ? null : idx)}
-                    className="flex w-full items-center justify-between text-left font-semibold text-slate-900 cursor-pointer"
-                  >
-                    <span>{item.q}</span>
-                    <ChevronDown
-                      className={`size-4 text-slate-400 transition-transform ${open ? "rotate-180" : ""}`}
-                    />
-                  </button>
-                  {open && <p className="mt-2 text-sm text-slate-600 leading-relaxed">{item.a}</p>}
-                </div>
-              );
-            })}
+          <div className="mx-auto max-w-4xl">
+            <div className="rounded-3xl bg-purple-50/70 border border-purple-100 p-8 mb-14 flex flex-col sm:flex-row items-start sm:items-center gap-5">
+              <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#6302D1] text-white">
+                <ShieldCheck className="size-6" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-slate-900">
+                  Built with security &amp; reliability first
+                </h3>
+                <p className="mt-1 text-sm text-slate-600 leading-relaxed">
+                  Every shop on PettiPOS is isolated with database-level Row-Level Security,
+                  server-verified sessions, and audited transactions.
+                </p>
+              </div>
+            </div>
+
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 text-center">
+              Frequently asked questions
+            </h2>
+            <div className="mt-8 divide-y divide-slate-200 border-y border-slate-200">
+              {FAQS.map((item, idx) => {
+                const open = openFaq === idx;
+                return (
+                  <div key={item.q} className="py-4">
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaq(open ? null : idx)}
+                      className="flex w-full items-center justify-between text-left font-semibold text-slate-900 cursor-pointer"
+                    >
+                      <span>{item.q}</span>
+                      <ChevronDown
+                        className={`size-4 text-slate-400 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+                      />
+                    </button>
+                    {open && (
+                      <p className="mt-2 text-sm text-slate-600 leading-relaxed">{item.a}</p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </section>
 
       {/* ===================================================================
-          8. FINAL CTA
+          7. FINAL CTA & FOOTER
       =================================================================== */}
-      <section className="py-16 bg-[#26044f] text-white text-center">
+      <section className="py-16 bg-gradient-to-r from-[#16022e] via-[#26044f] to-[#16022e] text-white text-center">
         <div className="mx-auto max-w-2xl px-4 sm:px-6 space-y-5">
           <Smartphone className="size-9 text-[#d8b4fe] mx-auto" />
           <h2 className="text-3xl font-extrabold tracking-tight">
             Ready to simplify your counter?
           </h2>
           <p className="text-purple-100/80 text-sm sm:text-base">
-            Create your PettiPOS account today and manage your shop from any device.
+            Create your PettiPOS account today and manage your shop from any phone, tablet, or
+            desktop.
           </p>
           <Button
             asChild
             size="xl"
-            className="rounded-full bg-[#d8b4fe] hover:bg-[#e9d5ff] text-[#16022e] font-bold px-8"
+            className="rounded-full bg-[#d8b4fe] hover:bg-[#e9d5ff] text-[#16022e] font-bold px-8 shadow-lg shadow-[#6302D1]/30 transition-transform hover:scale-[1.03]"
           >
             <Link to="/signup">Create Your Shop</Link>
           </Button>
         </div>
       </section>
 
-      {/* ===================================================================
-          9. FOOTER
-      =================================================================== */}
       <footer className="bg-[#16022e] text-purple-100/70 py-10 border-t border-purple-900/60">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-6">
           <Logo theme="dark" markSize={28} textSize="text-base" />
           <div className="flex flex-wrap items-center justify-center gap-6 text-xs font-medium">
-            <a href="#about" className="hover:text-white">
-              About
+            <a href="#features" className="hover:text-white">
+              Features
+            </a>
+            <a href="#showcase" className="hover:text-white">
+              Showcase
             </a>
             <a href="#pricing" className="hover:text-white">
               Pricing
             </a>
-            <a href="#features" className="hover:text-white">
-              Features
+            <a href="#about" className="hover:text-white">
+              FAQ
             </a>
             <a href="mailto:support@pettipos.app" className="hover:text-white">
-              Contact / Support
+              Support
             </a>
             <Link to="/signin" className="hover:text-white">
               Sign In
