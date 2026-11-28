@@ -7,6 +7,17 @@ import { nitro } from "nitro/vite";
 
 export default defineConfig(({ command }) => ({
   css: { transformer: "lightningcss" },
+  environments: {
+    ssr: {
+      build: {
+        rolldownOptions: {
+          output: {
+            inlineDynamicImports: true,
+          },
+        },
+      },
+    },
+  },
   resolve: {
     alias: { "@": `${process.cwd()}/src` },
     dedupe: [
