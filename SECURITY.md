@@ -1,4 +1,4 @@
-# SELLO — Security
+# PettiPOS — Security
 
 ## Authentication
 
@@ -66,9 +66,7 @@ concurrency test).
   (surfaced as `RATE_LIMITED`). Configure them in Supabase → Authentication → Rate limits.
 - Brute-forcing receipt tokens is infeasible (2^192); invalid tokens cost one indexed lookup.
 - Checkout is idempotent per transaction id; duplicate submissions return the original sale.
-- **Not implemented:** application-level per-IP rate limiting on server functions (Cloudflare
-  Worker isolates do not share memory). Recommended: enable Cloudflare rate-limiting rules for
-  `/_serverFn/*` and `/r/*` at the edge.
+- **Not implemented in app memory:** application-level per-IP rate limiting on serverless functions (isolates do not share memory). Recommended: enable Vercel Firewall rate-limiting rules for `/_serverFn/*` and `/r/*` at the edge.
 
 ## Security testing performed
 
@@ -91,7 +89,7 @@ tokens in storage, cross-shop isolation in the UI, and redirects for signed-out 
 - **Public vs Protected routes**: `/` (landing), `/signin`, `/signup`, `/pending`, `/account-status`, `/install`, `/r/$token` are separated from protected POS routes wrapped by `AppShell`.
 - **Server-verified sessions & approvals**: `requireUser()` validates JWTs via `supabase.auth.getUser()`; `requireShop()` and SQL helpers (`is_account_approved()`, `my_shop_ids()`, `is_shop_member()`, `is_shop_owner()`, `_require_member()`, `create_shop()`) enforce `approval_status = 'approved'` and active/non-blocked subscriptions server-side.
 - **Function Least Privilege**: All `004`–`007` RPCs and triggers have `EXECUTE` revoked from `PUBLIC`/`anon`; only `get_public_plans()` (`SECURITY INVOKER`) and `get_public_receipt(text)` (`SECURITY DEFINER`) are callable by `anon`.
-- **HTTP Security Headers**: `src/server.ts` and `public/_headers` apply `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Permissions-Policy`.
+- **HTTP Security Headers**: `src/server.ts` and `vercel.json` apply `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Permissions-Policy`.
 - **Plan-Tier Enforcement**:
   - `starter-free` operational data (products, categories, customers, sales) stays strictly in browser IndexedDB (`localPosStore`); cloud Postgres `BEFORE INSERT OR UPDATE` triggers (`trg_guard_free_*`) reject cloud operational writes for `free` (`FREE_LOCAL_ONLY`), `expired` (`SUBSCRIPTION_EXPIRED`), and `pending`/`suspended`/`cancelled` (`SUBSCRIPTION_BLOCKED`).
   - `pro` unlocks cloud Postgres storage, inventory alerts, credit tracking, CSV import/export, and standard reports while blocking Business RPCs.

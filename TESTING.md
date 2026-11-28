@@ -1,14 +1,14 @@
-# SELLO — Testing
+# PettiPOS — Testing
 
 | Suite | Command | What it covers | Last result |
 | --- | --- | --- | --- |
-| Unit & PGlite DB Security | `npm test` | Money math, cart totals, Zod validation, CSV parse/preview, receipt text/PDF/QR, offline queue, routing, plan entitlements, IndexedDB Free POS, and PGlite PostgreSQL `001`–`007` security/RLS/loyalty tests (`db-security.test.ts`) | **59 passed** (5 files) |
+| Unit & PGlite DB Security | `npm test` | Money math, cart totals, Zod validation, CSV parse/preview, receipt text/PDF/QR, offline queue, routing, plan entitlements, IndexedDB Free POS, scan workflows, and PGlite PostgreSQL `001`–`008` security/RLS/loyalty tests (`db-security.test.ts`) | **82 passed** (8 files) |
 | Database integration | `TEST_DATABASE_URL=… npm run test:db` | Real PostgreSQL with Supabase-like roles and RLS: isolation, RPC authorization, checkout, concurrency, credit, refunds, receipts, summary, import | **36 passed** (PostgreSQL 16; requires `TEST_DATABASE_URL`) |
 | End-to-end (browser) | `BASE=… npm run test:e2e` | The full user journey in Chrome against the real app and real database | **20/20 steps passed** |
 | E2E — email confirmation | `node tests/e2e/confirm-email.mjs` | Sign-up with confirmation ON, blocked sign-in + resend, confirmation link, cart survives reload, no tokens/PII in localStorage | **5/5 passed** |
 | Type check | `npm run typecheck` | Whole project, strict TS | **0 errors** |
-| Build | `npm run build` | Production Worker bundle (`vite build`) | **passes** |
-| Lint | `npm run lint` | ESLint | **0 rule errors**; Prettier formatting differences remain in pre-existing files (see below) |
+| Build | `npm run build` | Production Vercel/Nitro bundle (`vite build`) | **passes** |
+| Lint | `npm run lint` | ESLint + Prettier | **0 errors** |
 | UI regression | see below | Original vs new, pixel diff, 3 sizes | **identical** except intended additions |
 
 ## Unit tests (`src/test/*.test.ts`)
@@ -60,7 +60,7 @@ cleared), wrong password, sign in → password recovery via a PKCE email link.
 
 **How it was run here:** Chrome headless against the app, with `VITE_SUPABASE_*` pointing at
 `scripts/local-supabase.mjs` — a local backend that implements the subset of Supabase's Auth/REST
-HTTP API SELLO uses, on top of a real PostgreSQL engine with SELLO's real schema, RLS and RPCs. It
+HTTP API PettiPOS uses, on top of a real PostgreSQL engine with PettiPOS's real schema, RLS and RPCs. It
 passed 20/20 both on PostgreSQL 16 (`DATABASE_URL`) and on the embedded engine used by
 `npm run dev:local` (`MAIL_FILE=… BASE=http://127.0.0.1:3000 npm run test:e2e`). The hosted Supabase services themselves were not available in the build
 environment, so **run the journey once against a Supabase test project before going live**:
@@ -102,7 +102,4 @@ CSV import preview, offline sales, record-payment form, category edit) reuse exi
 spacing and type.
 
 ## Lint status
-`npm run lint` reports no ESLint rule errors. It still reports Prettier formatting differences in
-files that already had them in the original Lovable export (415 before this work); edited existing
-screens keep their original compact formatting so the change diff stays reviewable. New files are
-Prettier-formatted. Run `npm run format` if you want the whole repo reformatted (no visual effect).
+`npm run lint` passes with zero ESLint or Prettier errors across the repository.

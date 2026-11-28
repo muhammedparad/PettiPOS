@@ -7,7 +7,7 @@
   - **Free (`storageMode === "local"`)**: Operational calls (`productService`, `categoryService`, `customerService`, `checkoutService`, `salesService`, `reportService`) route strictly to `localPosStore` (`src/lib/local-pos/store.ts`) backed by IndexedDB, capped at 10 products, and skip cloud offline queue syncing. Server Postgres triggers (`trg_guard_free_*`) reject cloud operational writes with `FREE_LOCAL_ONLY`.
   - **Pro & Business (`storageMode === "cloud"`)**: Full Supabase Postgres RPC execution with RLS, server-side stock/money math, offline IndexedDB queue sync, and Business loyalty/analytics endpoints (`businessService`).
 - **PWA & Entry**: `LaunchIntroGate` displays the PettiPOS logo intro animation; `manifest.webmanifest` and `sw.js` support PWA install (`/install`).
-- **Server Auth & Security Headers**: `src/server.ts` and `public/_headers` enforce HTTP security headers (`nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`); `requireUser()` verifies tokens via `supabase.auth.getUser()`, and `requireShop()` validates shop membership, approval status, and subscription state server-side.
+- **Server Auth & Security Headers**: `src/server.ts` and `vercel.json` enforce HTTP security headers (`CSP`, `HSTS`, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`); `requireUser()` verifies tokens via `supabase.auth.getUser()`, and `requireShop()` validates shop membership, approval status, and subscription state server-side.
 
 ## Overview
 
@@ -16,7 +16,7 @@ Browser (React UI, unchanged design)
   │  React Query (server state) · CartProvider · OfflineProvider (IndexedDB queue)
   │  src/lib/services/*  ── calls ──▶  TanStack Start server functions (POST, CSRF-protected)
   ▼                                      src/lib/api/*.functions.ts
-Cloudflare Worker (SSR + server functions)
+Serverless SSR + Server Functions (Vercel / Nitro)
   │  @supabase/ssr server client, session in httpOnly cookies, publishable key only
   ▼
 Supabase
@@ -88,18 +88,12 @@ Receipts render from the stored sale (snapshots of names and prices). Sharing:
   an image-based PDF when names use scripts those fonts can't draw (Malayalam, Hindi).
 - **Print:** browser print; app navigation is hidden in print.
 
-## Offline (honest scope)
+## Offline & PWA
 
-SELLO is **not** a PWA and cannot start without a connection. If the connection drops while the
-app is open: the last loaded catalogue is used (cached in IndexedDB), the cart keeps working, and a
-completed sale is stored in IndexedDB with its unique `localTransactionId` and shown as "saved
-offline". Sync runs on reconnect, at startup and every 30 s, oldest first. The server's
-`(shop_id, local_transaction_id)` uniqueness makes retries idempotent; a sale leaves the queue only
-after the server confirms it. Business conflicts (price changed, stock short, product removed) are
-parked under *More → Offline sales* for the owner to **Sync anyway** (audited, ignores price/stock
-checks), **Retry**, or **Discard**.
+PettiPOS includes a PWA manifest (`/manifest.webmanifest`) and service worker (`/sw.js`) for shell assets.
+For Pro/Business cloud shops, if connectivity drops while open: the last loaded catalogue is used (cached in IndexedDB), the cart keeps working, and a completed sale is stored in IndexedDB with its unique `localTransactionId` and shown as "saved offline". Sync runs on reconnect, at startup and every 30 s, oldest first. The server's `(shop_id, local_transaction_id)` uniqueness makes retries idempotent; a sale leaves the queue only after the server confirms it. Business conflicts (price changed, stock short, product removed) are parked under *More → Offline sales* for the owner to **Sync anyway** (audited, ignores price/stock checks), **Retry**, or **Discard**. For Free-plan accounts, all operational storage stays strictly local in IndexedDB.
 
 ## Deployment
 
-Unchanged Lovable pipeline: `vite build` → Cloudflare Worker (`.output/`). Required environment:
-`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (+ optional `VITE_SITE_URL`). See `DEPLOYMENT.md`.
+Standard Nitro build (`npm run build`) outputting Vercel Build Output API v3 (`.vercel/output`). Required environment:
+`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, and `VITE_SITE_URL`. See `DEPLOYMENT.md`.

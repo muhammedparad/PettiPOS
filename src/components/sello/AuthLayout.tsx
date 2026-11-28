@@ -46,11 +46,24 @@ export function AuthLayout({
           aria-hidden="true"
         >
           <path d="M-40,40 Q120,15 280,60 T580,30" fill="none" stroke="#d8b4fe" strokeWidth="1.2" />
-          <path d="M-40,95 Q160,55 340,115 T620,80" fill="none" stroke="#9333ea" strokeWidth="1.2" />
-          <path d="M-40,150 Q140,115 320,165 T600,135" fill="none" stroke="#6302D1" strokeWidth="1.2" />
+          <path
+            d="M-40,95 Q160,55 340,115 T620,80"
+            fill="none"
+            stroke="#9333ea"
+            strokeWidth="1.2"
+          />
+          <path
+            d="M-40,150 Q140,115 320,165 T600,135"
+            fill="none"
+            stroke="#6302D1"
+            strokeWidth="1.2"
+          />
         </svg>
 
-        <Link to="/" className="relative z-10 flex flex-col items-center gap-3 active:scale-95 transition-transform">
+        <Link
+          to="/"
+          className="relative z-10 flex flex-col items-center gap-3 active:scale-95 transition-transform"
+        >
           <LogoMark size={64} />
           <span className="text-2xl font-extrabold tracking-tight text-white">
             Petti<span className="text-[#d8b4fe]">POS</span>
@@ -93,14 +106,32 @@ export function AuthLayout({
           xmlns="http://www.w3.org/2000/svg"
           aria-hidden="true"
         >
-          <path d="M-50,140 Q180,60 400,160 T850,120" fill="none" stroke="#d8b4fe" strokeWidth="1.2" />
-          <path d="M-50,240 Q200,150 450,260 T900,210" fill="none" stroke="#9333ea" strokeWidth="1.2" />
-          <path d="M-50,350 Q160,280 420,380 T850,320" fill="none" stroke="#6302D1" strokeWidth="1.2" />
+          <path
+            d="M-50,140 Q180,60 400,160 T850,120"
+            fill="none"
+            stroke="#d8b4fe"
+            strokeWidth="1.2"
+          />
+          <path
+            d="M-50,240 Q200,150 450,260 T900,210"
+            fill="none"
+            stroke="#9333ea"
+            strokeWidth="1.2"
+          />
+          <path
+            d="M-50,350 Q160,280 420,380 T850,320"
+            fill="none"
+            stroke="#6302D1"
+            strokeWidth="1.2"
+          />
         </svg>
 
         {/* Top Brand Mark — Exact PettiPOS logo at full scale */}
         <div className="relative z-10">
-          <Link to="/" className="inline-flex items-center gap-3 group active:scale-95 transition-transform">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-3 group active:scale-95 transition-transform"
+          >
             <LogoMark size={44} />
             <span className="text-xl font-extrabold tracking-tight text-white">
               Petti<span className="text-[#d8b4fe]">POS</span>
@@ -117,9 +148,7 @@ export function AuthLayout({
           <h2 className="text-3xl lg:text-4xl font-extrabold tracking-tight text-white leading-tight">
             {panelTitle}
           </h2>
-          <p className="text-sm lg:text-base leading-relaxed text-purple-100/80">
-            {panelSubtitle}
-          </p>
+          <p className="text-sm lg:text-base leading-relaxed text-purple-100/80">{panelSubtitle}</p>
 
           <ul className="space-y-2.5 pt-2 text-sm text-purple-100/85">
             <li className="flex items-center gap-2.5">
@@ -178,18 +207,12 @@ export function AuthLayout({
               {title}
             </h1>
             <div className="h-1 w-12 bg-[#6302D1] rounded-full mt-2" />
-            {subtitle && (
-              <p className="mt-2.5 text-sm text-slate-500">{subtitle}</p>
-            )}
+            {subtitle && <p className="mt-2.5 text-sm text-slate-500">{subtitle}</p>}
           </div>
 
           <div>{children}</div>
 
-          {footer && (
-            <div className="mt-7 text-center text-sm text-slate-500">
-              {footer}
-            </div>
-          )}
+          {footer && <div className="mt-7 text-center text-sm text-slate-500">{footer}</div>}
         </div>
       </main>
     </div>
@@ -209,14 +232,10 @@ export function Field({
 }) {
   return (
     <label className="block space-y-1.5 text-left">
-      {label && (
-        <span className="text-xs font-semibold text-slate-700">{label}</span>
-      )}
+      {label && <span className="text-xs font-semibold text-slate-700">{label}</span>}
       {children}
       {error ? (
-        <span className="block text-xs font-medium text-rose-600 animate-rise">
-          {error}
-        </span>
+        <span className="block text-xs font-medium text-rose-600 animate-rise">{error}</span>
       ) : hint ? (
         <span className="block text-xs text-slate-400">{hint}</span>
       ) : null}

@@ -9,7 +9,7 @@ import { authService } from "@/lib/services";
 
 export const Route = createFileRoute("/account-status")({
   head: () => ({
-    meta: [{ title: "Account Status — PettiPOS" }],
+    meta: [{ title: "Account Status — PettiPOS" }, { name: "robots", content: "noindex" }],
   }),
   component: AccountStatusPage,
 });
@@ -58,7 +58,8 @@ function AccountStatusPage() {
   const subtitle = isRejected
     ? ctx?.profile.rejectionReason || "Your registration could not be approved at this time."
     : isSuspended
-      ? ctx?.profile.rejectionReason || "Your account or shop access has been suspended by an administrator."
+      ? ctx?.profile.rejectionReason ||
+        "Your account or shop access has been suspended by an administrator."
       : "Your trial or plan period has ended. Your business data is safely preserved.";
 
   return (
@@ -71,7 +72,11 @@ function AccountStatusPage() {
       <div className="space-y-5">
         <div className="flex items-start gap-3.5 rounded-2xl border border-amber-200 bg-amber-50/70 p-4">
           <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-800">
-            {isRejected || isSuspended ? <Ban className="size-5" /> : <AlertTriangle className="size-5" />}
+            {isRejected || isSuspended ? (
+              <Ban className="size-5" />
+            ) : (
+              <AlertTriangle className="size-5" />
+            )}
           </div>
           <div className="text-sm text-slate-700">
             <p className="font-semibold text-slate-900">{ctx?.profile.email}</p>

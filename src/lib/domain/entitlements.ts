@@ -46,7 +46,10 @@ export function resolveEntitlements(ctx?: AccountContext | null): PlanEntitlemen
     rawTier === "business" || rawTier === "pro" || rawTier === "free" ? rawTier : "pro";
 
   const isBlocked =
-    subStatus === "expired" || subStatus === "suspended" || subStatus === "cancelled" || subStatus === "pending";
+    subStatus === "expired" ||
+    subStatus === "suspended" ||
+    subStatus === "cancelled" ||
+    subStatus === "pending";
 
   const effectiveTier: PlanTier = isBlocked ? "free" : tier;
   const isProOrAbove = !isBlocked && (effectiveTier === "pro" || effectiveTier === "business");
@@ -66,7 +69,9 @@ export function resolveEntitlements(ctx?: AccountContext | null): PlanEntitlemen
 
   return {
     tier: effectiveTier,
-    planName: plan?.name ?? (effectiveTier === "free" ? "Starter Free" : effectiveTier === "pro" ? "Pro" : "Business"),
+    planName:
+      plan?.name ??
+      (effectiveTier === "free" ? "Starter Free" : effectiveTier === "pro" ? "Pro" : "Business"),
     subscriptionStatus: subStatus,
     storageMode,
     productLimit,

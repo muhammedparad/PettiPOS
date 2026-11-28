@@ -1,33 +1,27 @@
-# SELLO database
+# PettiPOS Database
 
-SQL for the Supabase (PostgreSQL) backend. Apply the three files **in order**:
+SQL scripts for the Supabase (PostgreSQL 15+) backend. Apply all files **in exact order**:
 
 | File | What it does |
 | --- | --- |
-| `001_schema.sql` | Tables, constraints, indexes, triggers (money is `NUMERIC(12,2)`) |
-| `002_functions.sql` | Authoritative business logic as `SECURITY DEFINER` functions (checkout, refunds, payments, stock, receipts, summary, import) |
+| `001_schema.sql` | Core tables, constraints, indexes, triggers (money is `NUMERIC(12,2)`) |
+| `002_functions.sql` | Authoritative POS RPCs (`checkout_sale`, refunds, payments, stock, receipts, daily summary, import) |
 | `003_security.sql` | Row-Level Security policies and least-privilege grants |
+| `004_saas_platform.sql` | SaaS plans, shop subscriptions, user approval profiles, Super Admin controls |
+| `005_business_loyalty_analytics.sql` | Business-plan loyalty settings/ledger, promotional offers, profit & analytics schema |
+| `006_plan_entitlements_and_offers.sql` | Tier enforcement triggers (`FREE_LOCAL_ONLY`, product/sale limits), plan transitions, cloud migration |
+| `007_security_remediation.sql` | Privilege lockdown, approval checks, trial-abuse guard, hardened Business RPCs |
+| `008_checkout_balances_loyalty.sql` | Cash tendered/change calculation, two-way customer obligations ledger, loyalty earn/redeem/refund triggers |
 
-All three are written to be **re-runnable** (idempotent) on the same project.
+All scripts are written to be **idempotent** (safe to re-run in order).
 
-## Why this folder is not `supabase/migrations/`
+## Applying to Supabase
 
-This project is connected to Lovable. `AGENTS.md` says Lovable manages the database and that
-`supabase/migrations/` must not be added or edited by hand. To respect that, the SQL lives here.
-Pick **one** of these ways to apply it:
+Open **SQL Editor** in your Supabase dashboard (or run via your Supabase migration pipeline) and execute `001` through `008` in order.
 
-1. **Lovable Cloud (recommended if you use Lovable):** in the Lovable chat, ask:
-   *"Create a database migration with the exact contents of `database/001_schema.sql`, then
-   `002_functions.sql`, then `003_security.sql`, in that order, without changing them."*
-   Lovable will create and run the migration itself, keeping its history consistent.
-2. **Your own Supabase project:** open *SQL Editor* in the Supabase dashboard and run the three
-   files in order.
+`database/test/supabase_stub.sql` is **for local automated tests only** (imitates Supabase `auth` schema and roles on local Postgres/PGlite). Never run it on production Supabase.
 
-`test/supabase_stub.sql` is **for local tests only** (it imitates Supabase's `auth` schema and
-roles on a plain Postgres). Never run it on Supabase.
+## Post-Apply Checklist
 
-## After applying
-
-- Supabase → Authentication → URL configuration: set **Site URL** to your app URL and add
-  `https://<your-app>/auth/callback` to **Redirect URLs** (see `DEPLOYMENT.md`).
-- Verify RLS is on: Supabase → Database → Tables — every SELLO table shows "RLS enabled".
+- **Supabase → Authentication → URL Configuration:** set **Site URL** to your production URL and add `https://<your-domain>/auth/callback` to **Redirect URLs** (see `DEPLOYMENT.md`).
+- **Supabase → Database → Tables:** confirm **RLS is enabled** on every table in `public`.

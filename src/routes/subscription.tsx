@@ -93,7 +93,9 @@ function SubscriptionPage() {
       await invalidateCatalog(qc);
       await invalidateCustomers(qc);
       if (res.status === "pending") {
-        toast.info(`Switched to ${confirmPlan.name} (pending verification). Features unlock after verification.`);
+        toast.info(
+          `Switched to ${confirmPlan.name} (pending verification). Features unlock after verification.`,
+        );
       } else if (res.status === "trial") {
         toast.success(`${confirmPlan.name} trial activated! You can now sync data to the cloud.`);
       } else {
@@ -157,7 +159,8 @@ function SubscriptionPage() {
   };
 
   const transitionWarning = (target: Plan) => {
-    const targetTier = target.limits?.tier ?? (target.slug === "starter-free" ? "free" : target.slug);
+    const targetTier =
+      target.limits?.tier ?? (target.slug === "starter-free" ? "free" : target.slug);
     if (entitlements.tier === "business" && targetTier === "pro") {
       return "Moving from Business to Pro disables loyalty earning/redemption, segmentation, offers, and advanced profit analytics. Your loyalty history and past data stay safely preserved in the database.";
     }
@@ -212,7 +215,8 @@ function SubscriptionPage() {
               <div>
                 <p className="text-xs text-muted-foreground">Products used</p>
                 <p className="font-semibold tabular">
-                  {products.length} / {entitlements.productLimit < 0 ? "Unlimited" : entitlements.productLimit}
+                  {products.length} /{" "}
+                  {entitlements.productLimit < 0 ? "Unlimited" : entitlements.productLimit}
                 </p>
               </div>
             </div>
@@ -220,13 +224,17 @@ function SubscriptionPage() {
 
           {entitlements.subscriptionStatus === "pending" && (
             <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
-              Your upgrade request is awaiting admin/payment verification. Paid cloud features remain locked until activated.
+              Your upgrade request is awaiting admin/payment verification. Paid cloud features
+              remain locked until activated.
             </div>
           )}
 
           {entitlements.storageMode === "local" && (
             <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
-              <strong>Local Storage Warning:</strong> Free plan operational data lives only in this browser. Clearing browser data or changing devices will erase local products, customers, and sales unless you upgrade to Pro or Business and migrate to cloud storage.
+              <strong>Local Storage Warning:</strong> Free plan operational data lives only in this
+              browser. Clearing browser data or changing devices will erase local products,
+              customers, and sales unless you upgrade to Pro or Business and migrate to cloud
+              storage.
             </div>
           )}
         </div>
@@ -242,7 +250,8 @@ function SubscriptionPage() {
                 <h3 className="font-bold text-slate-900">Local Data Detected on This Device</h3>
                 <p className="text-sm text-slate-700">
                   Found <strong>{localProducts.length} product(s)</strong> and{" "}
-                  <strong>{localCustomers.length} customer(s)</strong> stored in browser IndexedDB from Free plan usage.
+                  <strong>{localCustomers.length} customer(s)</strong> stored in browser IndexedDB
+                  from Free plan usage.
                 </p>
               </div>
             </div>
@@ -250,19 +259,28 @@ function SubscriptionPage() {
             {canMigrateToCloud ? (
               <div className="flex flex-wrap items-center gap-3">
                 <Button onClick={handleMigrateToCloud} disabled={migrating}>
-                  {migrating ? <Loader2 className="animate-spin" /> : <CloudUpload className="size-4" />}
+                  {migrating ? (
+                    <Loader2 className="animate-spin" />
+                  ) : (
+                    <CloudUpload className="size-4" />
+                  )}
                   Migrate Local Data to Cloud
                 </Button>
                 {migrationResult && (
                   <Button variant="outline" onClick={handleClearLocal} disabled={clearingLocal}>
-                    {clearingLocal ? <Loader2 className="animate-spin" /> : <Trash2 className="size-4" />}
+                    {clearingLocal ? (
+                      <Loader2 className="animate-spin" />
+                    ) : (
+                      <Trash2 className="size-4" />
+                    )}
                     Clear Local Browser Copy
                   </Button>
                 )}
               </div>
             ) : (
               <p className="text-xs text-slate-600">
-                Activate an active/trial Pro or Business plan below to safely copy these records to your cloud database without duplicates.
+                Activate an active/trial Pro or Business plan below to safely copy these records to
+                your cloud database without duplicates.
               </p>
             )}
 
@@ -281,7 +299,9 @@ function SubscriptionPage() {
             <div className="flex items-start gap-3">
               <ShieldCheck className="size-5 text-[#6302D1] shrink-0 mt-0.5" />
               <div className="space-y-1">
-                <h3 className="font-bold">Confirm switch to {confirmPlan.name} ({formatPlanPrice(confirmPlan)})</h3>
+                <h3 className="font-bold">
+                  Confirm switch to {confirmPlan.name} ({formatPlanPrice(confirmPlan)})
+                </h3>
                 <p className="text-sm text-muted-foreground">{transitionWarning(confirmPlan)}</p>
               </div>
             </div>
@@ -300,7 +320,12 @@ function SubscriptionPage() {
         {/* Available Plans */}
         <div className="grid md:grid-cols-3 gap-5">
           {plansLoading
-            ? [1, 2, 3].map((k) => <div key={k} className="h-72 rounded-3xl border border-border bg-surface animate-pulse" />)
+            ? [1, 2, 3].map((k) => (
+                <div
+                  key={k}
+                  className="h-72 rounded-3xl border border-border bg-surface animate-pulse"
+                />
+              ))
             : plans.map((plan) => {
                 const isCurrent = plan.slug === currentSlug;
                 const featured = plan.slug === "pro";
@@ -322,13 +347,19 @@ function SubscriptionPage() {
                           </span>
                         )}
                       </div>
-                      <p className={`mt-1 text-xs ${featured ? "text-purple-100/75" : "text-muted-foreground"}`}>
+                      <p
+                        className={`mt-1 text-xs ${featured ? "text-purple-100/75" : "text-muted-foreground"}`}
+                      >
                         {plan.description}
                       </p>
                       <div className="mt-4 flex items-baseline gap-1">
-                        <span className="text-3xl font-extrabold tabular">{formatPlanPrice(plan)}</span>
+                        <span className="text-3xl font-extrabold tabular">
+                          {formatPlanPrice(plan)}
+                        </span>
                         {plan.billingCycle !== "free" && (
-                          <span className={`text-xs ${featured ? "text-purple-200/70" : "text-muted-foreground"}`}>
+                          <span
+                            className={`text-xs ${featured ? "text-purple-200/70" : "text-muted-foreground"}`}
+                          >
                             / {plan.billingCycle}
                           </span>
                         )}
@@ -336,7 +367,9 @@ function SubscriptionPage() {
                       <ul className="mt-5 space-y-2 text-xs">
                         {(plan.features ?? []).map((f) => (
                           <li key={f} className="flex items-start gap-2">
-                            <Check className={`size-3.5 shrink-0 mt-0.5 ${featured ? "text-[#d8b4fe]" : "text-[#6302D1]"}`} />
+                            <Check
+                              className={`size-3.5 shrink-0 mt-0.5 ${featured ? "text-[#d8b4fe]" : "text-[#6302D1]"}`}
+                            />
                             <span>{f}</span>
                           </li>
                         ))}

@@ -44,7 +44,12 @@ import {
 import { useDebounced } from "@/lib/hooks/use-debounced";
 import { amountChars, formatQty, lineTotal, parseAmount } from "@/lib/money";
 import { paymentLabel } from "@/lib/receipt/document";
-import { businessService, checkoutService, customerService, type CheckoutInput } from "@/lib/services";
+import {
+  businessService,
+  checkoutService,
+  customerService,
+  type CheckoutInput,
+} from "@/lib/services";
 import { useCart } from "@/lib/state/cart";
 import { useOffline } from "@/lib/state/offline";
 import { cn } from "@/lib/utils";
@@ -85,11 +90,17 @@ export function CartPanel({
   const [step, setStep] = useState<"cart" | "loyalty" | "checkout">("cart");
   const [loyaltySearch, setLoyaltySearch] = useState("");
   const [loyaltyIdx, setLoyaltyIdx] = useState(0);
-  const [loyaltyQuickAdd, setLoyaltyQuickAdd] = useState<{ name: string; phone: string } | null>(null);
+  const [loyaltyQuickAdd, setLoyaltyQuickAdd] = useState<{ name: string; phone: string } | null>(
+    null,
+  );
   const [loyaltyBusy, setLoyaltyBusy] = useState(false);
 
   const [section, setSection] = useState<null | "discount" | "customer" | "note">(null);
-  const [newCust, setNewCust] = useState<null | { name: string; phone: string; customerCode: string }>(null);
+  const [newCust, setNewCust] = useState<null | {
+    name: string;
+    phone: string;
+    customerCode: string;
+  }>(null);
   const [custQuery, setCustQuery] = useState("");
   const [custIdx, setCustIdx] = useState(0);
   const [savingCust, setSavingCust] = useState(false);
@@ -102,7 +113,10 @@ export function CartPanel({
   const [paymentRef, setPaymentRef] = useState("");
   const [redeemPoints, setRedeemPoints] = useState(0);
   const [applyShopCredit, setApplyShopCredit] = useState(false);
-  const [checkoutQuickCust, setCheckoutQuickCust] = useState<{ name: string; phone: string } | null>(null);
+  const [checkoutQuickCust, setCheckoutQuickCust] = useState<{
+    name: string;
+    phone: string;
+  } | null>(null);
   const [processing, setProcessing] = useState(false);
   const inFlight = useRef(false);
 
@@ -131,7 +145,9 @@ export function CartPanel({
     staleTime: 60_000,
   });
   const activeOffers = (offersQ.data ?? []).filter((o) => o.isActive);
-  const loyaltyOffers = activeOffers.filter((o) => o.offerType === "loyalty_reward" && (o.pointsCost ?? 0) > 0);
+  const loyaltyOffers = activeOffers.filter(
+    (o) => o.offerType === "loyalty_reward" && (o.pointsCost ?? 0) > 0,
+  );
   const cartCustomerId = customer?.id;
   const unavailable = cart.filter((l) => l.unavailable);
   const handledCheckoutReq = useRef(0);
@@ -160,8 +176,7 @@ export function CartPanel({
   const pointsDiscount =
     redeemPoints > 0 ? Math.min(t.total, Math.round(redeemPoints * pointValue * 100) / 100) : 0;
   const totalAfterPoints = Math.max(0, Math.round((t.total - pointsDiscount) * 100) / 100);
-  const creditApplied =
-    applyShopCredit && shopOwes > 0 ? Math.min(shopOwes, totalAfterPoints) : 0;
+  const creditApplied = applyShopCredit && shopOwes > 0 ? Math.min(shopOwes, totalAfterPoints) : 0;
   const netPayable = Math.max(0, Math.round((totalAfterPoints - creditApplied) * 100) / 100);
 
   // Sync default received amount when netPayable changes or entering checkout
@@ -184,7 +199,14 @@ export function CartPanel({
   /** Sale shown on the success screen when it was saved offline (synced later). */
   const offlinePreview = (
     payload: CheckoutInput,
-    meta: { paid: number; outstanding: number; tendered: number; changeDue: number; changeReturned: number; changeOwed: number },
+    meta: {
+      paid: number;
+      outstanding: number;
+      tendered: number;
+      changeDue: number;
+      changeReturned: number;
+      changeOwed: number;
+    },
   ): Sale => ({
     id: payload.localTransactionId,
     date: new Date().toISOString(),
@@ -251,7 +273,8 @@ export function CartPanel({
   const prefillQuickCustomer = (raw: string) => {
     const trimmed = raw.trim();
     const digits = trimmed.replace(/\D/g, "");
-    const looksLikePhone = digits.length >= 4 && digits.length >= trimmed.replace(/\s+/g, "").length * 0.6;
+    const looksLikePhone =
+      digits.length >= 4 && digits.length >= trimmed.replace(/\s+/g, "").length * 0.6;
     return looksLikePhone
       ? { name: "", phone: trimmed, customerCode: "" }
       : { name: trimmed, phone: "", customerCode: "" };
@@ -296,15 +319,21 @@ export function CartPanel({
     }
   };
 
-  const tenderedInput = pay === "credit" ? 0 : parseAmount(received) ?? 0;
-  const changeDue = pay === "cash" && tenderedInput > netPayable ? Math.round((tenderedInput - netPayable) * 100) / 100 : 0;
+  const tenderedInput = pay === "credit" ? 0 : (parseAmount(received) ?? 0);
+  const changeDue =
+    pay === "cash" && tenderedInput > netPayable
+      ? Math.round((tenderedInput - netPayable) * 100) / 100
+      : 0;
   const effectiveChangeGiven =
     changeDue > 0
       ? changeGiven.trim() === ""
         ? changeDue
         : Math.min(changeDue, Math.max(0, parseAmount(changeGiven) ?? 0))
       : 0;
-  const changeOwedFromSale = Math.max(0, Math.round((changeDue - effectiveChangeGiven) * 100) / 100);
+  const changeOwedFromSale = Math.max(
+    0,
+    Math.round((changeDue - effectiveChangeGiven) * 100) / 100,
+  );
   const paidAppliedNew = pay === "credit" ? 0 : Math.min(netPayable, Math.max(0, tenderedInput));
   const outstandingFromSale = Math.max(0, Math.round((netPayable - paidAppliedNew) * 100) / 100);
 
@@ -355,7 +384,9 @@ export function CartPanel({
           toast("Saved offline. It will sync when you're back online.");
           finish(preview);
         } catch {
-          toast.error("You're offline and this sale couldn't be saved on this device. Please try again.");
+          toast.error(
+            "You're offline and this sale couldn't be saved on this device. Please try again.",
+          );
         }
       } else if (
         code === "PRICE_CHANGED" ||
@@ -521,7 +552,11 @@ export function CartPanel({
               loading={loyaltyCustomersQ.isFetching}
               showPoints={entitlements.loyalty}
               selectedId={cartCustomerId}
-              highlightedIndex={loyaltySearch.trim() ? Math.min(loyaltyIdx, Math.max(0, suggestions.length - 1)) : -1}
+              highlightedIndex={
+                loyaltySearch.trim()
+                  ? Math.min(loyaltyIdx, Math.max(0, suggestions.length - 1))
+                  : -1
+              }
               query={loyaltySearch}
               m={m}
               onSelect={(c) => {
@@ -567,7 +602,9 @@ export function CartPanel({
                   inputMode="tel"
                   placeholder="Phone number (optional)"
                   value={loyaltyQuickAdd.phone}
-                  onChange={(e) => setLoyaltyQuickAdd({ ...loyaltyQuickAdd, phone: e.target.value })}
+                  onChange={(e) =>
+                    setLoyaltyQuickAdd({ ...loyaltyQuickAdd, phone: e.target.value })
+                  }
                   className="pl-9"
                 />
               </div>
@@ -615,15 +652,16 @@ export function CartPanel({
   // Step: Checkout — customer account summary, loyalty redeem, paid & change
   // -------------------------------------------------------------------------
   if (step === "checkout") {
-    const needsCustomerForBalance = outstandingFromSale > 0 || changeOwedFromSale > 0 || pay === "credit";
+    const needsCustomerForBalance =
+      outstandingFromSale > 0 || changeOwedFromSale > 0 || pay === "credit";
     const missingCustomerForBalance = needsCustomerForBalance && !customer;
     const freeBlockedCreditOrChange =
-      entitlements.storageMode === "local" && (outstandingFromSale > 0 || changeOwedFromSale > 0 || pay === "credit");
+      entitlements.storageMode === "local" &&
+      (outstandingFromSale > 0 || changeOwedFromSale > 0 || pay === "credit");
     const needsCashChangeConfirm = pay === "cash" && changeDue > 0 && !changeConfirmed;
     const needsDigitalConfirm =
       (pay === "upi" || pay === "card") && paidAppliedNew > 0 && !paymentConfirmed;
-    const exceedsPayableDigital =
-      (pay === "upi" || pay === "card") && tenderedInput > netPayable;
+    const exceedsPayableDigital = (pay === "upi" || pay === "card") && tenderedInput > netPayable;
 
     const checkoutDisabled =
       processing ||
@@ -693,7 +731,9 @@ export function CartPanel({
                   <div
                     className={cn(
                       "rounded-lg px-2.5 py-2 text-xs",
-                      customerOwes > 0 ? "bg-rose-50 text-rose-900 border border-rose-200" : "bg-secondary/70 text-muted-foreground",
+                      customerOwes > 0
+                        ? "bg-rose-50 text-rose-900 border border-rose-200"
+                        : "bg-secondary/70 text-muted-foreground",
                     )}
                   >
                     <p className="font-medium">Customer owes</p>
@@ -702,7 +742,9 @@ export function CartPanel({
                   <div
                     className={cn(
                       "rounded-lg px-2.5 py-2 text-xs",
-                      shopOwes > 0 ? "bg-purple-50 text-purple-950 border border-purple-200" : "bg-secondary/70 text-muted-foreground",
+                      shopOwes > 0
+                        ? "bg-purple-50 text-purple-950 border border-purple-200"
+                        : "bg-secondary/70 text-muted-foreground",
                     )}
                   >
                     <p className="font-medium">Shop owes</p>
@@ -800,9 +842,15 @@ export function CartPanel({
                     type="button"
                     onClick={() => {
                       if (locked) {
-                        toast.info("Customer credit tracking is available on Pro & Business plans.", {
-                          action: { label: "Upgrade", onClick: () => void navigate({ to: "/subscription" }) },
-                        });
+                        toast.info(
+                          "Customer credit tracking is available on Pro & Business plans.",
+                          {
+                            action: {
+                              label: "Upgrade",
+                              onClick: () => void navigate({ to: "/subscription" }),
+                            },
+                          },
+                        );
                         return;
                       }
                       setPay(p);
@@ -932,13 +980,17 @@ export function CartPanel({
                           changeConfirmed ? "text-purple-100" : "text-muted-foreground",
                         )}
                       >
-                        {changeConfirmed ? "Confirmed ✓" : "Cash returned? Confirm after handing over the change."}
+                        {changeConfirmed
+                          ? "Confirmed ✓"
+                          : "Cash returned? Confirm after handing over the change."}
                       </span>
                     </span>
                     <span
                       className={cn(
                         "grid size-6 shrink-0 place-items-center rounded-full border",
-                        changeConfirmed ? "bg-white text-[#6302D1] border-white" : "border-purple-300",
+                        changeConfirmed
+                          ? "bg-white text-[#6302D1] border-white"
+                          : "border-purple-300",
                       )}
                     >
                       {changeConfirmed && <Check className="size-4" strokeWidth={3} />}
@@ -987,7 +1039,11 @@ export function CartPanel({
               <Input
                 value={paymentRef}
                 onChange={(e) => setPaymentRef(e.target.value)}
-                placeholder={pay === "upi" ? "UPI Ref / UTR (optional)" : "Approval code / Last 4 digits (optional)"}
+                placeholder={
+                  pay === "upi"
+                    ? "UPI Ref / UTR (optional)"
+                    : "Approval code / Last 4 digits (optional)"
+                }
                 maxLength={100}
                 className="h-10 text-sm"
               />
@@ -1011,7 +1067,12 @@ export function CartPanel({
                   )}
                 >
                   <span className="flex items-center gap-2.5 text-left">
-                    <ShieldCheck className={cn("size-5 shrink-0", paymentConfirmed ? "text-purple-200" : "text-[#6302D1]")} />
+                    <ShieldCheck
+                      className={cn(
+                        "size-5 shrink-0",
+                        paymentConfirmed ? "text-purple-200" : "text-[#6302D1]",
+                      )}
+                    />
                     <span>
                       <span className="block">
                         {pay === "upi"
@@ -1033,7 +1094,9 @@ export function CartPanel({
                   <span
                     className={cn(
                       "grid size-6 shrink-0 place-items-center rounded-full border",
-                      paymentConfirmed ? "bg-white text-[#6302D1] border-white" : "border-muted-foreground/40",
+                      paymentConfirmed
+                        ? "bg-white text-[#6302D1] border-white"
+                        : "border-muted-foreground/40",
                     )}
                   >
                     {paymentConfirmed && <Check className="size-4" strokeWidth={3} />}
@@ -1045,7 +1108,12 @@ export function CartPanel({
 
           {/* CREDIT METHOD */}
           {pay === "credit" && (
-            <p className={cn("text-sm animate-rise", !customer ? "text-destructive" : "text-muted-foreground")}>
+            <p
+              className={cn(
+                "text-sm animate-rise",
+                !customer ? "text-destructive" : "text-muted-foreground",
+              )}
+            >
               {!customer
                 ? "Credit needs a customer. Link or quick-add one below."
                 : `${m(netPayable)} will be added to ${customer.name}'s “Customer owes” balance.`}
@@ -1056,7 +1124,8 @@ export function CartPanel({
           {missingCustomerForBalance && (
             <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-3 space-y-2.5 animate-rise">
               <p className="text-xs font-medium text-rose-900">
-                Link a customer account to track the remaining balance ({m(outstandingFromSale || changeOwedFromSale)}).
+                Link a customer account to track the remaining balance (
+                {m(outstandingFromSale || changeOwedFromSale)}).
               </p>
               {checkoutQuickCust ? (
                 <form onSubmit={createInlineCheckoutCustomer} className="space-y-2">
@@ -1064,21 +1133,36 @@ export function CartPanel({
                     autoFocus
                     placeholder="Customer name *"
                     value={checkoutQuickCust.name}
-                    onChange={(e) => setCheckoutQuickCust({ ...checkoutQuickCust, name: e.target.value })}
+                    onChange={(e) =>
+                      setCheckoutQuickCust({ ...checkoutQuickCust, name: e.target.value })
+                    }
                     className="bg-white h-9"
                   />
                   <Input
                     inputMode="tel"
                     placeholder="Phone (optional)"
                     value={checkoutQuickCust.phone}
-                    onChange={(e) => setCheckoutQuickCust({ ...checkoutQuickCust, phone: e.target.value })}
+                    onChange={(e) =>
+                      setCheckoutQuickCust({ ...checkoutQuickCust, phone: e.target.value })
+                    }
                     className="bg-white h-9"
                   />
                   <div className="flex gap-2">
-                    <Button type="button" size="sm" variant="ghost" className="flex-1" onClick={() => setCheckoutQuickCust(null)}>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      className="flex-1"
+                      onClick={() => setCheckoutQuickCust(null)}
+                    >
                       Cancel
                     </Button>
-                    <Button type="submit" size="sm" className="flex-1" disabled={!checkoutQuickCust.name.trim() || savingCust}>
+                    <Button
+                      type="submit"
+                      size="sm"
+                      className="flex-1"
+                      disabled={!checkoutQuickCust.name.trim() || savingCust}
+                    >
                       {savingCust && <Loader2 className="animate-spin" />}
                       Save customer
                     </Button>
@@ -1086,11 +1170,23 @@ export function CartPanel({
                 </form>
               ) : (
                 <div className="flex gap-2">
-                  <Button type="button" size="sm" variant="outline" className="flex-1 bg-white" onClick={() => setStep("loyalty")}>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="flex-1 bg-white"
+                    onClick={() => setStep("loyalty")}
+                  >
                     <Search className="size-3.5" />
                     Pick customer
                   </Button>
-                  <Button type="button" size="sm" variant="outline" className="flex-1 bg-white" onClick={() => setCheckoutQuickCust({ name: "", phone: "" })}>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="flex-1 bg-white"
+                    onClick={() => setCheckoutQuickCust({ name: "", phone: "" })}
+                  >
                     <UserPlus className="size-3.5" />
                     Quick-add
                   </Button>
@@ -1101,13 +1197,19 @@ export function CartPanel({
 
           {freeBlockedCreditOrChange && (
             <p className="text-xs text-destructive">
-              Customer credit & balance ledgers require Pro (₹499/mo) or Business. Collect full amount on Starter Free.
+              Customer credit & balance ledgers require Pro (₹499/mo) or Business. Collect full
+              amount on Starter Free.
             </p>
           )}
         </div>
 
         <div className="border-t border-border p-4">
-          <Button size="xl" className="w-full" onClick={() => void complete()} disabled={checkoutDisabled}>
+          <Button
+            size="xl"
+            className="w-full"
+            onClick={() => void complete()}
+            disabled={checkoutDisabled}
+          >
             {processing ? (
               <>
                 <Loader2 className="animate-spin" />
@@ -1160,7 +1262,12 @@ export function CartPanel({
             <li key={l.key} className="flex items-center gap-3 py-3 animate-rise">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{p.name}</p>
-                <p className={cn("text-xs tabular", l.unavailable ? "text-destructive" : "text-muted-foreground")}>
+                <p
+                  className={cn(
+                    "text-xs tabular",
+                    l.unavailable ? "text-destructive" : "text-muted-foreground",
+                  )}
+                >
                   {l.unavailable ? "No longer available — remove it" : m(p.price)}
                 </p>
               </div>
@@ -1186,7 +1293,9 @@ export function CartPanel({
                 >
                   {l.qty === 1 ? <Trash2 className="size-4" /> : <Minus className="size-4" />}
                 </button>
-                <span className="w-7 text-center text-sm font-semibold tabular">{formatQty(l.qty)}</span>
+                <span className="w-7 text-center text-sm font-semibold tabular">
+                  {formatQty(l.qty)}
+                </span>
                 <button
                   type="button"
                   onClick={() => setQty(p.id, l.qty + 1)}
@@ -1196,7 +1305,9 @@ export function CartPanel({
                   <Plus className="size-4" />
                 </button>
               </div>
-              <p className="w-20 text-right text-sm font-semibold tabular">{m(lineTotal(p.price, l.qty))}</p>
+              <p className="w-20 text-right text-sm font-semibold tabular">
+                {m(lineTotal(p.price, l.qty))}
+              </p>
             </li>
           );
         })}
@@ -1248,36 +1359,41 @@ export function CartPanel({
                 </Button>
               ))}
             </div>
-            {entitlements.promotions && activeOffers.filter((o) => o.offerType !== "loyalty_reward").length > 0 && (
-              <div className="flex flex-wrap gap-1.5">
-                {activeOffers
-                  .filter((o) => o.offerType !== "loyalty_reward")
-                  .map((o) => {
-                    const minOk = !o.minPurchaseAmount || t.subtotal >= o.minPurchaseAmount;
-                    const amt =
-                      o.offerType === "percentage"
-                        ? Math.round((t.subtotal * o.discountValue) / 100)
-                        : o.discountValue;
-                    return (
-                      <Button
-                        key={o.id}
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        disabled={!minOk}
-                        className="h-7 gap-1 text-xs"
-                        onClick={() => {
-                          setDiscount(amt);
-                          toast.success(`Applied ${o.name}`);
-                        }}
-                      >
-                        <Sparkles className="size-3 text-[#6302D1]" />
-                        {o.name} ({o.offerType === "percentage" ? `${o.discountValue}%` : m(o.discountValue)})
-                      </Button>
-                    );
-                  })}
-              </div>
-            )}
+            {entitlements.promotions &&
+              activeOffers.filter((o) => o.offerType !== "loyalty_reward").length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {activeOffers
+                    .filter((o) => o.offerType !== "loyalty_reward")
+                    .map((o) => {
+                      const minOk = !o.minPurchaseAmount || t.subtotal >= o.minPurchaseAmount;
+                      const amt =
+                        o.offerType === "percentage"
+                          ? Math.round((t.subtotal * o.discountValue) / 100)
+                          : o.discountValue;
+                      return (
+                        <Button
+                          key={o.id}
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={!minOk}
+                          className="h-7 gap-1 text-xs"
+                          onClick={() => {
+                            setDiscount(amt);
+                            toast.success(`Applied ${o.name}`);
+                          }}
+                        >
+                          <Sparkles className="size-3 text-[#6302D1]" />
+                          {o.name} (
+                          {o.offerType === "percentage"
+                            ? `${o.discountValue}%`
+                            : m(o.discountValue)}
+                          )
+                        </Button>
+                      );
+                    })}
+                </div>
+              )}
           </div>
         )}
 
@@ -1315,10 +1431,19 @@ export function CartPanel({
                   onChange={(e) => setNewCust({ ...newCust, phone: e.target.value })}
                 />
                 <div className="flex gap-2">
-                  <Button type="button" variant="ghost" className="flex-1" onClick={() => setNewCust(null)}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    className="flex-1"
+                    onClick={() => setNewCust(null)}
+                  >
                     Cancel
                   </Button>
-                  <Button type="submit" className="flex-1" disabled={!newCust.name.trim() || savingCust}>
+                  <Button
+                    type="submit"
+                    className="flex-1"
+                    disabled={!newCust.name.trim() || savingCust}
+                  >
                     {savingCust && <Loader2 className="animate-spin" />}
                     Add customer
                   </Button>
@@ -1389,7 +1514,11 @@ export function CartPanel({
                     loading={customersQ.isFetching}
                     showPoints={entitlements.loyalty}
                     selectedId={cartCustomerId}
-                    highlightedIndex={custQuery.trim() ? Math.min(custIdx, Math.max(0, filteredCust.length - 1)) : -1}
+                    highlightedIndex={
+                      custQuery.trim()
+                        ? Math.min(custIdx, Math.max(0, filteredCust.length - 1))
+                        : -1
+                    }
                     query={custQuery}
                     m={m}
                     onSelect={(c) => linkCustomer(c, false)}
@@ -1425,11 +1554,7 @@ export function CartPanel({
             <span className="text-2xl font-bold tracking-tight">{m(t.total)}</span>
           </div>
         </div>
-        <Button
-          size="xl"
-          className="w-full"
-          onClick={openCheckoutFlow}
-        >
+        <Button size="xl" className="w-full" onClick={openCheckoutFlow}>
           Checkout
         </Button>
       </div>

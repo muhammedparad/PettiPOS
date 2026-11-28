@@ -1,14 +1,17 @@
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
-
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /auth/
+Disallow: /sell
+Disallow: /products
+Disallow: /customers
+Disallow: /sales
+Disallow: /dashboard
+Disallow: /business
+Disallow: /more
+Disallow: /setup
+Disallow: /pending
+Disallow: /account-status
+Disallow: /subscription
+Disallow: /reset-password
+Disallow: /r/

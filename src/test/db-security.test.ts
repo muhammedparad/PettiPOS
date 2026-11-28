@@ -55,13 +55,24 @@ describe("PostgreSQL SaaS security, RLS, plan entitlements & loyalty integrity (
     const m002 = readFileSync(path.join(root, "database/002_functions.sql"), "utf8");
     const m003 = readFileSync(path.join(root, "database/003_security.sql"), "utf8");
     const m004 = readFileSync(path.join(root, "database/004_saas_platform.sql"), "utf8");
-    const m005 = readFileSync(path.join(root, "database/005_business_loyalty_analytics.sql"), "utf8");
-    const m006 = readFileSync(path.join(root, "database/006_plan_entitlements_and_offers.sql"), "utf8");
+    const m005 = readFileSync(
+      path.join(root, "database/005_business_loyalty_analytics.sql"),
+      "utf8",
+    );
+    const m006 = readFileSync(
+      path.join(root, "database/006_plan_entitlements_and_offers.sql"),
+      "utf8",
+    );
     const m007 = readFileSync(path.join(root, "database/007_security_remediation.sql"), "utf8");
-    const m008 = readFileSync(path.join(root, "database/008_checkout_balances_loyalty.sql"), "utf8");
+    const m008 = readFileSync(
+      path.join(root, "database/008_checkout_balances_loyalty.sql"),
+      "utf8",
+    );
 
     await db.exec(stub);
-    await db.exec("alter table auth.users add column if not exists raw_user_meta_data jsonb default '{}'::jsonb;");
+    await db.exec(
+      "alter table auth.users add column if not exists raw_user_meta_data jsonb default '{}'::jsonb;",
+    );
     await db.exec(m001);
     await db.exec(m002);
     await db.exec(m003);
@@ -163,12 +174,14 @@ describe("PostgreSQL SaaS security, RLS, plan entitlements & loyalty integrity (
     await asUser(ownerBId, () =>
       db.query("select public.activate_initial_shop_subscription($1)", [shopBId]),
     );
-    const bizPlan = await db.query<{ id: string }>("select id from public.plans where slug = 'business'");
+    const bizPlan = await db.query<{ id: string }>(
+      "select id from public.plans where slug = 'business'",
+    );
     await asUser(adminId, () =>
-      db.query("select public.admin_update_subscription($1, $2, 'active', 'Upgrade B to Business')", [
-        shopBId,
-        bizPlan.rows[0]!.id,
-      ]),
+      db.query(
+        "select public.admin_update_subscription($1, $2, 'active', 'Upgrade B to Business')",
+        [shopBId, bizPlan.rows[0]!.id],
+      ),
     );
   });
 
@@ -181,10 +194,16 @@ describe("PostgreSQL SaaS security, RLS, plan entitlements & loyalty integrity (
       expectSqlError(db.query("select public.admin_list_registrations()"), "permission denied"),
     );
     await asUser(null, () =>
-      expectSqlError(db.query("select public.redeem_customer_points($1, $1, 10)", [shopBId]), "permission denied"),
+      expectSqlError(
+        db.query("select public.redeem_customer_points($1, $1, 10)", [shopBId]),
+        "permission denied",
+      ),
     );
     await asUser(null, () =>
-      expectSqlError(db.query("select public.request_plan_transition($1, 'pro')", [shopAId]), "permission denied"),
+      expectSqlError(
+        db.query("select public.request_plan_transition($1, 'pro')", [shopAId]),
+        "permission denied",
+      ),
     );
     // Anon CAN call get_public_plans
     const plansRes = await asUser(null, () => db.query("select public.get_public_plans() as r"));
@@ -199,7 +218,10 @@ describe("PostgreSQL SaaS security, RLS, plan entitlements & loyalty integrity (
       expectSqlError(db.query("select public.admin_list_registrations()"), "FORBIDDEN"),
     );
     await asUser(adminId, () =>
-      expectSqlError(db.query("select public.admin_review_user($1, 'suspend', 'test')", [adminId]), "VALIDATION"),
+      expectSqlError(
+        db.query("select public.admin_review_user($1, 'suspend', 'test')", [adminId]),
+        "VALIDATION",
+      ),
     );
   });
 
@@ -207,28 +229,42 @@ describe("PostgreSQL SaaS security, RLS, plan entitlements & loyalty integrity (
     // Shop A is on starter-free
     await asUser(ownerAId, () =>
       expectSqlError(
-        db.query("select public.save_product($1, '{\"name\":\"Free Cloud Attempt\",\"price\":100}'::jsonb)", [shopAId]),
+        db.query(
+          'select public.save_product($1, \'{"name":"Free Cloud Attempt","price":100}\'::jsonb)',
+          [shopAId],
+        ),
         "FREE_LOCAL_ONLY",
       ),
     );
     await asUser(ownerAId, () =>
       expectSqlError(
-        db.query("insert into public.categories (shop_id, name) values ($1, 'BypassCat')", [shopAId]),
+        db.query("insert into public.categories (shop_id, name) values ($1, 'BypassCat')", [
+          shopAId,
+        ]),
         "FREE_LOCAL_ONLY",
       ),
     );
 
     // Exhaust 1st trial then downgrade to free, then request pro again -> becomes 'pending', MUST stay blocked
-    await asUser(ownerAId, () => db.query("select public.request_plan_transition($1, 'pro')", [shopAId]));
-    await asUser(ownerAId, () => db.query("select public.request_plan_transition($1, 'starter-free')", [shopAId]));
+    await asUser(ownerAId, () =>
+      db.query("select public.request_plan_transition($1, 'pro')", [shopAId]),
+    );
+    await asUser(ownerAId, () =>
+      db.query("select public.request_plan_transition($1, 'starter-free')", [shopAId]),
+    );
     const secondTry = await asUser(ownerAId, () =>
-      db.query<{ r: { status: string } }>("select public.request_plan_transition($1, 'pro') as r", [shopAId]),
+      db.query<{ r: { status: string } }>("select public.request_plan_transition($1, 'pro') as r", [
+        shopAId,
+      ]),
     );
     expect(secondTry.rows[0]!.r.status).toBe("pending");
 
     await asUser(ownerAId, () =>
       expectSqlError(
-        db.query("select public.save_product($1, '{\"name\":\"Pending Bypass\",\"price\":100}'::jsonb)", [shopAId]),
+        db.query(
+          'select public.save_product($1, \'{"name":"Pending Bypass","price":100}\'::jsonb)',
+          [shopAId],
+        ),
         "SUBSCRIPTION_BLOCKED",
       ),
     );
@@ -240,13 +276,16 @@ describe("PostgreSQL SaaS security, RLS, plan entitlements & loyalty integrity (
       expectSqlError(db.query("select public.list_products($1)", [shopBId]), "FORBIDDEN"),
     );
     await asUser(ownerAId, () =>
-      expectSqlError(db.query("select public.get_business_analytics($1, 30)", [shopBId]), "FORBIDDEN"),
+      expectSqlError(
+        db.query("select public.get_business_analytics($1, 30)", [shopBId]),
+        "FORBIDDEN",
+      ),
     );
 
     // Shop B (Business): save product with cost_price, create customer, checkout, verify loyalty + analytics + refund reversal
     const pRes = await asUser(ownerBId, () =>
       db.query<{ r: { id: string } }>(
-        "select public.save_product($1, '{\"name\":\"Honey Jar\",\"price\":250,\"costPrice\":150}'::jsonb) as r",
+        'select public.save_product($1, \'{"name":"Honey Jar","price":250,"costPrice":150}\'::jsonb) as r',
         [shopBId],
       ),
     );
@@ -314,7 +353,7 @@ describe("PostgreSQL SaaS security, RLS, plan entitlements & loyalty integrity (
   it("supports live partial search, two-way non-merged balances, UPI confirmation, and loyalty adjust/redeem/refund", async () => {
     const pRes = await asUser(ownerBId, () =>
       db.query<{ r: { id: string } }>(
-        "select public.save_product($1, '{\"name\":\"Premium Tea\",\"price\":340}'::jsonb) as r",
+        'select public.save_product($1, \'{"name":"Premium Tea","price":340}\'::jsonb) as r',
         [shopBId],
       ),
     );
@@ -351,7 +390,12 @@ describe("PostgreSQL SaaS security, RLS, plan entitlements & loyalty integrity (
       expectSqlError(
         db.query(
           "select public.checkout_sale($1, $2::jsonb, 0, 'upi', $3, null, $4, 340, false, 340, 340, null, false)",
-          [shopBId, JSON.stringify([{ product_id: prodId, quantity: 1 }]), aminaId, "22222222-2222-4222-8222-222222222222"],
+          [
+            shopBId,
+            JSON.stringify([{ product_id: prodId, quantity: 1 }]),
+            aminaId,
+            "22222222-2222-4222-8222-222222222222",
+          ],
         ),
         "VALIDATION",
       ),
@@ -361,7 +405,12 @@ describe("PostgreSQL SaaS security, RLS, plan entitlements & loyalty integrity (
     await asUser(ownerBId, () =>
       db.query(
         "select public.checkout_sale($1, $2::jsonb, 0, 'cash', $3, null, $4, 1020, false, 620, 620, null, true)",
-        [shopBId, JSON.stringify([{ product_id: prodId, quantity: 3 }]), aminaId, "33333333-3333-4333-8333-333333333333"],
+        [
+          shopBId,
+          JSON.stringify([{ product_id: prodId, quantity: 3 }]),
+          aminaId,
+          "33333333-3333-4333-8333-333333333333",
+        ],
       ),
     );
 
@@ -369,16 +418,23 @@ describe("PostgreSQL SaaS security, RLS, plan entitlements & loyalty integrity (
     await asUser(ownerBId, () =>
       db.query(
         "select public.checkout_sale($1, $2::jsonb, 0, 'cash', $3, null, $4, 680, false, 680, 1000, 270, true)",
-        [shopBId, JSON.stringify([{ product_id: prodId, quantity: 2 }]), aminaId, "44444444-4444-4444-8444-444444444444"],
+        [
+          shopBId,
+          JSON.stringify([{ product_id: prodId, quantity: 2 }]),
+          aminaId,
+          "44444444-4444-4444-8444-444444444444",
+        ],
       ),
     );
 
     // Both balances remain strictly separate: Customer owes 400 AND Shop owes 50
     const detailRes = await asUser(ownerBId, () =>
-      db.query<{ r: { customer: { outstanding: number; changeOwed: number; pointsBalance: number }; obligations: { kind: string; amount: number }[] } }>(
-        "select public.get_customer($1) as r",
-        [aminaId],
-      ),
+      db.query<{
+        r: {
+          customer: { outstanding: number; changeOwed: number; pointsBalance: number };
+          obligations: { kind: string; amount: number }[];
+        };
+      }>("select public.get_customer($1) as r", [aminaId]),
     );
     expect(detailRes.rows[0]!.r.customer.outstanding).toBe(400);
     expect(detailRes.rows[0]!.r.customer.changeOwed).toBe(50);
@@ -386,7 +442,9 @@ describe("PostgreSQL SaaS security, RLS, plan entitlements & loyalty integrity (
 
     // 5. Hand over ₹20 of the owed ₹50 -> Shop owes becomes ₹30, Customer owes stays ₹400
     await asUser(ownerBId, () =>
-      db.query("select public.settle_customer_obligation($1, 20, 'cash', 'Partial change given')", [aminaId]),
+      db.query("select public.settle_customer_obligation($1, 20, 'cash', 'Partial change given')", [
+        aminaId,
+      ]),
     );
     const afterSettle = await asUser(ownerBId, () =>
       db.query<{ r: { customer: { outstanding: number; changeOwed: number } } }>(
@@ -399,7 +457,10 @@ describe("PostgreSQL SaaS security, RLS, plan entitlements & loyalty integrity (
 
     // 6. Manual loyalty adjust + checkout redeem + duplicate idempotency + refund restore
     await asUser(ownerBId, () =>
-      db.query("select public.adjust_customer_points($1, $2, 30, 'VIP welcome bonus')", [shopBId, aminaId]),
+      db.query("select public.adjust_customer_points($1, $2, 30, 'VIP welcome bonus')", [
+        shopBId,
+        aminaId,
+      ]),
     );
     const beforeRedeem = await asUser(ownerBId, () =>
       db.query<{ points_balance: number }>(

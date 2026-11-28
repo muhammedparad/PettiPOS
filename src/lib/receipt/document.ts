@@ -1,5 +1,10 @@
 import { formatQty, money } from "@/lib/money";
-import type { PaymentMethod, PaymentStatus, RecordedPaymentMethod, SaleStatus } from "@/lib/domain/types";
+import type {
+  PaymentMethod,
+  PaymentStatus,
+  RecordedPaymentMethod,
+  SaleStatus,
+} from "@/lib/domain/types";
 
 export const paymentLabel: Record<PaymentMethod, string> = {
   cash: "Cash",
@@ -73,7 +78,9 @@ export function receiptText(d: ReceiptData, link?: string) {
     ...d.lines.map((l) => `${formatQty(l.qty)} × ${itemLabel(l)} — ${m(l.rowTotal)}`),
     "",
     d.discount ? `Discount: -${m(d.discount)}` : "",
-    d.pointsRedeemed ? `Points redeemed: ${d.pointsRedeemed} pts (-${m(d.pointsDiscount ?? 0)})` : "",
+    d.pointsRedeemed
+      ? `Points redeemed: ${d.pointsRedeemed} pts (-${m(d.pointsDiscount ?? 0)})`
+      : "",
     `*Total: ${m(d.total)}*`,
     `Paid by ${paymentLabel[d.payment]}`,
     d.changeReturned && d.changeReturned > 0 ? `Change returned: ${m(d.changeReturned)}` : "",

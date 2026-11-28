@@ -1,12 +1,12 @@
-# SELLO — Tasks
+# PettiPOS — Tasks
 
 `[x]` = implemented **and** verified (test named in brackets). `[ ]` = not done.
 
 ## Phase 0 — Audit and baseline
 - [x] Codebase audit → `PROJECT_AUDIT.md`
-- [x] UI baseline captured (original app screenshots at 3 sizes) [UI regression]
+- [x] UI baseline captured (app screenshots at 3 sizes) [UI regression]
 - [x] Project documentation set (PROJECT, ARCHITECTURE, DATABASE, SECURITY, API, TESTING, DEPLOYMENT)
-- [x] Lovable restriction conflicts identified and resolved (`PROJECT_AUDIT.md` §8)
+- [x] Database & generated-file boundary rules documented (`PROJECT_AUDIT.md` §8)
 
 ## Phase 1 — Backend foundation
 - [x] Schema: 12 tables, NUMERIC money, composite shop FKs, indexes [db tests]
@@ -89,4 +89,4 @@
 - [ ] Apply automated scheduled Supabase DB tests against live project before production cutover
 - [ ] Camera barcode scanning on browsers without `BarcodeDetector` (iOS Safari, Firefox) — manual and USB entry work there
 - [ ] Interface translations for Malayalam/Hindi (setting is stored only)
-- [ ] Edge rate limiting rules (Cloudflare) for server functions and receipt pages
+- [ ] Edge rate limiting rules (Vercel Firewall) for server functions and receipt pages

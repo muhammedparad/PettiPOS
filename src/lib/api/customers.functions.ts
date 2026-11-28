@@ -2,7 +2,12 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { AppError } from "@/lib/errors";
 import type { Customer, CustomerDetail, Paged } from "@/lib/domain/types";
-import { customerInputSchema, parseInput, paymentSchema, settleObligationSchema } from "@/lib/domain/validation";
+import {
+  customerInputSchema,
+  parseInput,
+  paymentSchema,
+  settleObligationSchema,
+} from "@/lib/domain/validation";
 import { check, requireShop, run } from "@/lib/server/run.server";
 
 const uuid = z.string().uuid();

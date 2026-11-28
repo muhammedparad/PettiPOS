@@ -24,7 +24,7 @@ import { authService, platformService } from "@/lib/services";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
-    meta: [{ title: "Super Admin — PettiPOS" }],
+    meta: [{ title: "Super Admin — PettiPOS" }, { name: "robots", content: "noindex" }],
   }),
   component: SuperAdminPortal,
 });
@@ -34,7 +34,9 @@ function SuperAdminPortal() {
   const { data: ctx, isLoading: ctxLoading } = useAccountContext(status !== "signedOut");
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const [tab, setTab] = useState<"registrations" | "plans" | "subscriptions" | "audit">("registrations");
+  const [tab, setTab] = useState<"registrations" | "plans" | "subscriptions" | "audit">(
+    "registrations",
+  );
 
   useEffect(() => {
     if (status === "signedOut") navigate({ to: "/signin" });
@@ -95,7 +97,10 @@ function SuperAdminPortal() {
     }
   };
 
-  const reviewUser = async (userId: string, decision: "approve" | "reject" | "suspend" | "reactivate") => {
+  const reviewUser = async (
+    userId: string,
+    decision: "approve" | "reject" | "suspend" | "reactivate",
+  ) => {
     let reason: string | undefined;
     if (decision === "reject" || decision === "suspend") {
       reason = window.prompt(`Reason for ${decision} (optional):`) ?? undefined;
@@ -125,7 +130,10 @@ function SuperAdminPortal() {
         currency: editingPlan.currency ?? "INR",
         billingCycle: (editingPlan.billingCycle ?? "monthly") as BillingCycle,
         trialDays: Number(editingPlan.trialDays ?? 0),
-        features: featuresText.split("\n").map((s) => s.trim()).filter(Boolean),
+        features: featuresText
+          .split("\n")
+          .map((s) => s.trim())
+          .filter(Boolean),
         limits: {
           max_products: Number(maxProducts),
           max_monthly_sales: Number(maxSales),
@@ -182,14 +190,24 @@ function SuperAdminPortal() {
           </div>
           <div className="flex items-center gap-2">
             {ctx.membership && (
-              <Button asChild variant="outline" size="sm" className="border-purple-700 bg-transparent text-white hover:bg-purple-900">
+              <Button
+                asChild
+                variant="outline"
+                size="sm"
+                className="border-purple-700 bg-transparent text-white hover:bg-purple-900"
+              >
                 <Link to="/sell">
                   <Store className="size-4" />
                   Open POS
                 </Link>
               </Button>
             )}
-            <Button variant="ghost" size="sm" onClick={signOut} className="text-purple-100 hover:text-white hover:bg-white/10">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={signOut}
+              className="text-purple-100 hover:text-white hover:bg-white/10"
+            >
               <LogOut className="size-4" />
               Sign Out
             </Button>
@@ -260,7 +278,9 @@ function SuperAdminPortal() {
                         <p className="font-semibold text-slate-900">{r.fullName}</p>
                         <p className="text-xs text-slate-500">{r.email}</p>
                       </td>
-                      <td className="px-4 py-3 text-slate-700">{r.selectedPlanName || "Starter Free"}</td>
+                      <td className="px-4 py-3 text-slate-700">
+                        {r.selectedPlanName || "Starter Free"}
+                      </td>
                       <td className="px-4 py-3">
                         <span
                           className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
@@ -276,19 +296,38 @@ function SuperAdminPortal() {
                       </td>
                       <td className="px-4 py-3 text-right space-x-2">
                         {r.approvalStatus !== "approved" && (
-                          <Button size="sm" className="bg-[#6302D1] hover:bg-[#5102ad] text-white" onClick={() => reviewUser(r.userId, r.approvalStatus === "suspended" ? "reactivate" : "approve")}>
+                          <Button
+                            size="sm"
+                            className="bg-[#6302D1] hover:bg-[#5102ad] text-white"
+                            onClick={() =>
+                              reviewUser(
+                                r.userId,
+                                r.approvalStatus === "suspended" ? "reactivate" : "approve",
+                              )
+                            }
+                          >
                             <CheckCircle2 className="size-3.5" />
                             {r.approvalStatus === "suspended" ? "Reactivate" : "Approve"}
                           </Button>
                         )}
                         {r.approvalStatus === "pending" && (
-                          <Button size="sm" variant="outline" className="text-rose-700 border-rose-200 hover:bg-rose-50" onClick={() => reviewUser(r.userId, "reject")}>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="text-rose-700 border-rose-200 hover:bg-rose-50"
+                            onClick={() => reviewUser(r.userId, "reject")}
+                          >
                             <XCircle className="size-3.5" />
                             Reject
                           </Button>
                         )}
                         {r.approvalStatus === "approved" && !r.isSuperAdmin && (
-                          <Button size="sm" variant="outline" className="text-amber-700 border-amber-200 hover:bg-amber-50" onClick={() => reviewUser(r.userId, "suspend")}>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="text-amber-700 border-amber-200 hover:bg-amber-50"
+                            onClick={() => reviewUser(r.userId, "suspend")}
+                          >
                             Suspend
                           </Button>
                         )}
@@ -312,36 +351,63 @@ function SuperAdminPortal() {
         {tab === "plans" && (
           <div className="space-y-4">
             <div className="flex justify-end">
-              <Button onClick={() => openPlanEditor()} className="bg-[#6302D1] hover:bg-[#5102ad] text-white">
+              <Button
+                onClick={() => openPlanEditor()}
+                className="bg-[#6302D1] hover:bg-[#5102ad] text-white"
+              >
                 <Plus className="size-4" />
                 New Plan
               </Button>
             </div>
 
             {editingPlan && (
-              <form onSubmit={savePlan} className="rounded-2xl border border-purple-200 bg-white p-6 space-y-4 shadow-sm">
+              <form
+                onSubmit={savePlan}
+                className="rounded-2xl border border-purple-200 bg-white p-6 space-y-4 shadow-sm"
+              >
                 <h3 className="text-base font-bold text-slate-900">
                   {editingPlan.id ? `Edit Plan: ${editingPlan.name}` : "Create Plan"}
                 </h3>
                 <div className="grid sm:grid-cols-3 gap-4">
                   <div>
                     <label className="text-xs font-semibold text-slate-600">Name</label>
-                    <Input value={editingPlan.name ?? ""} onChange={(e) => setEditingPlan({ ...editingPlan, name: e.target.value })} required />
+                    <Input
+                      value={editingPlan.name ?? ""}
+                      onChange={(e) => setEditingPlan({ ...editingPlan, name: e.target.value })}
+                      required
+                    />
                   </div>
                   <div>
-                    <label className="text-xs font-semibold text-slate-600">Slug (identifier)</label>
-                    <Input value={editingPlan.slug ?? ""} onChange={(e) => setEditingPlan({ ...editingPlan, slug: e.target.value })} required />
+                    <label className="text-xs font-semibold text-slate-600">
+                      Slug (identifier)
+                    </label>
+                    <Input
+                      value={editingPlan.slug ?? ""}
+                      onChange={(e) => setEditingPlan({ ...editingPlan, slug: e.target.value })}
+                      required
+                    />
                   </div>
                   <div>
                     <label className="text-xs font-semibold text-slate-600">Price Amount</label>
-                    <Input type="number" value={editingPlan.priceAmount ?? 0} onChange={(e) => setEditingPlan({ ...editingPlan, priceAmount: Number(e.target.value) })} />
+                    <Input
+                      type="number"
+                      value={editingPlan.priceAmount ?? 0}
+                      onChange={(e) =>
+                        setEditingPlan({ ...editingPlan, priceAmount: Number(e.target.value) })
+                      }
+                    />
                   </div>
                   <div>
                     <label className="text-xs font-semibold text-slate-600">Billing Cycle</label>
                     <select
                       className="w-full h-10 rounded-md border border-input px-3 text-sm"
                       value={editingPlan.billingCycle ?? "monthly"}
-                      onChange={(e) => setEditingPlan({ ...editingPlan, billingCycle: e.target.value as BillingCycle })}
+                      onChange={(e) =>
+                        setEditingPlan({
+                          ...editingPlan,
+                          billingCycle: e.target.value as BillingCycle,
+                        })
+                      }
                     >
                       <option value="free">free</option>
                       <option value="monthly">monthly</option>
@@ -350,19 +416,38 @@ function SuperAdminPortal() {
                   </div>
                   <div>
                     <label className="text-xs font-semibold text-slate-600">Trial Days</label>
-                    <Input type="number" value={editingPlan.trialDays ?? 0} onChange={(e) => setEditingPlan({ ...editingPlan, trialDays: Number(e.target.value) })} />
+                    <Input
+                      type="number"
+                      value={editingPlan.trialDays ?? 0}
+                      onChange={(e) =>
+                        setEditingPlan({ ...editingPlan, trialDays: Number(e.target.value) })
+                      }
+                    />
                   </div>
                   <div>
-                    <label className="text-xs font-semibold text-slate-600">Max Products (-1 unlimited)</label>
-                    <Input type="number" value={maxProducts} onChange={(e) => setMaxProducts(e.target.value)} />
+                    <label className="text-xs font-semibold text-slate-600">
+                      Max Products (-1 unlimited)
+                    </label>
+                    <Input
+                      type="number"
+                      value={maxProducts}
+                      onChange={(e) => setMaxProducts(e.target.value)}
+                    />
                   </div>
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-600">Description</label>
-                  <Input value={editingPlan.description ?? ""} onChange={(e) => setEditingPlan({ ...editingPlan, description: e.target.value })} />
+                  <Input
+                    value={editingPlan.description ?? ""}
+                    onChange={(e) =>
+                      setEditingPlan({ ...editingPlan, description: e.target.value })
+                    }
+                  />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-600">Features (one per line)</label>
+                  <label className="text-xs font-semibold text-slate-600">
+                    Features (one per line)
+                  </label>
                   <textarea
                     rows={3}
                     className="w-full rounded-md border border-input p-3 text-sm"
@@ -372,38 +457,65 @@ function SuperAdminPortal() {
                 </div>
                 <div className="flex flex-wrap items-center gap-6 text-sm">
                   <label className="flex items-center gap-2">
-                    <input type="checkbox" checked={editingPlan.isActive ?? true} onChange={(e) => setEditingPlan({ ...editingPlan, isActive: e.target.checked })} />
+                    <input
+                      type="checkbox"
+                      checked={editingPlan.isActive ?? true}
+                      onChange={(e) =>
+                        setEditingPlan({ ...editingPlan, isActive: e.target.checked })
+                      }
+                    />
                     Active
                   </label>
                   <label className="flex items-center gap-2">
-                    <input type="checkbox" checked={editingPlan.isPublic ?? true} onChange={(e) => setEditingPlan({ ...editingPlan, isPublic: e.target.checked })} />
+                    <input
+                      type="checkbox"
+                      checked={editingPlan.isPublic ?? true}
+                      onChange={(e) =>
+                        setEditingPlan({ ...editingPlan, isPublic: e.target.checked })
+                      }
+                    />
                     Visible on Public Pricing
                   </label>
                 </div>
                 <div className="flex gap-2">
-                  <Button type="submit" className="bg-[#6302D1] hover:bg-[#5102ad] text-white">Save Plan</Button>
-                  <Button type="button" variant="outline" onClick={() => setEditingPlan(null)}>Cancel</Button>
+                  <Button type="submit" className="bg-[#6302D1] hover:bg-[#5102ad] text-white">
+                    Save Plan
+                  </Button>
+                  <Button type="button" variant="outline" onClick={() => setEditingPlan(null)}>
+                    Cancel
+                  </Button>
                 </div>
               </form>
             )}
 
             <div className="grid md:grid-cols-3 gap-4">
               {(plansQ.data ?? []).map((p) => (
-                <div key={p.id} className="rounded-2xl border border-slate-200 bg-white p-5 flex flex-col justify-between">
+                <div
+                  key={p.id}
+                  className="rounded-2xl border border-slate-200 bg-white p-5 flex flex-col justify-between"
+                >
                   <div>
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-mono text-slate-400">{p.slug}</span>
-                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${p.isActive ? "bg-purple-100 text-purple-800" : "bg-slate-100 text-slate-500"}`}>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${p.isActive ? "bg-purple-100 text-purple-800" : "bg-slate-100 text-slate-500"}`}
+                      >
                         {p.isActive ? (p.isPublic ? "Public" : "Hidden") : "Inactive"}
                       </span>
                     </div>
                     <h4 className="mt-2 text-lg font-bold text-slate-900">{p.name}</h4>
                     <p className="text-2xl font-extrabold text-[#6302D1] mt-1">
-                      {p.currency} {p.priceAmount} <span className="text-xs font-normal text-slate-500">/ {p.billingCycle}</span>
+                      {p.currency} {p.priceAmount}{" "}
+                      <span className="text-xs font-normal text-slate-500">/ {p.billingCycle}</span>
                     </p>
                     <p className="mt-2 text-xs text-slate-600">{p.description}</p>
                   </div>
-                  <Button variant="outline" size="sm" className="mt-4 w-full" onClick={() => openPlanEditor(p)}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="mt-4 w-full"
+                    onClick={() => openPlanEditor(p)}
+                  >
                     Edit Plan
                   </Button>
                 </div>
@@ -438,11 +550,27 @@ function SuperAdminPortal() {
                         <select
                           aria-label={`Status for ${s.shopName}`}
                           value={s.status}
-                          onChange={(e) => updateSubStatus(s.shopId, s.planId, e.target.value as SubscriptionStatus)}
+                          onChange={(e) =>
+                            updateSubStatus(
+                              s.shopId,
+                              s.planId,
+                              e.target.value as SubscriptionStatus,
+                            )
+                          }
                           className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium bg-white"
                         >
-                          {["free", "trial", "pending", "active", "expired", "cancelled", "suspended"].map((st) => (
-                            <option key={st} value={st}>{st}</option>
+                          {[
+                            "free",
+                            "trial",
+                            "pending",
+                            "active",
+                            "expired",
+                            "cancelled",
+                            "suspended",
+                          ].map((st) => (
+                            <option key={st} value={st}>
+                              {st}
+                            </option>
                           ))}
                         </select>
                       </td>
@@ -468,14 +596,22 @@ function SuperAdminPortal() {
               {(auditQ.data ?? []).map((l) => (
                 <div key={l.id} className="px-4 py-3 flex items-center justify-between text-sm">
                   <div>
-                    <span className="font-mono text-xs font-semibold text-[#6302D1]">{l.action}</span>
-                    <span className="ml-3 text-xs text-slate-500">{JSON.stringify(l.metadata)}</span>
+                    <span className="font-mono text-xs font-semibold text-[#6302D1]">
+                      {l.action}
+                    </span>
+                    <span className="ml-3 text-xs text-slate-500">
+                      {JSON.stringify(l.metadata)}
+                    </span>
                   </div>
-                  <span className="text-xs text-slate-400">{new Date(l.createdAt).toLocaleString()}</span>
+                  <span className="text-xs text-slate-400">
+                    {new Date(l.createdAt).toLocaleString()}
+                  </span>
                 </div>
               ))}
               {!auditQ.data?.length && (
-                <p className="px-4 py-8 text-center text-sm text-slate-500">No audit events recorded yet.</p>
+                <p className="px-4 py-8 text-center text-sm text-slate-500">
+                  No audit events recorded yet.
+                </p>
               )}
             </div>
           </div>

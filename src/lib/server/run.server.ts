@@ -155,12 +155,17 @@ export async function requireUser(): Promise<Ctx> {
  */
 export async function requireShop(): Promise<ShopCtx> {
   const ctx = await requireUser();
-  const accountCtx = check(await ctx.supabase.rpc("get_my_account_context")) as AccountContext | null;
+  const accountCtx = check(
+    await ctx.supabase.rpc("get_my_account_context"),
+  ) as AccountContext | null;
   if (!accountCtx) throw new AppError("UNAUTHENTICATED");
 
   const { profile, membership, subscription } = accountCtx;
   if (!profile.isSuperAdmin && profile.approvalStatus !== "approved") {
-    throw new AppError("FORBIDDEN", "Your account is awaiting Super Admin approval or has been restricted.");
+    throw new AppError(
+      "FORBIDDEN",
+      "Your account is awaiting Super Admin approval or has been restricted.",
+    );
   }
   if (!membership) throw new AppError("NO_SHOP");
 

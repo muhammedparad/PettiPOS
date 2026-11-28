@@ -73,7 +73,8 @@ function InstallPwaPage() {
           Install PettiPOS on this device
         </h1>
         <p className="mt-2.5 text-sm text-purple-100/75 leading-relaxed">
-          Launch straight to your counter in full-screen app mode, or continue directly in your browser.
+          Launch straight to your counter in full-screen app mode, or continue directly in your
+          browser.
         </p>
 
         <div className="mt-8 space-y-3">

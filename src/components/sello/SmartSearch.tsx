@@ -24,7 +24,9 @@ export function readRecentSearches(key: string): string[] {
   try {
     const raw = sessionStorage.getItem(`pettipos-recent:${key}`);
     const parsed = raw ? (JSON.parse(raw) as unknown) : [];
-    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string").slice(0, 5) : [];
+    return Array.isArray(parsed)
+      ? parsed.filter((x): x is string => typeof x === "string").slice(0, 5)
+      : [];
   } catch {
     return [];
   }
@@ -33,7 +35,10 @@ export function readRecentSearches(key: string): string[] {
 export function pushRecentSearch(key: string, term: string): string[] {
   const clean = term.trim();
   if (clean.length < 2) return readRecentSearches(key);
-  const next = [clean, ...readRecentSearches(key).filter((x) => x.toLowerCase() !== clean.toLowerCase())].slice(0, 5);
+  const next = [
+    clean,
+    ...readRecentSearches(key).filter((x) => x.toLowerCase() !== clean.toLowerCase()),
+  ].slice(0, 5);
   try {
     sessionStorage.setItem(`pettipos-recent:${key}`, JSON.stringify(next));
   } catch {

@@ -24,7 +24,7 @@ import { businessService } from "@/lib/services";
 
 export const Route = createFileRoute("/business")({
   head: () => ({
-    meta: [{ title: "Business & Loyalty — PettiPOS" }],
+    meta: [{ title: "Business & Loyalty — PettiPOS" }, { name: "robots", content: "noindex" }],
   }),
   component: () => (
     <AppShell>
@@ -98,9 +98,13 @@ function BusinessHub() {
             <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-[#16022e] text-[#d8b4fe]">
               <Lock className="size-6" />
             </div>
-            <h2 className="text-xl font-bold text-slate-900">Business Plan Required (₹799/month)</h2>
+            <h2 className="text-xl font-bold text-slate-900">
+              Business Plan Required (₹799/month)
+            </h2>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Upgrade from <strong>{ctx?.subscription?.plan.name ?? "your current plan"}</strong> to unlock Customer Loyalty & Reward Points, Segmentation, Promotional Offers, and Profit & Inventory Analytics.
+              Upgrade from <strong>{ctx?.subscription?.plan.name ?? "your current plan"}</strong> to
+              unlock Customer Loyalty & Reward Points, Segmentation, Promotional Offers, and Profit
+              & Inventory Analytics.
             </p>
             <div className="flex flex-wrap justify-center gap-3 pt-2">
               <Button asChild className="bg-[#16022e] hover:bg-[#6302D1] text-white">
@@ -218,7 +222,10 @@ function BusinessHub() {
         {tab === "loyalty" && (
           <div className="grid lg:grid-cols-12 gap-6">
             <div className="lg:col-span-7 space-y-4">
-              <form onSubmit={handleSaveRules} className="rounded-2xl border border-border bg-surface p-5 space-y-3">
+              <form
+                onSubmit={handleSaveRules}
+                className="rounded-2xl border border-border bg-surface p-5 space-y-3"
+              >
                 <div className="flex items-center justify-between">
                   <h3 className="font-semibold flex items-center gap-2">
                     <Sparkles className="size-4 text-primary" />
@@ -234,7 +241,9 @@ function BusinessHub() {
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <div>
-                    <label className="text-[11px] font-medium text-muted-foreground">Spend for 1 pt (₹)</label>
+                    <label className="text-[11px] font-medium text-muted-foreground">
+                      Spend for 1 pt (₹)
+                    </label>
                     <Input
                       type="number"
                       min={1}
@@ -245,7 +254,9 @@ function BusinessHub() {
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] font-medium text-muted-foreground">1 pt value (₹)</label>
+                    <label className="text-[11px] font-medium text-muted-foreground">
+                      1 pt value (₹)
+                    </label>
                     <Input
                       type="number"
                       min={0.1}
@@ -256,7 +267,9 @@ function BusinessHub() {
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] font-medium text-muted-foreground">Min redeem pts</label>
+                    <label className="text-[11px] font-medium text-muted-foreground">
+                      Min redeem pts
+                    </label>
                     <Input
                       type="number"
                       min={1}
@@ -311,7 +324,8 @@ function BusinessHub() {
                   <div>
                     <h3 className="text-lg font-bold">{selectedCustomer.name}</h3>
                     <p className="text-sm text-muted-foreground">
-                      Balance: <strong>{selectedCustomer.pointsBalance} pts</strong> · Lifetime earned: {selectedCustomer.lifetimeEarned}
+                      Balance: <strong>{selectedCustomer.pointsBalance} pts</strong> · Lifetime
+                      earned: {selectedCustomer.lifetimeEarned}
                     </p>
                   </div>
 
@@ -333,7 +347,9 @@ function BusinessHub() {
                       {(detailQ.data?.frequentProducts ?? []).map((p) => (
                         <div key={p.name} className="flex justify-between">
                           <span>{p.name}</span>
-                          <span className="text-muted-foreground tabular">{p.qty}x · {fmt(p.total)}</span>
+                          <span className="text-muted-foreground tabular">
+                            {p.qty}x · {fmt(p.total)}
+                          </span>
                         </div>
                       ))}
                       {!detailQ.data?.frequentProducts.length && (
@@ -348,9 +364,14 @@ function BusinessHub() {
                     </h4>
                     <div className="space-y-2 max-h-48 overflow-y-auto text-xs">
                       {(detailQ.data?.transactions ?? []).map((tx) => (
-                        <div key={tx.id} className="flex justify-between border-b border-border/60 pb-1.5">
+                        <div
+                          key={tx.id}
+                          className="flex justify-between border-b border-border/60 pb-1.5"
+                        >
                           <span>{tx.description}</span>
-                          <span className={`font-semibold tabular ${tx.points >= 0 ? "text-[#6302D1]" : "text-rose-600"}`}>
+                          <span
+                            className={`font-semibold tabular ${tx.points >= 0 ? "text-[#6302D1]" : "text-rose-600"}`}
+                          >
                             {tx.points >= 0 ? `+${tx.points}` : tx.points} pts
                           </span>
                         </div>
@@ -387,7 +408,9 @@ function BusinessHub() {
                       {c.purchasesCount} purchases · {fmt(c.totalSpent)}
                     </p>
                   </div>
-                  <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold">{c.segment}</span>
+                  <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold">
+                    {c.segment}
+                  </span>
                 </div>
               ))}
             </div>
@@ -397,10 +420,18 @@ function BusinessHub() {
         {/* TAB 3: PROMOTIONAL OFFERS */}
         {tab === "offers" && (
           <div className="space-y-4">
-            <form onSubmit={handleCreateOffer} className="rounded-2xl border border-border bg-surface p-5 grid sm:grid-cols-4 gap-3 items-end">
+            <form
+              onSubmit={handleCreateOffer}
+              className="rounded-2xl border border-border bg-surface p-5 grid sm:grid-cols-4 gap-3 items-end"
+            >
               <div>
                 <label className="text-xs font-medium">Offer Name</label>
-                <Input value={offerName} onChange={(e) => setOfferName(e.target.value)} placeholder="Weekend 10% Off" required />
+                <Input
+                  value={offerName}
+                  onChange={(e) => setOfferName(e.target.value)}
+                  placeholder="Weekend 10% Off"
+                  required
+                />
               </div>
               <div>
                 <label className="text-xs font-medium">Type</label>
@@ -417,7 +448,11 @@ function BusinessHub() {
               </div>
               <div>
                 <label className="text-xs font-medium">Value</label>
-                <Input type="number" value={offerVal} onChange={(e) => setOfferVal(e.target.value)} />
+                <Input
+                  type="number"
+                  value={offerVal}
+                  onChange={(e) => setOfferVal(e.target.value)}
+                />
               </div>
               <Button type="submit">
                 <Plus className="size-4" />
@@ -431,7 +466,8 @@ function BusinessHub() {
                   <div>
                     <p className="font-semibold">{o.name}</p>
                     <p className="text-xs text-muted-foreground">
-                      {o.offerType} · {o.offerType === "percentage" ? `${o.discountValue}%` : fmt(o.discountValue)}
+                      {o.offerType} ·{" "}
+                      {o.offerType === "percentage" ? `${o.discountValue}%` : fmt(o.discountValue)}
                     </p>
                   </div>
                   <Button
@@ -453,7 +489,9 @@ function BusinessHub() {
                 </div>
               ))}
               {!offersQ.data?.length && (
-                <p className="p-6 text-center text-sm text-muted-foreground">No promotional offers created yet.</p>
+                <p className="p-6 text-center text-sm text-muted-foreground">
+                  No promotional offers created yet.
+                </p>
               )}
             </div>
           </div>
@@ -511,7 +549,9 @@ function BusinessHub() {
                         {analyticsQ.data.inventoryInsights.costedProductsCount ?? 0} of{" "}
                         {analyticsQ.data.inventoryInsights.totalProductsCount ?? 0}
                       </strong>{" "}
-                      products ({analyticsQ.data.costCoveragePct ?? 0}% revenue costed). Profit & margin reflect recorded product costs only (cost-based estimate, not full accounting profit).
+                      products ({analyticsQ.data.costCoveragePct ?? 0}% revenue costed). Profit &
+                      margin reflect recorded product costs only (cost-based estimate, not full
+                      accounting profit).
                     </span>
                   </div>
                 )}
@@ -519,25 +559,40 @@ function BusinessHub() {
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                   <div className="rounded-2xl border border-border bg-surface p-4">
                     <p className="text-xs text-muted-foreground">Period Revenue ({days}d)</p>
-                    <p className="mt-1 text-2xl font-bold tabular">{fmt(analyticsQ.data.currentRevenue)}</p>
-                    <p className="text-xs text-muted-foreground mt-1">Prev: {fmt(analyticsQ.data.previousRevenue)}</p>
+                    <p className="mt-1 text-2xl font-bold tabular">
+                      {fmt(analyticsQ.data.currentRevenue)}
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Prev: {fmt(analyticsQ.data.previousRevenue)}
+                    </p>
                   </div>
                   <div className="rounded-2xl border border-border bg-surface p-4">
                     <p className="text-xs text-muted-foreground">Cost-Based Profit</p>
-                    <p className="mt-1 text-2xl font-bold tabular text-[#6302D1]">{fmt(analyticsQ.data.estimatedProfit)}</p>
+                    <p className="mt-1 text-2xl font-bold tabular text-[#6302D1]">
+                      {fmt(analyticsQ.data.estimatedProfit)}
+                    </p>
                     <p className="text-xs text-muted-foreground mt-1">
-                      Margin: {analyticsQ.data.estimatedMarginPct}% · Coverage: {analyticsQ.data.costCoveragePct ?? 0}%
+                      Margin: {analyticsQ.data.estimatedMarginPct}% · Coverage:{" "}
+                      {analyticsQ.data.costCoveragePct ?? 0}%
                     </p>
                   </div>
                   <div className="rounded-2xl border border-border bg-surface p-4">
                     <p className="text-xs text-muted-foreground">Avg Transaction</p>
-                    <p className="mt-1 text-2xl font-bold tabular">{fmt(analyticsQ.data.avgTransactionValue)}</p>
-                    <p className="text-xs text-muted-foreground mt-1">{analyticsQ.data.currentOrders} orders</p>
+                    <p className="mt-1 text-2xl font-bold tabular">
+                      {fmt(analyticsQ.data.avgTransactionValue)}
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {analyticsQ.data.currentOrders} orders
+                    </p>
                   </div>
                   <div className="rounded-2xl border border-border bg-surface p-4">
                     <p className="text-xs text-muted-foreground">Stock Value</p>
-                    <p className="mt-1 text-2xl font-bold tabular">{fmt(analyticsQ.data.inventoryInsights.totalStockValue)}</p>
-                    <p className="text-xs text-amber-700 mt-1">{analyticsQ.data.inventoryInsights.lowStockCount} low stock items</p>
+                    <p className="mt-1 text-2xl font-bold tabular">
+                      {fmt(analyticsQ.data.inventoryInsights.totalStockValue)}
+                    </p>
+                    <p className="text-xs text-amber-700 mt-1">
+                      {analyticsQ.data.inventoryInsights.lowStockCount} low stock items
+                    </p>
                   </div>
                 </div>
 
@@ -551,10 +606,14 @@ function BusinessHub() {
                       {analyticsQ.data.bestSelling.map((b) => (
                         <div key={b.name} className="flex justify-between">
                           <span>{b.name}</span>
-                          <span className="tabular font-medium">{b.qty} sold · {fmt(b.revenue)}</span>
+                          <span className="tabular font-medium">
+                            {b.qty} sold · {fmt(b.revenue)}
+                          </span>
                         </div>
                       ))}
-                      {!analyticsQ.data.bestSelling.length && <p className="text-xs text-muted-foreground">No sales data in period.</p>}
+                      {!analyticsQ.data.bestSelling.length && (
+                        <p className="text-xs text-muted-foreground">No sales data in period.</p>
+                      )}
                     </div>
                   </div>
 
@@ -564,10 +623,16 @@ function BusinessHub() {
                       {analyticsQ.data.categoryPerformance.map((c) => (
                         <div key={c.category} className="flex justify-between">
                           <span>{c.category}</span>
-                          <span className="tabular font-medium">{c.qty} qty · {fmt(c.revenue)}</span>
+                          <span className="tabular font-medium">
+                            {c.qty} qty · {fmt(c.revenue)}
+                          </span>
                         </div>
                       ))}
-                      {!analyticsQ.data.categoryPerformance.length && <p className="text-xs text-muted-foreground">No category sales in period.</p>}
+                      {!analyticsQ.data.categoryPerformance.length && (
+                        <p className="text-xs text-muted-foreground">
+                          No category sales in period.
+                        </p>
+                      )}
                     </div>
                   </div>
 
@@ -577,10 +642,14 @@ function BusinessHub() {
                       {analyticsQ.data.slowMoving.map((s) => (
                         <div key={s.id} className="flex justify-between">
                           <span>{s.name}</span>
-                          <span className="tabular text-muted-foreground">{s.soldQty} sold · stock {s.stock ?? "—"}</span>
+                          <span className="tabular text-muted-foreground">
+                            {s.soldQty} sold · stock {s.stock ?? "—"}
+                          </span>
                         </div>
                       ))}
-                      {!analyticsQ.data.slowMoving.length && <p className="text-xs text-muted-foreground">No products found.</p>}
+                      {!analyticsQ.data.slowMoving.length && (
+                        <p className="text-xs text-muted-foreground">No products found.</p>
+                      )}
                     </div>
                   </div>
                 </div>

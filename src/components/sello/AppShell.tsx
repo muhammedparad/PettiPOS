@@ -1,5 +1,15 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { ScanLine, Package, Receipt, Users, Menu, WifiOff, HardDriveDownload, LayoutDashboard, RefreshCw } from "lucide-react";
+import {
+  ScanLine,
+  Package,
+  Receipt,
+  Users,
+  Menu,
+  WifiOff,
+  HardDriveDownload,
+  LayoutDashboard,
+  RefreshCw,
+} from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/errors";
@@ -43,7 +53,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         return;
       }
       const subStatus = accountCtx.subscription?.status;
-      if ((subStatus === "expired" || subStatus === "suspended" || subStatus === "cancelled") && path !== "/subscription") {
+      if (
+        (subStatus === "expired" || subStatus === "suspended" || subStatus === "cancelled") &&
+        path !== "/subscription"
+      ) {
         navigate({ to: "/account-status" });
         return;
       }
@@ -54,7 +67,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (status === "error" && !user) {
     return (
       <div className="grid min-h-screen place-items-center bg-background">
-        <EmptyState icon={WifiOff} title="Can't reach PettiPOS" text={errorMessage(error)} action={<Button onClick={() => refetch()}>Try again</Button>} />
+        <EmptyState
+          icon={WifiOff}
+          title="Can't reach PettiPOS"
+          text={errorMessage(error)}
+          action={<Button onClick={() => refetch()}>Try again</Button>}
+        />
       </div>
     );
   }
@@ -75,13 +93,18 @@ export function AppShell({ children }: { children: ReactNode }) {
             const active = path.startsWith(n.to);
             const primary = n.to === "/sell";
             return (
-              <Link key={n.to} to={n.to} title={n.label}
+              <Link
+                key={n.to}
+                to={n.to}
+                title={n.label}
                 className={cn(
                   "press flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground",
                   "md:flex-col md:gap-1 md:py-2.5 md:text-[11px] lg:flex-row lg:gap-3 lg:text-sm",
-                  active && "bg-accent text-accent-foreground hover:bg-accent hover:text-accent-foreground",
+                  active &&
+                    "bg-accent text-accent-foreground hover:bg-accent hover:text-accent-foreground",
                   primary && !active && "text-foreground",
-                )}>
+                )}
+              >
                 <n.icon className="size-5 shrink-0" strokeWidth={active ? 2.4 : 2} />
                 <span>{n.label}</span>
               </Link>
@@ -91,17 +114,27 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="hidden border-t border-border p-4 lg:block">
           <div className="flex items-center justify-between gap-2">
             <p className="truncate text-sm font-semibold">{shop.name}</p>
-            <Link to="/subscription" className="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-semibold text-foreground hover:bg-accent">
+            <Link
+              to="/subscription"
+              className="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-semibold text-foreground hover:bg-accent"
+            >
               {entitlements.planName}
             </Link>
           </div>
           <p className="truncate text-xs text-muted-foreground">{user.email}</p>
           {entitlements.storageMode === "local" ? (
             <p className="mt-1 truncate text-xs text-amber-700">Local device storage</p>
-          ) : (!online || waiting > 0) && (
-            <p className="truncate text-xs text-muted-foreground">
-              {[!online && "Offline", waiting > 0 && `${waiting} sale${waiting > 1 ? "s" : ""} waiting to sync`].filter(Boolean).join(" · ")}
-            </p>
+          ) : (
+            (!online || waiting > 0) && (
+              <p className="truncate text-xs text-muted-foreground">
+                {[
+                  !online && "Offline",
+                  waiting > 0 && `${waiting} sale${waiting > 1 ? "s" : ""} waiting to sync`,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+            )
           )}
         </div>
       </aside>
@@ -111,7 +144,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rose-200 bg-rose-50/95 px-4 py-2 text-xs text-rose-950 print:hidden md:px-8">
             <span className="flex items-center gap-2 font-medium">
               <WifiOff className="size-3.5 shrink-0 text-rose-700" />
-              <strong>Connection lost</strong> — Some features may be unavailable. Your current screen remains available.
+              <strong>Connection lost</strong> — Some features may be unavailable. Your current
+              screen remains available.
             </span>
             {pending.length > 0 && (
               <span className="font-semibold tabular">{pending.length} queued offline</span>
@@ -121,7 +155,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         {online && pending.length > 0 && entitlements.cloudSync && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-purple-200 bg-purple-50/90 px-4 py-2 text-xs text-purple-950 print:hidden md:px-8">
             <span className="flex items-center gap-2 font-medium">
-              <RefreshCw className={cn("size-3.5 shrink-0 text-[#6302D1]", syncing && "animate-spin")} />
+              <RefreshCw
+                className={cn("size-3.5 shrink-0 text-[#6302D1]", syncing && "animate-spin")}
+              />
               {syncing
                 ? `Syncing ${pending.length} offline sale${pending.length > 1 ? "s" : ""}…`
                 : `${pending.length} local offline sale${pending.length > 1 ? "s" : ""} waiting to sync`}
@@ -140,9 +176,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 bg-amber-50/90 px-4 py-2 text-xs text-amber-950 print:hidden md:px-8">
             <span className="flex items-center gap-2 font-medium">
               <HardDriveDownload className="size-3.5 shrink-0 text-amber-700" />
-              Free plan uses local browser storage only (max 10 products, no cloud backup). Clearing browser data deletes records.
+              Free plan uses local browser storage only (max 10 products, no cloud backup). Clearing
+              browser data deletes records.
             </span>
-            <Link to="/subscription" className="font-semibold text-purple-800 underline underline-offset-2 hover:text-purple-950">
+            <Link
+              to="/subscription"
+              className="font-semibold text-purple-800 underline underline-offset-2 hover:text-purple-950"
+            >
               Upgrade to Cloud
             </Link>
           </div>
@@ -155,9 +195,20 @@ export function AppShell({ children }: { children: ReactNode }) {
         {nav.map((n) => {
           const active = path.startsWith(n.to);
           return (
-            <Link key={n.to} to={n.to}
-              className={cn("press flex h-16 flex-col items-center justify-center gap-1 px-0.5 text-[10px] font-medium text-muted-foreground", active && "text-accent-foreground")}>
-              <span className={cn("grid h-7 w-10 place-items-center rounded-full", active && "bg-accent")}>
+            <Link
+              key={n.to}
+              to={n.to}
+              className={cn(
+                "press flex h-16 flex-col items-center justify-center gap-1 px-0.5 text-[10px] font-medium text-muted-foreground",
+                active && "text-accent-foreground",
+              )}
+            >
+              <span
+                className={cn(
+                  "grid h-7 w-10 place-items-center rounded-full",
+                  active && "bg-accent",
+                )}
+              >
                 <n.icon className="size-4.5" strokeWidth={active ? 2.4 : 2} />
               </span>
               <span className="truncate max-w-full">{n.mobileLabel}</span>
@@ -169,7 +220,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
-export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: string | undefined; action?: ReactNode }) {
+export function PageHeader({
+  title,
+  subtitle,
+  action,
+}: {
+  title: string;
+  subtitle?: string | undefined;
+  action?: ReactNode;
+}) {
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border bg-background/90 px-4 backdrop-blur print:hidden md:px-8">
       <div className="min-w-0">
@@ -181,10 +240,22 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
   );
 }
 
-export function EmptyState({ icon: Icon, title, text, action }: { icon: React.ComponentType<{ className?: string | undefined }>; title: string; text: string; action?: ReactNode }) {
+export function EmptyState({
+  icon: Icon,
+  title,
+  text,
+  action,
+}: {
+  icon: React.ComponentType<{ className?: string | undefined }>;
+  title: string;
+  text: string;
+  action?: ReactNode;
+}) {
   return (
     <div className="flex flex-col items-center justify-center px-6 py-16 text-center animate-rise">
-      <div className="mb-4 grid size-14 place-items-center rounded-2xl bg-secondary text-muted-foreground"><Icon className="size-6" /></div>
+      <div className="mb-4 grid size-14 place-items-center rounded-2xl bg-secondary text-muted-foreground">
+        <Icon className="size-6" />
+      </div>
       <p className="font-semibold">{title}</p>
       <p className="mt-1 max-w-xs text-sm text-muted-foreground">{text}</p>
       {action && <div className="mt-5">{action}</div>}

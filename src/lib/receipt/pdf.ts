@@ -218,7 +218,8 @@ function assemble(objects: (string | Uint8Array)[]): Uint8Array {
   return out;
 }
 
-const info = (title: string) => `<< /Title ${pdfString(winAnsi(title) ?? [])} /Producer (PettiPOS) >>`;
+const info = (title: string) =>
+  `<< /Title ${pdfString(winAnsi(title) ?? [])} /Producer (PettiPOS) >>`;
 
 /** True when the receipt can be rendered with standard PDF fonts. */
 export function canUseTextPdf(d: ReceiptData) {

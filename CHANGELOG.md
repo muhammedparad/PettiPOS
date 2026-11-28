@@ -30,15 +30,14 @@
 ## 1.1.0 — Local mode (2026-11-26)
 
 ### Added
-- `npm run dev:local` and `run-local.cmd` (Windows double-click): run SELLO on
+- `npm run dev:local` and `run-local.cmd` (Windows double-click): run PettiPOS on
   http://127.0.0.1:3000 with an embedded PostgreSQL database (PGlite) using the real schema and
   security rules; data persists in `.sello-local/`. Development/demo only.
 - `scripts/local-supabase.mjs`: local Supabase-compatible backend (also used by the E2E tests).
 
 ## 1.0.0 — Production backend (2026-11-26)
 
-Turns the Lovable UI prototype into a working, multi-shop POS. **The visual design is unchanged**
-(pixel-verified); behaviour now runs on Supabase.
+Turns the initial UI prototype into a working, multi-shop POS backed by Supabase. **The visual design is unchanged**; behaviour runs on Supabase.
 
 ### Added
 - Supabase database (`database/`): 12 tables, RLS on all, least-privilege grants, authoritative
@@ -72,4 +71,4 @@ Turns the Lovable UI prototype into a working, multi-shop POS. **The visual desi
 
 ### Not changed
 - Routes, layouts, components, Tailwind tokens, animations, branding.
-- `supabase/migrations/` (Lovable-managed) and generated files were not edited by hand.
+- Generated route manifest (`src/routeTree.gen.ts`) is regenerated automatically during build.

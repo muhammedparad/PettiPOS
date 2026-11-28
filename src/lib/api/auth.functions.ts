@@ -62,7 +62,9 @@ export const getSessionFn = createServerFn({ method: "POST" }).handler(() =>
 );
 
 export const signUpFn = createServerFn({ method: "POST" })
-  .validator((d: { name: string; email: string; password: string; planSlug?: string | undefined }) => d)
+  .validator(
+    (d: { name: string; email: string; password: string; planSlug?: string | undefined }) => d,
+  )
   .handler(({ data }) =>
     run(async () => {
       const input = parseInput(signUpSchema, data);

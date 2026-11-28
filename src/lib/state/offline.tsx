@@ -58,7 +58,8 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
 
   const run = useCallback(
     async (opts: { only?: string; force?: boolean } = {}) => {
-      if (!userId || busy.current || getServiceEntitlements().storageMode === "local") return undefined;
+      if (!userId || busy.current || getServiceEntitlements().storageMode === "local")
+        return undefined;
       busy.current = true;
       setSyncing(true);
       try {

@@ -11,7 +11,7 @@ export function ShopfrontComposition({ className }: { className?: string }) {
     <div
       className={cn(
         "relative w-[255px] h-[220px] sm:w-[275px] sm:h-[235px] flex items-center justify-center select-none",
-        className
+        className,
       )}
     >
       {/* Subtle ambient glow */}
@@ -100,7 +100,7 @@ export function BillingComposition({ className }: { className?: string }) {
     <div
       className={cn(
         "relative w-[255px] h-[220px] sm:w-[275px] sm:h-[235px] flex items-center justify-center select-none",
-        className
+        className,
       )}
     >
       <div className="absolute inset-4 rounded-full bg-[#6302D1]/20 blur-2xl pointer-events-none" />
@@ -203,7 +203,7 @@ export function AnalyticsComposition({ className }: { className?: string }) {
     <div
       className={cn(
         "relative w-[255px] h-[220px] sm:w-[275px] sm:h-[235px] flex items-center justify-center select-none",
-        className
+        className,
       )}
     >
       <div className="absolute inset-4 rounded-full bg-[#6302D1]/20 blur-2xl pointer-events-none" />

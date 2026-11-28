@@ -232,13 +232,7 @@ export type Paged<T> = { total: number; items: T[] };
 // ---------------------------------------------------------------------------
 export type ApprovalStatus = "pending" | "approved" | "rejected" | "suspended";
 export type SubscriptionStatus =
-  | "free"
-  | "trial"
-  | "pending"
-  | "active"
-  | "expired"
-  | "cancelled"
-  | "suspended";
+  "free" | "trial" | "pending" | "active" | "expired" | "cancelled" | "suspended";
 export type BillingCycle = "free" | "monthly" | "yearly";
 export type PlanTier = "free" | "pro" | "business";
 

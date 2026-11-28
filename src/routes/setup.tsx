@@ -15,7 +15,15 @@ import { cn } from "@/lib/utils";
 
 type ShopForm = {
   name: string;
-  shopType: "retail" | "grocery" | "clothing" | "electronics" | "pharmacy" | "stationery" | "footwear" | "other";
+  shopType:
+    | "retail"
+    | "grocery"
+    | "clothing"
+    | "electronics"
+    | "pharmacy"
+    | "stationery"
+    | "footwear"
+    | "other";
   currency: string;
   language: string;
   trackStock: boolean;
@@ -41,6 +49,7 @@ export const Route = createFileRoute("/setup")({
       { property: "og:description", content: "Get your shop ready to sell in a few taps." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex" },
     ],
   }),
   component: Setup,
@@ -48,7 +57,11 @@ export const Route = createFileRoute("/setup")({
 
 const steps = ["Shop", "Preferences", "First product"];
 
-function loadDraft(): { step: number; shop: ShopForm; prod: { name: string; price: string } } | null {
+function loadDraft(): {
+  step: number;
+  shop: ShopForm;
+  prod: { name: string; price: string };
+} | null {
   if (typeof window === "undefined") return null;
   try {
     const raw = localStorage.getItem(DRAFT_KEY);
@@ -112,7 +125,11 @@ function Setup() {
     if (busy) return;
     setBusy(true);
     try {
-      const membership = await shopService.create({ ...shop, name: shop.name.trim(), timezone: browserTimeZone() });
+      const membership = await shopService.create({
+        ...shop,
+        name: shop.name.trim(),
+        timezone: browserTimeZone(),
+      });
       const price = parseAmount(prod.price);
       if (withProduct && prod.name.trim() && price && price > 0) {
         try {
@@ -145,8 +162,12 @@ function Setup() {
           <div className="grid size-16 place-items-center rounded-full bg-primary text-primary-foreground animate-pop">
             <Check className="size-8" strokeWidth={3} />
           </div>
-          <h1 className="mt-6 text-2xl font-semibold tracking-tight animate-rise">{shop.name} is ready</h1>
-          <p className="mt-2 text-muted-foreground animate-rise">Next, choose how you want to launch PettiPOS.</p>
+          <h1 className="mt-6 text-2xl font-semibold tracking-tight animate-rise">
+            {shop.name} is ready
+          </h1>
+          <p className="mt-2 text-muted-foreground animate-rise">
+            Next, choose how you want to launch PettiPOS.
+          </p>
           <Button size="xl" className="mt-8 w-full" onClick={() => navigate({ to: "/install" })}>
             Continue
           </Button>
@@ -164,7 +185,13 @@ function Setup() {
       <div className="mx-auto w-full max-w-md flex-1 px-5 pb-10">
         <div className="mb-8 flex gap-1.5">
           {steps.map((s, i) => (
-            <div key={s} className={cn("h-1 flex-1 rounded-full transition-colors", i <= step ? "bg-primary" : "bg-border")} />
+            <div
+              key={s}
+              className={cn(
+                "h-1 flex-1 rounded-full transition-colors",
+                i <= step ? "bg-primary" : "bg-border",
+              )}
+            />
           ))}
         </div>
 
@@ -241,7 +268,9 @@ function Setup() {
           <div key="s1" className="space-y-5 animate-rise">
             <div>
               <h1 className="text-2xl font-semibold tracking-tight">A few preferences</h1>
-              <p className="mt-1 text-sm text-muted-foreground">Both are optional. Keep them off to stay simple.</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Both are optional. Keep them off to stay simple.
+              </p>
             </div>
             <ToggleRow
               title="Track stock"
@@ -277,7 +306,9 @@ function Setup() {
           >
             <div>
               <h1 className="text-2xl font-semibold tracking-tight">Add your first product</h1>
-              <p className="mt-1 text-sm text-muted-foreground">Optional — you can skip and add products later.</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Optional — you can skip and add products later.
+              </p>
             </div>
             <Field label="Product name">
               <Input
@@ -304,7 +335,14 @@ function Setup() {
                 {busy && <Loader2 className="animate-spin" />}Finish setup
               </Button>
             </div>
-            <Button type="button" variant="ghost" size="lg" className="w-full" disabled={busy} onClick={() => finish(false)}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="lg"
+              className="w-full"
+              disabled={busy}
+              onClick={() => finish(false)}
+            >
               Skip for now
             </Button>
           </form>

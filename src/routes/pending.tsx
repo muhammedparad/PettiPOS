@@ -9,7 +9,7 @@ import { authService } from "@/lib/services";
 
 export const Route = createFileRoute("/pending")({
   head: () => ({
-    meta: [{ title: "Pending Approval — PettiPOS" }],
+    meta: [{ title: "Pending Approval — PettiPOS" }, { name: "robots", content: "noindex" }],
   }),
   component: PendingApproval,
 });
@@ -30,7 +30,10 @@ function PendingApproval() {
       navigate({ to: "/admin" });
     } else if (ctx.profile.approvalStatus === "approved") {
       navigate({ to: ctx.membership ? "/sell" : "/setup" });
-    } else if (ctx.profile.approvalStatus === "rejected" || ctx.profile.approvalStatus === "suspended") {
+    } else if (
+      ctx.profile.approvalStatus === "rejected" ||
+      ctx.profile.approvalStatus === "suspended"
+    ) {
       navigate({ to: "/account-status" });
     }
   }, [status, ctx, navigate]);
@@ -58,7 +61,8 @@ function PendingApproval() {
               {ctx?.profile.email || "Account under review"}
             </p>
             <p className="mt-1 text-slate-600 leading-relaxed">
-              Once a Super Admin approves your account, you can set up your shop and start selling immediately.
+              Once a Super Admin approves your account, you can set up your shop and start selling
+              immediately.
             </p>
           </div>
         </div>

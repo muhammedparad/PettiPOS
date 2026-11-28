@@ -45,9 +45,15 @@ export const Route = createFileRoute("/customers")({
   head: () => ({
     meta: [
       { title: "Customers — PettiPOS" },
-      { name: "description", content: "Your customers, two-way balances, purchase history, and loyalty management." },
+      {
+        name: "description",
+        content: "Your customers, two-way balances, purchase history, and loyalty management.",
+      },
       { property: "og:title", content: "Customers — PettiPOS" },
-      { property: "og:description", content: "Your customers, two-way balances, purchase history, and loyalty management." },
+      {
+        property: "og:description",
+        content: "Your customers, two-way balances, purchase history, and loyalty management.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -59,7 +65,13 @@ export const Route = createFileRoute("/customers")({
   ),
 });
 
-type Form = { id?: string | undefined; name: string; phone: string; customerCode: string; notes: string };
+type Form = {
+  id?: string | undefined;
+  name: string;
+  phone: string;
+  customerCode: string;
+  notes: string;
+};
 
 const SEGMENTS: CustomerSegment[] = ["Regulars", "High-value", "Inactive", "New"];
 
@@ -85,13 +97,16 @@ function Customers() {
   const all = useCustomers("");
   const filtered = useCustomers(debouncedQ);
   const totalCustomers = all.data?.pages[0]?.total ?? 0;
-  const baseList = filtered.data?.pages.flatMap((p) => p.items) ?? [];
+  const baseList = useMemo(
+    () => filtered.data?.pages.flatMap((p) => p.items) ?? [],
+    [filtered.data],
+  );
 
   const detail = useCustomer(openId);
   const open = openId ? detail.data?.customer : undefined;
-  const history = detail.data?.sales ?? [];
-  const payments = detail.data?.payments ?? [];
-  const obligations = detail.data?.obligations ?? [];
+  const history = useMemo(() => detail.data?.sales ?? [], [detail.data]);
+  const payments = useMemo(() => detail.data?.payments ?? [], [detail.data]);
+  const obligations = useMemo(() => detail.data?.obligations ?? [], [detail.data]);
 
   // Business-only loyalty queries
   const settingsQ = useQuery({
@@ -146,7 +161,8 @@ function Customers() {
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim() || saving) return;
-    if (!phoneSchema.safeParse(form.phone).success) return setErrors({ phone: "Enter a valid phone number" });
+    if (!phoneSchema.safeParse(form.phone).success)
+      return setErrors({ phone: "Enter a valid phone number" });
     setSaving(true);
     try {
       const input = {
@@ -171,7 +187,13 @@ function Customers() {
 
   // Account activity (unpaid sales + shop obligations combined cleanly)
   const accountActivity = useMemo(() => {
-    const items: { id: string; date: string; label: string; amount: string; tone: "due" | "shop_owes" | "neutral" }[] = [];
+    const items: {
+      id: string;
+      date: string;
+      label: string;
+      amount: string;
+      tone: "due" | "shop_owes" | "neutral";
+    }[] = [];
     for (const s of history) {
       if (s.status === "completed" && s.outstandingAmount > 0) {
         items.push({
@@ -318,7 +340,10 @@ function Customers() {
             )}
 
             {all.isLoading || (filtered.isLoading && !filtered.data) ? (
-              <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface" aria-label="Loading customers">
+              <ul
+                className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface"
+                aria-label="Loading customers"
+              >
                 {[0, 1, 2, 3, 4, 5].map((i) => (
                   <li key={i} className="flex items-center gap-3.5 px-4 py-3.5">
                     <Skeleton className="size-10 shrink-0 rounded-full" />
@@ -357,7 +382,11 @@ function Customers() {
               <EmptyState
                 icon={Search}
                 title="No results"
-                text={q ? `No customer matches “${q}”.` : `No customers in ${segmentFilter} segment yet.`}
+                text={
+                  q
+                    ? `No customer matches “${q}”.`
+                    : `No customers in ${segmentFilter} segment yet.`
+                }
               />
             ) : (
               <>
@@ -367,7 +396,8 @@ function Customers() {
                     const shopOwes = c.changeOwed ?? 0;
                     const lc = loyaltyById.get(c.id);
                     const pts = c.pointsBalance ?? lc?.pointsBalance ?? 0;
-                    const highlighted = q.trim().length > 0 && idx === Math.min(activeIdx, list.length - 1);
+                    const highlighted =
+                      q.trim().length > 0 && idx === Math.min(activeIdx, list.length - 1);
                     return (
                       <li key={c.id}>
                         <button
@@ -398,7 +428,8 @@ function Customers() {
                             </div>
                             <p className="text-xs text-muted-foreground">
                               <HighlightText text={c.phone ?? "No phone"} query={q} />
-                              {c.salesCount > 0 && ` · ${c.salesCount} sale${c.salesCount > 1 ? "s" : ""}`}
+                              {c.salesCount > 0 &&
+                                ` · ${c.salesCount} sale${c.salesCount > 1 ? "s" : ""}`}
                             </p>
                           </div>
                           <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
@@ -466,7 +497,11 @@ function Customers() {
                 placeholder="Customer name"
               />
             </Field>
-            <Field label="Phone" error={errors.phone} hint="Optional — used for checkout lookup & WhatsApp receipts">
+            <Field
+              label="Phone"
+              error={errors.phone}
+              hint="Optional — used for checkout lookup & WhatsApp receipts"
+            >
               <Input
                 inputMode="tel"
                 value={form.phone}
@@ -478,7 +513,10 @@ function Customers() {
                 placeholder="98470 12345"
               />
             </Field>
-            <Field label="Customer code" hint="Optional short code for fast POS lookup (e.g. C-101)">
+            <Field
+              label="Customer code"
+              hint="Optional short code for fast POS lookup (e.g. C-101)"
+            >
               <Input
                 value={form.customerCode}
                 maxLength={24}
@@ -494,7 +532,12 @@ function Customers() {
                 placeholder="e.g. Prefers UPI"
               />
             </Field>
-            <Button type="submit" size="xl" className="w-full" disabled={!form.name.trim() || saving}>
+            <Button
+              type="submit"
+              size="xl"
+              className="w-full"
+              disabled={!form.name.trim() || saving}
+            >
               {saving && <Loader2 className="animate-spin" />}
               {form.id ? "Save changes" : "Add customer"}
             </Button>
@@ -521,7 +564,9 @@ function Customers() {
               <Loader2 className="size-6 animate-spin text-muted-foreground" />
             </div>
           )}
-          {!open && detail.error && <p className="py-4 text-sm text-destructive">{errorMessage(detail.error)}</p>}
+          {!open && detail.error && (
+            <p className="py-4 text-sm text-destructive">{errorMessage(detail.error)}</p>
+          )}
 
           {open && (
             <div className="space-y-5 py-4">
@@ -529,7 +574,11 @@ function Customers() {
                 {open.phone ?? "No phone"}
                 {open.customerCode && ` · Code: ${open.customerCode}`}
                 {open.notes && ` · ${open.notes}`} ·{" "}
-                <button type="button" onClick={startEdit} className="font-medium text-foreground hover:underline">
+                <button
+                  type="button"
+                  onClick={startEdit}
+                  className="font-medium text-foreground hover:underline"
+                >
                   Edit
                 </button>
               </p>
@@ -539,7 +588,9 @@ function Customers() {
                 <div
                   className={cn(
                     "rounded-2xl border p-4",
-                    open.outstanding > 0 ? "border-rose-200 bg-rose-50/70" : "border-border bg-secondary/50",
+                    open.outstanding > 0
+                      ? "border-rose-200 bg-rose-50/70"
+                      : "border-border bg-secondary/50",
                   )}
                 >
                   <p className="text-xs font-medium text-muted-foreground">Customer owes shop</p>
@@ -571,7 +622,9 @@ function Customers() {
                   >
                     {m(open.changeOwed ?? 0)}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-muted-foreground">Unhanded change / credit</p>
+                  <p className="mt-0.5 text-[11px] text-muted-foreground">
+                    Unhanded change / credit
+                  </p>
                 </div>
               </div>
 
@@ -612,11 +665,16 @@ function Customers() {
                   <p className="mb-2 text-sm font-medium">Account activity</p>
                   <ul className="divide-y divide-border rounded-xl border border-border">
                     {accountActivity.slice(0, 10).map((item) => (
-                      <li key={item.id} className="flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs">
+                      <li
+                        key={item.id}
+                        className="flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs"
+                      >
                         <div className="min-w-0">
                           <p className="truncate font-medium text-foreground">{item.label}</p>
                           <p className="text-muted-foreground">
-                            {new Date(item.date).toLocaleDateString("en-IN", { dateStyle: "medium" })}
+                            {new Date(item.date).toLocaleDateString("en-IN", {
+                              dateStyle: "medium",
+                            })}
                           </p>
                         </div>
                         <span
@@ -646,7 +704,9 @@ function Customers() {
                   salesCount={open.salesCount}
                   pointValue={settingsQ.data?.pointValueAmount ?? 1}
                   minRedeem={settingsQ.data?.minRedeemPoints ?? 10}
-                  offers={(offersQ.data ?? []).filter((o) => o.isActive && o.offerType === "loyalty_reward")}
+                  offers={(offersQ.data ?? []).filter(
+                    (o) => o.isActive && o.offerType === "loyalty_reward",
+                  )}
                   transactions={openLoyaltyDetailQ.data?.transactions ?? []}
                   frequentProducts={openLoyaltyDetailQ.data?.frequentProducts ?? []}
                   m={m}
@@ -676,11 +736,15 @@ function Customers() {
                 ) : (
                   <ul className="divide-y divide-border rounded-xl border border-border">
                     {history.map((s) => (
-                      <li key={s.id} className="flex items-center justify-between px-4 py-3 text-sm">
+                      <li
+                        key={s.id}
+                        className="flex items-center justify-between px-4 py-3 text-sm"
+                      >
                         <span>
                           <span className="font-medium">#{s.number}</span>
                           <span className="block text-xs text-muted-foreground">
-                            {new Date(s.date).toLocaleDateString("en-IN", { dateStyle: "medium" })} · {paymentLabel[s.payment]}
+                            {new Date(s.date).toLocaleDateString("en-IN", { dateStyle: "medium" })}{" "}
+                            · {paymentLabel[s.payment]}
                             {s.status !== "completed"
                               ? ` · ${statusLabel(s.status)}`
                               : s.outstandingAmount > 0
@@ -700,13 +764,17 @@ function Customers() {
                   <p className="mb-2 text-sm font-medium">Payment history</p>
                   <ul className="divide-y divide-border rounded-xl border border-border">
                     {payments.map((p) => (
-                      <li key={p.id} className="flex items-center justify-between px-4 py-3 text-sm">
+                      <li
+                        key={p.id}
+                        className="flex items-center justify-between px-4 py-3 text-sm"
+                      >
                         <span>
                           <span className="font-medium">
                             {p.kind === "refund" ? "Refund" : recordedMethodLabel[p.method]}
                           </span>
                           <span className="block text-xs text-muted-foreground">
-                            {new Date(p.date).toLocaleDateString("en-IN", { dateStyle: "medium" })} · Sale #{p.saleNumber}
+                            {new Date(p.date).toLocaleDateString("en-IN", { dateStyle: "medium" })}{" "}
+                            · Sale #{p.saleNumber}
                           </span>
                         </span>
                         <span className="font-semibold tabular">
@@ -783,7 +851,8 @@ function SettleShopObligation({
       }}
     >
       <p className="text-sm font-medium text-purple-950">
-        Hand over to customer <span className="font-normal text-muted-foreground">· {m(owed)} owed</span>
+        Hand over to customer{" "}
+        <span className="font-normal text-muted-foreground">· {m(owed)} owed</span>
       </p>
       <Input
         autoFocus
@@ -853,7 +922,13 @@ function CustomerLoyaltyPanel({
   pointValue: number;
   minRedeem: number;
   offers: { id: string; name: string; pointsCost?: number | undefined; discountValue: number }[];
-  transactions: { id: string; kind: string; points: number; description: string; createdAt: string }[];
+  transactions: {
+    id: string;
+    kind: string;
+    points: number;
+    description: string;
+    createdAt: string;
+  }[];
   frequentProducts: { name: string; qty: number; total: number }[];
   m: (n: number) => string;
   onUpdated: () => void;
@@ -887,7 +962,11 @@ function CustomerLoyaltyPanel({
     if (!Number.isInteger(delta) || delta === 0 || !adjustReason.trim() || busy) return;
     setBusy(true);
     try {
-      await businessService.adjustPoints({ customerId, pointsDelta: delta, reason: adjustReason.trim() });
+      await businessService.adjustPoints({
+        customerId,
+        pointsDelta: delta,
+        reason: adjustReason.trim(),
+      });
       toast.success(`Points adjusted (${delta > 0 ? `+${delta}` : delta} pts)`);
       setAdjustDelta("");
       setAdjustReason("");
@@ -913,7 +992,9 @@ function CustomerLoyaltyPanel({
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-xl bg-white border border-purple-100 p-3">
           <p className="text-xs text-muted-foreground">Points balance</p>
-          <p className="text-xl font-bold text-[#6302D1] tabular">{pointsBalance.toLocaleString()} pts</p>
+          <p className="text-xl font-bold text-[#6302D1] tabular">
+            {pointsBalance.toLocaleString()} pts
+          </p>
           <p className="text-[11px] text-muted-foreground">Worth {m(pointsBalance * pointValue)}</p>
         </div>
         <div className="rounded-xl bg-white border border-purple-100 p-3">
@@ -959,7 +1040,9 @@ function CustomerLoyaltyPanel({
                     size="sm"
                     variant="outline"
                     disabled={busy || pointsBalance < (o.pointsCost ?? 0)}
-                    onClick={() => void handleRedeem(o.pointsCost ?? minRedeem, `Reward: ${o.name}`)}
+                    onClick={() =>
+                      void handleRedeem(o.pointsCost ?? minRedeem, `Reward: ${o.name}`)
+                    }
                     className="h-7 text-xs"
                   >
                     {o.name} ({o.pointsCost} pts)
@@ -994,7 +1077,10 @@ function CustomerLoyaltyPanel({
       )}
 
       {mode === "adjust" && (
-        <form onSubmit={handleAdjust} className="rounded-xl bg-white border border-purple-200 p-3 space-y-2.5 animate-rise">
+        <form
+          onSubmit={handleAdjust}
+          className="rounded-xl bg-white border border-purple-200 p-3 space-y-2.5 animate-rise"
+        >
           <p className="text-xs font-semibold">Manual points adjustment (logged in audit ledger)</p>
           <Input
             type="number"
@@ -1012,7 +1098,9 @@ function CustomerLoyaltyPanel({
             type="submit"
             size="sm"
             className="w-full"
-            disabled={busy || !adjustDelta || Number(adjustDelta) === 0 || adjustReason.trim().length < 2}
+            disabled={
+              busy || !adjustDelta || Number(adjustDelta) === 0 || adjustReason.trim().length < 2
+            }
           >
             Save points adjustment
           </Button>
@@ -1046,7 +1134,10 @@ function CustomerLoyaltyPanel({
         ) : (
           <ul className="max-h-52 space-y-1.5 overflow-y-auto pr-1 text-xs">
             {transactions.map((tx) => (
-              <li key={tx.id} className="flex items-start justify-between gap-2 rounded-lg bg-white px-2.5 py-2 border border-purple-100">
+              <li
+                key={tx.id}
+                className="flex items-start justify-between gap-2 rounded-lg bg-white px-2.5 py-2 border border-purple-100"
+              >
                 <div className="min-w-0">
                   <p className="font-medium text-foreground truncate">{tx.description}</p>
                   <p className="text-[11px] text-muted-foreground">
@@ -1104,7 +1195,9 @@ function LoyaltyInsights({
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="rounded-2xl border border-border bg-surface p-4">
           <p className="text-xs text-muted-foreground">Active points</p>
-          <p className="mt-1 text-2xl font-bold text-[#6302D1] tabular">{totalBalance.toLocaleString()}</p>
+          <p className="mt-1 text-2xl font-bold text-[#6302D1] tabular">
+            {totalBalance.toLocaleString()}
+          </p>
           <p className="text-[11px] text-muted-foreground">Worth {m(totalBalance * pointValue)}</p>
         </div>
         <div className="rounded-2xl border border-border bg-surface p-4">
@@ -1117,7 +1210,9 @@ function LoyaltyInsights({
         </div>
         <div className="rounded-2xl border border-border bg-surface p-4">
           <p className="text-xs text-muted-foreground">Members w/ points</p>
-          <p className="mt-1 text-2xl font-bold tabular">{customers.filter((c) => c.pointsBalance > 0).length}</p>
+          <p className="mt-1 text-2xl font-bold tabular">
+            {customers.filter((c) => c.pointsBalance > 0).length}
+          </p>
         </div>
       </div>
 
@@ -1125,7 +1220,9 @@ function LoyaltyInsights({
         {SEGMENTS.map((seg) => (
           <div key={seg} className="rounded-2xl border border-border bg-secondary/40 p-3.5">
             <p className="text-xs font-medium text-muted-foreground">{seg}</p>
-            <p className="mt-0.5 text-xl font-bold tabular">{customers.filter((c) => c.segment === seg).length}</p>
+            <p className="mt-0.5 text-xl font-bold tabular">
+              {customers.filter((c) => c.segment === seg).length}
+            </p>
           </div>
         ))}
       </div>
@@ -1160,7 +1257,9 @@ function LoyaltyInsights({
             </button>
           ))}
           {topCustomers.length === 0 && (
-            <p className="p-6 text-center text-xs text-muted-foreground">No customer purchases yet.</p>
+            <p className="p-6 text-center text-xs text-muted-foreground">
+              No customer purchases yet.
+            </p>
           )}
         </div>
       </div>

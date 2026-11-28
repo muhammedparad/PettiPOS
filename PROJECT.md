@@ -1,4 +1,4 @@
-# PettiPOS (SELLO) — Product
+# PettiPOS — Product
 
 **PettiPOS — Your shop. Your sales. Simplified.** Modern SaaS point of sale for small retail shops:
 pick products, take payment, share receipts, manage inventory, and grow customer loyalty.
@@ -65,7 +65,6 @@ accessories, pharmacy front counters — selling from a phone, tablet or desktop
 
 ## UX preservation rule
 
-The interface delivered by Lovable is the approved design. Screens, layout, navigation, spacing,
-typography, colours, components and animations must not change. New UI is added only when a
+The current PettiPOS UI is the approved design. Screens, layout, navigation, spacing,
+typography, colours, components and animations must not change unnecessarily. New UI is added only when a
 required function has no existing control, and then only from existing components and patterns.
-Verified by pixel comparison against the original (`TESTING.md`).

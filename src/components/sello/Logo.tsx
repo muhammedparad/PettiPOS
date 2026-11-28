@@ -4,13 +4,7 @@ import { cn } from "@/lib/utils";
  * PettiPOS Exact Real Brand Logo Asset:
  * Renders `/pettipos-logo.png` cleanly without redrawing or reinterpreting.
  */
-export function LogoMark({
-  className,
-  size = 40,
-}: {
-  className?: string;
-  size?: number;
-}) {
+export function LogoMark({ className, size = 40 }: { className?: string; size?: number }) {
   return (
     <img
       src="/pettipos-logo.png"
@@ -20,7 +14,7 @@ export function LogoMark({
       style={{ width: size, height: size }}
       className={cn(
         "shrink-0 select-none object-contain pointer-events-none drop-shadow-[0_4px_14px_rgba(22,2,46,0.32)]",
-        className
+        className,
       )}
     />
   );
@@ -33,13 +27,7 @@ export function LogoMark({
  * 3. Upper lavender receipt-fold arch draws smoothly (~1100ms)
  * 4. Exact supplied `/pettipos-logo.png` asset settles smoothly (~1050ms, finished at 3400ms)
  */
-export function AnimatedLogoMark({
-  size = 88,
-  className,
-}: {
-  size?: number;
-  className?: string;
-}) {
+export function AnimatedLogoMark({ size = 88, className }: { size?: number; className?: string }) {
   return (
     <div
       className={cn("relative flex items-center justify-center select-none", className)}
@@ -136,10 +124,15 @@ export function Logo({
         className={cn(
           "font-bold tracking-tight",
           textSize,
-          theme === "light" ? "text-slate-900" : "text-white"
+          theme === "light" ? "text-slate-900" : "text-white",
         )}
       >
-        Petti<span className={cn("font-extrabold", theme === "light" ? "text-[#6302D1]" : "text-[#d8b4fe]")}>POS</span>
+        Petti
+        <span
+          className={cn("font-extrabold", theme === "light" ? "text-[#6302D1]" : "text-[#d8b4fe]")}
+        >
+          POS
+        </span>
       </span>
     </div>
   );

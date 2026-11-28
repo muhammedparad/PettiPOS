@@ -167,37 +167,176 @@
     -webkit-font-smoothing: antialiased;
     font-feature-settings: "cv11", "ss01";
   }
-  button, [role="button"] { -webkit-tap-highlight-color: transparent; }
+  button,
+  [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+  }
 }
 
-@utility tabular { font-variant-numeric: tabular-nums; }
-@utility press { transition: transform 120ms ease, background-color 150ms ease, border-color 150ms ease; &:active { transform: scale(0.97); } }
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+@utility press {
+  transition:
+    transform 120ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
+  &:active {
+    transform: scale(0.97);
+  }
+}
 
-@keyframes logo-in { 0% { opacity: 0; transform: scale(0.85); } 100% { opacity: 1; transform: scale(1); } }
-@keyframes rise { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: translateY(0); } }
-@keyframes pop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
-@keyframes bump { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
-@keyframes draw-path { to { stroke-dashoffset: 0; } }
-@keyframes logo-settle { 0% { opacity: 0; transform: scale(0.92); } 70% { opacity: 1; transform: scale(1.02); } 100% { opacity: 1; transform: scale(1); } }
-@keyframes soft-pulse { 0%, 100% { transform: scale(1); opacity: 0.75; } 50% { transform: scale(1.05); opacity: 1; } }
-@keyframes float-subtle { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-5px); } }
-@keyframes wave-drift { 0%, 100% { transform: translateX(0px); } 50% { transform: translateX(-12px); } }
-@keyframes slide-in-right { 0% { opacity: 0; transform: translateX(24px); } 100% { opacity: 1; transform: translateX(0); } }
-@keyframes slide-in-left { 0% { opacity: 0; transform: translateX(-24px); } 100% { opacity: 1; transform: translateX(0); } }
-@keyframes bar-grow { 0% { transform: scaleY(0); } 100% { transform: scaleY(1); } }
+@keyframes logo-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes rise {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes bump {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+}
+@keyframes draw-path {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes logo-settle {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes soft-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+}
+@keyframes float-subtle {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes wave-drift {
+  0%,
+  100% {
+    transform: translateX(0px);
+  }
+  50% {
+    transform: translateX(-12px);
+  }
+}
+@keyframes slide-in-right {
+  0% {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes slide-in-left {
+  0% {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes bar-grow {
+  0% {
+    transform: scaleY(0);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
 
-@utility animate-logo-in { animation: logo-in 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-@utility animate-rise { animation: rise 550ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-@utility animate-pop { animation: pop 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-@utility animate-bump { animation: bump 420ms ease; }
-@utility animate-soft-pulse { animation: soft-pulse 4.2s ease-in-out infinite; }
-@utility animate-float { animation: float-subtle 5s ease-in-out infinite; }
-@utility animate-wave-drift { animation: wave-drift 11s ease-in-out infinite; }
-@utility animate-slide-right { animation: slide-in-right 500ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-@utility animate-slide-left { animation: slide-in-left 500ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@utility animate-logo-in {
+  animation: logo-in 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@utility animate-rise {
+  animation: rise 550ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@utility animate-pop {
+  animation: pop 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@utility animate-bump {
+  animation: bump 420ms ease;
+}
+@utility animate-soft-pulse {
+  animation: soft-pulse 4.2s ease-in-out infinite;
+}
+@utility animate-float {
+  animation: float-subtle 5s ease-in-out infinite;
+}
+@utility animate-wave-drift {
+  animation: wave-drift 11s ease-in-out infinite;
+}
+@utility animate-slide-right {
+  animation: slide-in-right 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@utility animate-slide-left {
+  animation: slide-in-left 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -205,7 +344,18 @@
 }
 
 @media print {
-  body * { visibility: hidden; }
-  #pettipos-receipt, #pettipos-receipt * { visibility: visible; }
-  #pettipos-receipt { position: absolute; inset: 0 auto auto 0; width: 80mm; border: 0; box-shadow: none; }
+  body * {
+    visibility: hidden;
+  }
+  #pettipos-receipt,
+  #pettipos-receipt * {
+    visibility: visible;
+  }
+  #pettipos-receipt {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 80mm;
+    border: 0;
+    box-shadow: none;
+  }
 }

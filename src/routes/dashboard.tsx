@@ -33,7 +33,10 @@ export const Route = createFileRoute("/dashboard")({
   head: () => ({
     meta: [
       { title: "Dashboard — PettiPOS" },
-      { name: "description", content: "Today's sales, transactions, low-stock alerts, and business insights." },
+      {
+        name: "description",
+        content: "Today's sales, transactions, low-stock alerts, and business insights.",
+      },
       { property: "og:title", content: "Dashboard — PettiPOS" },
     ],
   }),
@@ -101,7 +104,9 @@ function Dashboard() {
               <p className="mt-2 text-xs text-destructive">{errorMessage(summaryQ.error)}</p>
             ) : (
               <>
-                <p className="mt-1 text-2xl font-bold tracking-tight tabular">{m(summary?.totalSales ?? 0)}</p>
+                <p className="mt-1 text-2xl font-bold tracking-tight tabular">
+                  {m(summary?.totalSales ?? 0)}
+                </p>
                 <p className="mt-1 text-xs text-muted-foreground tabular">
                   Cash {m(summary?.cash ?? 0)} · UPI {m(summary?.upi ?? 0)}
                 </p>
@@ -119,7 +124,9 @@ function Dashboard() {
               </div>
             ) : (
               <>
-                <p className="mt-1 text-2xl font-bold tracking-tight tabular">{summary?.salesCount ?? 0}</p>
+                <p className="mt-1 text-2xl font-bold tracking-tight tabular">
+                  {summary?.salesCount ?? 0}
+                </p>
                 <p className="mt-1 text-xs text-muted-foreground tabular">
                   {formatQty(summary?.itemsSold ?? 0)} items sold today
                 </p>
@@ -140,7 +147,12 @@ function Dashboard() {
               </div>
             ) : (
               <>
-                <p className={cn("mt-1 text-2xl font-bold tracking-tight tabular", lowStockItems.length > 0 && "text-amber-700")}>
+                <p
+                  className={cn(
+                    "mt-1 text-2xl font-bold tracking-tight tabular",
+                    lowStockItems.length > 0 && "text-amber-700",
+                  )}
+                >
                   {lowStockItems.length}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
@@ -158,17 +170,26 @@ function Dashboard() {
             <p className="text-xs font-medium text-muted-foreground">
               {entitlements.customerCredit ? "Outstanding credit" : "Customers"}
             </p>
-            {(entitlements.customerCredit ? summaryQ.isLoading && !summary : customersQ.isLoading) ? (
+            {(
+              entitlements.customerCredit ? summaryQ.isLoading && !summary : customersQ.isLoading
+            ) ? (
               <div className="mt-2 space-y-2">
                 <Skeleton className="h-7 w-24" />
                 <Skeleton className="h-3.5 w-24" />
               </div>
             ) : entitlements.customerCredit ? (
               <>
-                <p className={cn("mt-1 text-2xl font-bold tracking-tight tabular", (summary?.outstandingTotal ?? 0) > 0 && "text-rose-700")}>
+                <p
+                  className={cn(
+                    "mt-1 text-2xl font-bold tracking-tight tabular",
+                    (summary?.outstandingTotal ?? 0) > 0 && "text-rose-700",
+                  )}
+                >
                   {m(summary?.outstandingTotal ?? 0)}
                 </p>
-                <p className="mt-1 text-xs text-muted-foreground">{totalCustomers} saved customers</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {totalCustomers} saved customers
+                </p>
               </>
             ) : (
               <>
@@ -193,7 +214,8 @@ function Dashboard() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm tabular">
               {(["cash", "upi", "card", "credit"] as const).map((method) => {
                 const val = summary[method];
-                const pct = summary.totalSales > 0 ? Math.round((val / summary.totalSales) * 100) : 0;
+                const pct =
+                  summary.totalSales > 0 ? Math.round((val / summary.totalSales) * 100) : 0;
                 return (
                   <div key={method} className="rounded-xl bg-secondary/50 px-3 py-2.5">
                     <div className="flex items-center justify-between text-xs text-muted-foreground">
@@ -217,13 +239,20 @@ function Dashboard() {
                 <Receipt className="size-4 text-[#6302D1]" />
                 <h2 className="text-sm font-semibold">Recent sales</h2>
               </div>
-              <Link to="/sales" className="inline-flex items-center gap-1 text-xs font-semibold text-[#6302D1] hover:underline">
+              <Link
+                to="/sales"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#6302D1] hover:underline"
+              >
                 View all <ArrowRight className="size-3.5" />
               </Link>
             </div>
 
             {recentSalesQ.isLoading && !recentSalesQ.data ? (
-              <div className="divide-y divide-border p-4 space-y-3" aria-busy="true" aria-label="Loading recent sales">
+              <div
+                className="divide-y divide-border p-4 space-y-3"
+                aria-busy="true"
+                aria-label="Loading recent sales"
+              >
                 {Array.from({ length: 4 }, (_, i) => (
                   <div key={i} className="flex items-center justify-between pt-2 first:pt-0">
                     <div className="space-y-1.5">
@@ -265,8 +294,11 @@ function Dashboard() {
                           </span>
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          {new Date(s.date).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })} ·{" "}
-                          {paymentLabel[s.payment]}
+                          {new Date(s.date).toLocaleString("en-IN", {
+                            dateStyle: "medium",
+                            timeStyle: "short",
+                          })}{" "}
+                          · {paymentLabel[s.payment]}
                           {s.status !== "completed"
                             ? ` · ${statusLabel(s.status)}`
                             : s.outstandingAmount > 0
@@ -296,7 +328,10 @@ function Dashboard() {
                 <AlertTriangle className="size-4 text-amber-600" />
                 <h2 className="text-sm font-semibold">Low-stock alerts</h2>
               </div>
-              <Link to="/products" className="inline-flex items-center gap-1 text-xs font-semibold text-[#6302D1] hover:underline">
+              <Link
+                to="/products"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#6302D1] hover:underline"
+              >
                 Products <ArrowRight className="size-3.5" />
               </Link>
             </div>
@@ -358,7 +393,10 @@ function Dashboard() {
                 <BarChart3 className="size-4 text-[#6302D1]" />
                 <h2 className="text-sm font-semibold text-purple-950">30-Day Business Insights</h2>
               </div>
-              <Link to="/business" className="inline-flex items-center gap-1 text-xs font-semibold text-[#6302D1] hover:underline">
+              <Link
+                to="/business"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#6302D1] hover:underline"
+              >
                 Full analytics <ArrowRight className="size-3.5" />
               </Link>
             </div>
@@ -366,7 +404,10 @@ function Dashboard() {
             {bizAnalyticsQ.isLoading && !bizAnalyticsQ.data ? (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {Array.from({ length: 4 }, (_, i) => (
-                  <div key={i} className="rounded-xl bg-white border border-purple-100 p-3.5 space-y-2">
+                  <div
+                    key={i}
+                    className="rounded-xl bg-white border border-purple-100 p-3.5 space-y-2"
+                  >
                     <Skeleton className="h-3 w-20" />
                     <Skeleton className="h-6 w-24" />
                   </div>
@@ -377,25 +418,33 @@ function Dashboard() {
                 <div className="md:col-span-7 grid grid-cols-2 gap-3">
                   <div className="rounded-xl bg-white border border-purple-100 p-3.5">
                     <p className="text-xs text-muted-foreground">30d Revenue</p>
-                    <p className="mt-1 text-xl font-bold tabular">{m(bizAnalyticsQ.data.currentRevenue)}</p>
+                    <p className="mt-1 text-xl font-bold tabular">
+                      {m(bizAnalyticsQ.data.currentRevenue)}
+                    </p>
                     <p className="text-[11px] text-muted-foreground tabular">
                       Prev 30d: {m(bizAnalyticsQ.data.previousRevenue)}
                     </p>
                   </div>
                   <div className="rounded-xl bg-white border border-purple-100 p-3.5">
                     <p className="text-xs text-muted-foreground">Est. Profit</p>
-                    <p className="mt-1 text-xl font-bold text-[#6302D1] tabular">{m(bizAnalyticsQ.data.estimatedProfit)}</p>
+                    <p className="mt-1 text-xl font-bold text-[#6302D1] tabular">
+                      {m(bizAnalyticsQ.data.estimatedProfit)}
+                    </p>
                     <p className="text-[11px] text-muted-foreground tabular">
                       Margin {bizAnalyticsQ.data.estimatedMarginPct}%
                     </p>
                   </div>
                   <div className="rounded-xl bg-white border border-purple-100 p-3.5">
                     <p className="text-xs text-muted-foreground">Avg Ticket</p>
-                    <p className="mt-1 text-xl font-bold tabular">{m(bizAnalyticsQ.data.avgTransactionValue)}</p>
+                    <p className="mt-1 text-xl font-bold tabular">
+                      {m(bizAnalyticsQ.data.avgTransactionValue)}
+                    </p>
                   </div>
                   <div className="rounded-xl bg-white border border-purple-100 p-3.5">
                     <p className="text-xs text-muted-foreground">Stock Value</p>
-                    <p className="mt-1 text-xl font-bold tabular">{m(bizAnalyticsQ.data.inventoryInsights.totalStockValue)}</p>
+                    <p className="mt-1 text-xl font-bold tabular">
+                      {m(bizAnalyticsQ.data.inventoryInsights.totalStockValue)}
+                    </p>
                   </div>
                 </div>
                 <div className="md:col-span-5 rounded-xl bg-white border border-purple-100 p-3.5">

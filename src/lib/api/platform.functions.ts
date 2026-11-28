@@ -74,7 +74,9 @@ export const activateInitialSubscriptionFn = createServerFn({ method: "POST" })
           p_shop_id: data.shopId === shopId ? shopId : shopId,
         }),
       );
-      return stripNulls(res as { status: SubscriptionStatus; planSlug: string; trialEndsAt?: string });
+      return stripNulls(
+        res as { status: SubscriptionStatus; planSlug: string; trialEndsAt?: string },
+      );
     }),
   );
 
@@ -90,7 +92,13 @@ export const adminListRegistrationsFn = createServerFn({ method: "POST" }).handl
 );
 
 export const adminReviewUserFn = createServerFn({ method: "POST" })
-  .validator((d: { userId: string; decision: "approve" | "reject" | "suspend" | "reactivate"; reason?: string | undefined }) => d)
+  .validator(
+    (d: {
+      userId: string;
+      decision: "approve" | "reject" | "suspend" | "reactivate";
+      reason?: string | undefined;
+    }) => d,
+  )
   .handler(({ data }) =>
     run(async () => {
       const input = parseInput(adminReviewUserSchema, data);
@@ -166,7 +174,14 @@ export const adminListSubscriptionsFn = createServerFn({ method: "POST" }).handl
 );
 
 export const adminUpdateSubscriptionFn = createServerFn({ method: "POST" })
-  .validator((d: { shopId: string; planId: string; status: SubscriptionStatus; reason?: string | undefined }) => d)
+  .validator(
+    (d: {
+      shopId: string;
+      planId: string;
+      status: SubscriptionStatus;
+      reason?: string | undefined;
+    }) => d,
+  )
   .handler(({ data }) =>
     run(async () => {
       const input = parseInput(adminUpdateSubscriptionSchema, data);
@@ -200,8 +215,13 @@ export const requestPlanTransitionFn = createServerFn({ method: "POST" })
     run(async () => {
       const input = parseInput(planTransitionSchema, data);
       const { supabase } = await requireUser();
-      const accountCtx = check(await supabase.rpc("get_my_account_context")) as AccountContext | null;
-      if (!accountCtx?.profile || (!accountCtx.profile.isSuperAdmin && accountCtx.profile.approvalStatus !== "approved")) {
+      const accountCtx = check(
+        await supabase.rpc("get_my_account_context"),
+      ) as AccountContext | null;
+      if (
+        !accountCtx?.profile ||
+        (!accountCtx.profile.isSuperAdmin && accountCtx.profile.approvalStatus !== "approved")
+      ) {
         throw new AppError("FORBIDDEN");
       }
       if (!accountCtx.membership || accountCtx.membership.shop.id !== input.shopId) {
@@ -213,7 +233,9 @@ export const requestPlanTransitionFn = createServerFn({ method: "POST" })
           p_target_plan_slug: input.targetPlanSlug,
         }),
       );
-      return stripNulls(res as { planSlug: string; status: SubscriptionStatus; trialEndsAt?: string });
+      return stripNulls(
+        res as { planSlug: string; status: SubscriptionStatus; trialEndsAt?: string },
+      );
     }),
   );
 
@@ -221,7 +243,14 @@ export const migrateLocalDataToCloudFn = createServerFn({ method: "POST" })
   .validator(
     (d: {
       shopId: string;
-      products: { name: string; price: number; unit?: string; barcode?: string; trackStock?: boolean; stock?: number }[];
+      products: {
+        name: string;
+        price: number;
+        unit?: string;
+        barcode?: string;
+        trackStock?: boolean;
+        stock?: number;
+      }[];
       customers: { name: string; phone?: string; notes?: string }[];
     }) => d,
   )

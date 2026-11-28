@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Check, Eye, EyeOff, Loader2, Lock, Mail, MailCheck } from "lucide-react";
 import { toast } from "sonner";
@@ -35,7 +35,9 @@ function SignIn() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const search = Route.useSearch();
-  const [view, setView] = useState<"signin" | "forgot" | "sent">(search.reset ? "forgot" : "signin");
+  const [view, setView] = useState<"signin" | "forgot" | "sent">(
+    search.reset ? "forgot" : "signin",
+  );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -44,38 +46,45 @@ function SignIn() {
   const [busy, setBusy] = useState(false);
   const [unconfirmed, setUnconfirmed] = useState(false);
 
-  const routeByContext = (c: Awaited<ReturnType<typeof platformService.accountContext>>) => {
-    if (!c) return;
-    if (c.profile.isSuperAdmin && !c.membership) {
-      navigate({ to: "/admin" });
-      return;
-    }
-    const ap = c.profile.approvalStatus;
-    if (ap === "pending" && !c.profile.isSuperAdmin) {
-      navigate({ to: "/pending" });
-    } else if (ap === "rejected" || ap === "suspended") {
-      navigate({ to: "/account-status" });
-    } else if (!c.membership) {
-      navigate({ to: "/setup" });
-    } else if (c.subscription && ["expired", "suspended", "cancelled"].includes(c.subscription.status)) {
-      navigate({ to: "/account-status" });
-    } else {
-      resetLaunchIntro();
-      navigate({ to: "/sell" });
-    }
-  };
+  const routeByContext = useCallback(
+    (c: Awaited<ReturnType<typeof platformService.accountContext>>) => {
+      if (!c) return;
+      if (c.profile.isSuperAdmin && !c.membership) {
+        navigate({ to: "/admin" });
+        return;
+      }
+      const ap = c.profile.approvalStatus;
+      if (ap === "pending" && !c.profile.isSuperAdmin) {
+        navigate({ to: "/pending" });
+      } else if (ap === "rejected" || ap === "suspended") {
+        navigate({ to: "/account-status" });
+      } else if (!c.membership) {
+        navigate({ to: "/setup" });
+      } else if (
+        c.subscription &&
+        ["expired", "suspended", "cancelled"].includes(c.subscription.status)
+      ) {
+        navigate({ to: "/account-status" });
+      } else {
+        resetLaunchIntro();
+        navigate({ to: "/sell" });
+      }
+    },
+    [navigate],
+  );
 
   useEffect(() => {
     if (status !== "signedOut" && status !== "loading" && ctx) {
       routeByContext(ctx);
     }
-  }, [status, ctx]);
+  }, [status, ctx, routeByContext]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const er: typeof errors = {};
     if (!emailOk(email)) er.email = "Enter a valid email address";
-    if (view === "signin" && password.length < 6) er.password = "Password must be at least 6 characters";
+    if (view === "signin" && password.length < 6)
+      er.password = "Password must be at least 6 characters";
     setErrors(er);
     if (Object.keys(er).length) return;
     setBusy(true);
@@ -96,7 +105,8 @@ function SignIn() {
         setUnconfirmed(true);
         setErrors({ email: errorMessage(err) });
       } else if (code === "AUTH_INVALID_CREDENTIALS") setErrors({ password: errorMessage(err) });
-      else if (code === "VALIDATION" && fieldOf(err) === "email") setErrors({ email: errorMessage(err) });
+      else if (code === "VALIDATION" && fieldOf(err) === "email")
+        setErrors({ email: errorMessage(err) });
       else toast.error(errorMessage(err));
     } finally {
       setBusy(false);
@@ -141,7 +151,11 @@ function SignIn() {
   return (
     <AuthLayout
       title={forgot ? "Reset Password" : "Sign In"}
-      subtitle={forgot ? "Enter your email and we'll send you a reset link." : "Sign in to continue to your shop."}
+      subtitle={
+        forgot
+          ? "Enter your email and we'll send you a reset link."
+          : "Sign in to continue to your shop."
+      }
       panelTitle="Welcome Back!"
       panelSubtitle="Sign in to manage your counter, inventory, and daily sales in seconds."
       panelActionLabel="Create Account"
@@ -159,7 +173,10 @@ function SignIn() {
         ) : (
           <p className="text-slate-500">
             Don't have an account?{" "}
-            <Link to="/signup" className="font-semibold text-[#6302D1] hover:text-[#5102ad] hover:underline">
+            <Link
+              to="/signup"
+              className="font-semibold text-[#6302D1] hover:text-[#5102ad] hover:underline"
+            >
               Sign Up
             </Link>
           </p>
@@ -255,7 +272,13 @@ function SignIn() {
           disabled={busy}
           className="w-full mt-2 h-12 rounded-xl bg-[#6302D1] hover:bg-[#5102ad] text-white font-semibold text-sm shadow-[0_6px_18px_rgba(99,2,209,0.28)] active:scale-[0.98] transition-all cursor-pointer"
         >
-          {busy ? <Loader2 className="animate-spin size-4" /> : forgot ? "Send Reset Link" : "Sign In"}
+          {busy ? (
+            <Loader2 className="animate-spin size-4" />
+          ) : forgot ? (
+            "Send Reset Link"
+          ) : (
+            "Sign In"
+          )}
         </Button>
       </form>
     </AuthLayout>

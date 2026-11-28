@@ -71,7 +71,8 @@ function SignUp() {
       const code = errorCode(err);
       const field = fieldOf(err);
       if (code === "AUTH_USER_EXISTS" || field === "email") setErrors({ email: errorMessage(err) });
-      else if (code === "AUTH_WEAK_PASSWORD" || field === "password") setErrors({ password: errorMessage(err) });
+      else if (code === "AUTH_WEAK_PASSWORD" || field === "password")
+        setErrors({ password: errorMessage(err) });
       else if (field === "name") setErrors({ name: errorMessage(err) });
       else toast.error(errorMessage(err));
     } finally {
@@ -92,7 +93,11 @@ function SignUp() {
         <div className="mb-6 grid size-14 place-items-center rounded-2xl bg-purple-100 text-[#6302D1] animate-pop">
           <MailCheck className="size-7" />
         </div>
-        <Button size="xl" className="w-full h-12 rounded-xl bg-[#6302D1] hover:bg-[#5102ad] text-white" asChild>
+        <Button
+          size="xl"
+          className="w-full h-12 rounded-xl bg-[#6302D1] hover:bg-[#5102ad] text-white"
+          asChild
+        >
           <Link to="/signin">Back to sign in</Link>
         </Button>
       </AuthLayout>
@@ -110,7 +115,10 @@ function SignUp() {
       footer={
         <p className="text-slate-500">
           Already have an account?{" "}
-          <Link to="/signin" className="font-semibold text-[#6302D1] hover:text-[#5102ad] hover:underline">
+          <Link
+            to="/signin"
+            className="font-semibold text-[#6302D1] hover:text-[#5102ad] hover:underline"
+          >
             Sign In
           </Link>
         </p>

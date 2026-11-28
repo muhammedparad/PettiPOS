@@ -82,11 +82,13 @@ export const defaultMessages: Record<ErrorCode, string> = {
   CONFIG_MISSING: "PettiPOS is not connected to its database yet.",
   NETWORK: "You're offline or the connection dropped. Please try again.",
   SERVER_ERROR: "Something went wrong. Please try again.",
-  FREE_LOCAL_ONLY: "Free plan stores operational data locally on your device. Upgrade to Pro for cloud storage.",
+  FREE_LOCAL_ONLY:
+    "Free plan stores operational data locally on your device. Upgrade to Pro for cloud storage.",
   PLAN_LIMIT_PRODUCTS: "Free plan allows up to 10 products. Upgrade to Pro to add more products.",
   PLAN_LIMIT_SALES: "Monthly sales limit reached for your plan. Upgrade to continue selling.",
   PLAN_REQUIRED_PRO: "Upgrade to Pro (₹499/month) to unlock this feature.",
-  PLAN_REQUIRED_BUSINESS: "Upgrade to Business (₹799/month) to unlock loyalty, offers, and analytics.",
+  PLAN_REQUIRED_BUSINESS:
+    "Upgrade to Business (₹799/month) to unlock loyalty, offers, and analytics.",
   SUBSCRIPTION_BLOCKED: "Your subscription is currently inactive or suspended.",
   SUBSCRIPTION_EXPIRED: "Your trial or plan period has ended.",
 };
