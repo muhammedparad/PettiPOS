@@ -459,74 +459,33 @@ function Index() {
           )}
         </header>
 
-        {/* 2. HERO (Giant Stacked Headline + Dual Pills + Floating Parallax Props) */}
-        <section className="relative z-10 flex min-h-[calc(100vh-88px)] flex-col items-center justify-center px-4 pt-6 pb-16 text-center">
-          {/* Left Floating 3D-style POS Scanner Card */}
-          <div
-            className="pointer-events-none hidden lg:block absolute left-8 xl:left-16 top-[22%] z-20 animate-float"
-            style={{
-              transform: `translate3d(${(pointer.x - 50) * 0.25}px, ${(pointer.y - 50) * 0.25}px, 0) rotate(-6deg)`,
-            }}
-          >
-            <div className="w-56 rounded-3xl border border-white/25 bg-[#16022e]/80 p-4 text-left backdrop-blur-xl shadow-2xl">
-              <div className="flex items-center justify-between text-xs text-[#d8b4fe] font-semibold">
-                <span className="flex items-center gap-1.5">
-                  <ScanLine className="size-4" /> LIVE SCAN
-                </span>
-                <span>EAN-13</span>
-              </div>
-              <p className="mt-2.5 text-sm font-bold text-white">Filter Coffee 250g</p>
-              <p className="text-xs text-purple-200/75 mt-0.5">Added to cart · ₹180.00</p>
-            </div>
-          </div>
-
-          {/* Right Floating 3D-style Receipt / Loyalty Card */}
-          <div
-            className="pointer-events-none hidden lg:block absolute right-8 xl:right-16 bottom-[20%] z-20 animate-float"
-            style={{
-              animationDelay: "1.4s",
-              transform: `translate3d(${(pointer.x - 50) * -0.25}px, ${(pointer.y - 50) * -0.22}px, 0) rotate(6deg)`,
-            }}
-          >
-            <div className="w-56 rounded-3xl border border-white/25 bg-white/95 p-4 text-left text-[#16022e] shadow-2xl">
-              <div className="flex items-center justify-between text-xs font-bold text-[#6302D1]">
-                <span className="flex items-center gap-1.5">
-                  <Sparkles className="size-4" /> LOYALTY
-                </span>
-                <span>+45 PTS</span>
-              </div>
-              <p className="mt-2 text-sm font-extrabold">Sale #1042 Paid</p>
-              <p className="text-xs text-slate-500 mt-0.5">Change returned: ₹320.00</p>
-            </div>
-          </div>
-
-          {/* Giant Stacked Display Headline */}
-          <div className="relative z-30 mx-auto max-w-6xl animate-rise">
-            <h1 className="font-black uppercase leading-[0.84] tracking-[-0.04em] select-none">
-              <span className="block text-[clamp(56px,13vw,164px)]">
-                <span className="text-[#16022e]">MAKE </span>
-                <span className="text-[#d8b4fe]">YOUR</span>
+        {/* 2. HERO (Minimal Giant Stacked Headline + Dual Pills) */}
+        <section className="relative z-10 flex min-h-[calc(100vh-110px)] flex-col items-center justify-center px-4 pt-6 pb-16 text-center">
+          <div className="relative z-30 mx-auto max-w-5xl animate-rise">
+            <h1 className="font-black uppercase leading-[0.86] tracking-[-0.04em] select-none">
+              <span className="block text-[clamp(52px,11.5vw,136px)]">
+                <span className="text-[#16022e]">SELL </span>
+                <span className="text-[#d8b4fe]">IN</span>
               </span>
-              <span className="block text-[clamp(56px,13vw,164px)] text-white drop-shadow-[0_6px_28px_rgba(22,2,46,0.35)]">
-                SHOP ALIVE
+              <span className="block text-[clamp(52px,11.5vw,136px)] text-white drop-shadow-[0_6px_28px_rgba(22,2,46,0.3)]">
+                SECONDS.
               </span>
             </h1>
 
-            <p className="mx-auto mt-7 max-w-xl text-lg sm:text-xl leading-7 text-white/95 font-medium">
-              Built for modern retail shops to run billing, barcode scanning, inventory, and loyalty
-              without counter chaos.
+            <p className="mx-auto mt-6 max-w-lg text-base sm:text-xl leading-7 text-white/90 font-medium">
+              Fast billing, barcode scanning, and loyalty for modern retail shops.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
               <Link
                 to="/signup"
-                className="rounded-full bg-[#16022e] px-8 py-3.5 text-base sm:text-lg font-bold text-white shadow-xl transition-all hover:scale-105 active:scale-95"
+                className="rounded-full bg-[#16022e] px-8 py-3.5 text-base font-bold text-white shadow-xl transition-all hover:scale-105 active:scale-95"
               >
-                Start Free Trial
+                Start Free
               </Link>
               <a
                 href="#pricing"
-                className="rounded-full border border-white/30 bg-white px-8 py-3.5 text-base sm:text-lg font-bold text-[#16022e] shadow-xl transition-all hover:scale-105 active:scale-95"
+                className="rounded-full border border-white/30 bg-white px-8 py-3.5 text-base font-bold text-[#16022e] shadow-xl transition-all hover:scale-105 active:scale-95"
               >
                 View Pricing
               </a>
