@@ -690,7 +690,7 @@ begin
     jsonb_build_object('deletedUserId', p_user_id, 'email', coalesce(v_email, ''))
   );
 
-  -- Clean up any shop operational tables first so restrict FKs on products/customers cannot block cascade
+  -- Clean up shop operational tables in dependency order so ON DELETE RESTRICT FKs cannot block cascade
   delete from public.stock_movements
   where shop_id in (select id from public.shops where owner_id = p_user_id);
 
@@ -701,6 +701,9 @@ begin
   where shop_id in (select id from public.shops where owner_id = p_user_id);
 
   delete from public.refunds
+  where shop_id in (select id from public.shops where owner_id = p_user_id);
+
+  delete from public.sales
   where shop_id in (select id from public.shops where owner_id = p_user_id);
 
   delete from public.shops where owner_id = p_user_id;
