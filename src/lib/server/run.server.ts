@@ -181,10 +181,14 @@ export async function requireShop(): Promise<ShopCtx> {
   return { ...ctx, shopId: membership.shop.id, role: membership.role, membership };
 }
 
-/** Canonical origin for links in emails/receipts: VITE_SITE_URL if set, else the request origin. */
+/** Canonical origin for links in emails/receipts: explicit env var, Vercel production URL, else request origin. */
 export function siteOrigin(): string {
-  const configured = import.meta.env.VITE_SITE_URL;
+  const configured =
+    import.meta.env.VITE_SITE_URL || process.env["VITE_SITE_URL"] || process.env["SITE_URL"];
   if (configured) return configured.replace(/\/+$/, "");
+  if (process.env["VERCEL_ENV"] === "production" && process.env["VERCEL_PROJECT_PRODUCTION_URL"]) {
+    return `https://${process.env["VERCEL_PROJECT_PRODUCTION_URL"].replace(/\/+$/, "")}`;
+  }
   return getRequestUrl({ xForwardedHost: true, xForwardedProto: true }).origin;
 }
 

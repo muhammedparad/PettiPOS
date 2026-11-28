@@ -286,17 +286,24 @@ function SuperAdminPortal() {
                         </span>
                       </td>
                       <td className="px-4 py-3">
-                        <span
-                          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                            r.approvalStatus === "approved"
-                              ? "bg-purple-100 text-purple-800"
-                              : r.approvalStatus === "pending"
-                                ? "bg-amber-100 text-amber-800"
-                                : "bg-rose-100 text-rose-800"
-                          }`}
-                        >
-                          {r.approvalStatus}
-                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span
+                            className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                              r.approvalStatus === "approved"
+                                ? "bg-purple-100 text-purple-800"
+                                : r.approvalStatus === "pending"
+                                  ? "bg-amber-100 text-amber-800"
+                                  : "bg-rose-100 text-rose-800"
+                            }`}
+                          >
+                            {r.approvalStatus}
+                          </span>
+                          {r.emailConfirmed === false && (
+                            <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                              Email unverified
+                            </span>
+                          )}
+                        </div>
                       </td>
                       <td className="px-4 py-3 text-right space-x-2">
                         {r.approvalStatus !== "approved" && (

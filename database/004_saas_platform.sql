@@ -550,7 +550,7 @@ create or replace function public.admin_list_registrations()
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, auth
 as $$
 begin
   if not public.is_super_admin() then
@@ -560,23 +560,30 @@ begin
   return coalesce((
     select jsonb_agg(
       jsonb_build_object(
-        'userId', ap.user_id,
-        'email', ap.email,
-        'fullName', ap.full_name,
-        'phone', ap.phone,
-        'approvalStatus', ap.approval_status,
+        'userId', u.id,
+        'email', coalesce(nullif(ap.email, ''), u.email, ''),
+        'fullName', coalesce(
+          nullif(ap.full_name, ''),
+          nullif(u.raw_user_meta_data->>'full_name', ''),
+          split_part(coalesce(u.email, ''), '@', 1)
+        ),
+        'phone', coalesce(nullif(ap.phone, ''), nullif(u.raw_user_meta_data->>'phone', ''), ''),
+        'approvalStatus', coalesce(ap.approval_status, 'pending'),
+        'emailConfirmed', (u.email_confirmed_at is not null),
         'rejectionReason', ap.rejection_reason,
-        'isSuperAdmin', ap.is_super_admin,
-        'selectedPlanId', ap.selected_plan_id,
-        'selectedPlanName', p.name,
+        'isSuperAdmin', coalesce(ap.is_super_admin, false),
+        'selectedPlanId', coalesce(ap.selected_plan_id, mp.id),
+        'selectedPlanName', coalesce(p.name, mp.name),
         'reviewedAt', ap.reviewed_at,
-        'createdAt', ap.created_at
+        'createdAt', coalesce(ap.created_at, u.created_at, now())
       ) order by
-        case ap.approval_status when 'pending' then 0 when 'approved' then 1 when 'suspended' then 2 else 3 end,
-        ap.created_at desc
+        case coalesce(ap.approval_status, 'pending') when 'pending' then 0 when 'approved' then 1 when 'suspended' then 2 else 3 end,
+        coalesce(ap.created_at, u.created_at, now()) desc
     )
-    from public.account_profiles ap
+    from auth.users u
+    left join public.account_profiles ap on ap.user_id = u.id
     left join public.plans p on p.id = ap.selected_plan_id
+    left join public.plans mp on mp.slug = nullif(btrim(u.raw_user_meta_data->>'selected_plan'), '') and mp.is_active = true
   ), '[]'::jsonb);
 end;
 $$;
@@ -589,11 +596,16 @@ create or replace function public.admin_review_user(
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, auth
 as $$
 declare
   v_actor uuid := (select auth.uid());
   v_new_status text;
+  v_email text;
+  v_name text;
+  v_phone text;
+  v_meta_plan text;
+  v_plan_id uuid;
 begin
   if not public.is_super_admin() then
     raise exception 'FORBIDDEN: Super Admin access required';
@@ -611,13 +623,43 @@ begin
     raise exception 'VALIDATION: Invalid decision';
   end if;
 
-  update public.account_profiles
-  set approval_status = v_new_status,
-      reviewed_by = v_actor,
-      reviewed_at = now(),
-      rejection_reason = case when v_new_status in ('rejected', 'suspended') then nullif(btrim(p_reason), '') else null end,
-      updated_at = now()
-  where user_id = p_user_id;
+  select
+    email,
+    coalesce(raw_user_meta_data->>'full_name', ''),
+    coalesce(raw_user_meta_data->>'phone', ''),
+    coalesce(raw_user_meta_data->>'selected_plan', '')
+  into v_email, v_name, v_phone, v_meta_plan
+  from auth.users where id = p_user_id;
+
+  if not found then
+    raise exception 'NOT_FOUND: User does not exist';
+  end if;
+
+  if nullif(btrim(v_meta_plan), '') is not null then
+    select id into v_plan_id from public.plans where slug = btrim(v_meta_plan) and is_active = true limit 1;
+  end if;
+
+  insert into public.account_profiles (
+    user_id, email, full_name, phone, selected_plan_id,
+    approval_status, reviewed_by, reviewed_at, rejection_reason
+  )
+  values (
+    p_user_id,
+    coalesce(v_email, ''),
+    coalesce(nullif(v_name, ''), split_part(coalesce(v_email, ''), '@', 1)),
+    coalesce(nullif(btrim(v_phone), ''), ''),
+    v_plan_id,
+    v_new_status,
+    v_actor,
+    now(),
+    case when v_new_status in ('rejected', 'suspended') then nullif(btrim(p_reason), '') else null end
+  )
+  on conflict (user_id) do update set
+    approval_status = v_new_status,
+    reviewed_by = v_actor,
+    reviewed_at = now(),
+    rejection_reason = case when v_new_status in ('rejected', 'suspended') then nullif(btrim(p_reason), '') else null end,
+    updated_at = now();
 
   insert into public.platform_audit_logs (actor_id, target_user_id, action, metadata)
   values (v_actor, p_user_id, 'user_' || p_decision, jsonb_build_object('status', v_new_status, 'reason', p_reason));

@@ -11,7 +11,12 @@ begin
   if not exists (select from pg_roles where rolname = 'service_role') then create role service_role nologin noinherit bypassrls; end if;
 end;
 $$;
-create table if not exists auth.users (id uuid primary key, email text);
+create table if not exists auth.users (
+  id uuid primary key,
+  email text,
+  email_confirmed_at timestamptz,
+  created_at timestamptz not null default now()
+);
 create or replace function auth.uid() returns uuid
 language sql stable
 as $$

@@ -295,6 +295,7 @@ export type AdminRegistration = {
   fullName: string;
   phone?: string | undefined;
   approvalStatus: ApprovalStatus;
+  emailConfirmed?: boolean | undefined;
   rejectionReason?: string | undefined;
   isSuperAdmin: boolean;
   selectedPlanId?: string | undefined;
