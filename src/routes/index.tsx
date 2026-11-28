@@ -24,7 +24,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AnimatedLogoMark, Logo } from "@/components/sello/Logo";
-import { markLaunchIntroPlayed } from "@/components/sello/LaunchIntro";
 import { useAccountContext, usePublicPlans, useSession } from "@/lib/hooks/queries";
 import type { Plan } from "@/lib/domain/types";
 
@@ -256,7 +255,6 @@ function Index() {
   const [activeFeatureId, setActiveFeatureId] = useState(FEATURE_ITEMS[0]!.id);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [activeReview, setActiveReview] = useState<Review | null>(null);
-  const [showSplash, setShowSplash] = useState(() => !isStandalonePwa());
   const [pointer, setPointer] = useState({ x: 50, y: 50 });
 
   useEffect(() => {
@@ -275,15 +273,6 @@ function Index() {
       void navigate({ to: "/dashboard", replace: true });
     }
   }, [isPwa, status, ctx, navigate]);
-
-  useEffect(() => {
-    if (isPwa) return;
-    const hideTimer = setTimeout(() => {
-      setShowSplash(false);
-      markLaunchIntroPlayed();
-    }, 2400);
-    return () => clearTimeout(hideTimer);
-  }, [isPwa]);
 
   const activeFeature = FEATURE_ITEMS.find((f) => f.id === activeFeatureId) ?? FEATURE_ITEMS[0]!;
 
@@ -315,33 +304,6 @@ function Index() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen overflow-x-clip bg-[#6302D1] text-slate-900 flex flex-col selection:bg-[#d8b4fe]/40 selection:text-[#16022e]">
-        {/* Splash Overlay */}
-        <AnimatePresence>
-          {showSplash && (
-            <motion.div
-              initial={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.45, ease: "easeOut" }}
-              className="fixed inset-0 z-[2000] flex flex-col items-center justify-center bg-[#16022e] text-white"
-            >
-              <motion.div
-                initial={{ scale: 0.92, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ type: "spring", stiffness: 220, damping: 22 }}
-                className="flex flex-col items-center gap-4"
-              >
-                <AnimatedLogoMark size={76} />
-                <div className="text-center">
-                  <p className="text-2xl font-extrabold tracking-tight text-white">PettiPOS</p>
-                  <p className="text-xs font-medium tracking-widest uppercase text-[#d8b4fe]/80 mt-1">
-                    Sell. Smile. Repeat.
-                  </p>
-                </div>
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
         {/* ===================================================================
             TOP CANVAS: HEADER + HERO (FLOATING UI) + MARQUEES
         =================================================================== */}
