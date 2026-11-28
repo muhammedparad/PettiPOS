@@ -2,7 +2,7 @@
   "name": "PettiPOS",
   "short_name": "PettiPOS",
   "description": "Your shop. Your sales. Simplified. Modern point of sale for small retail shops.",
-  "start_url": "/",
+  "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",

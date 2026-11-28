@@ -232,6 +232,14 @@ const revealUp = {
   transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] as const },
 };
 
+function isStandalonePwa(): boolean {
+  if (typeof window === "undefined") return false;
+  const nav = window.navigator as { standalone?: boolean };
+  return (
+    window.matchMedia?.("(display-mode: standalone)").matches === true || nav.standalone === true
+  );
+}
+
 function Index() {
   const { status } = useSession();
   const { data: ctx } = useAccountContext(status !== "signedOut" && status !== "loading");
@@ -243,20 +251,39 @@ function Index() {
   } = usePublicPlans();
   const navigate = useNavigate();
 
+  const [isPwa] = useState(() => isStandalonePwa());
   const [mobileMenu, setMobileMenu] = useState(false);
   const [activeFeatureId, setActiveFeatureId] = useState(FEATURE_ITEMS[0]!.id);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [activeReview, setActiveReview] = useState<Review | null>(null);
-  const [showSplash, setShowSplash] = useState(true);
+  const [showSplash, setShowSplash] = useState(() => !isStandalonePwa());
   const [pointer, setPointer] = useState({ x: 50, y: 50 });
 
   useEffect(() => {
+    if (!isPwa || status === "loading") return;
+    if (status === "signedOut") {
+      void navigate({ to: "/signin", replace: true });
+      return;
+    }
+    if (ctx?.profile.isSuperAdmin && !ctx.membership) {
+      void navigate({ to: "/admin", replace: true });
+    } else if (ctx?.profile.approvalStatus === "pending" && !ctx.profile.isSuperAdmin) {
+      void navigate({ to: "/pending", replace: true });
+    } else if (status === "needsShop" || (ctx && !ctx.membership)) {
+      void navigate({ to: "/setup", replace: true });
+    } else if (status === "ready") {
+      void navigate({ to: "/dashboard", replace: true });
+    }
+  }, [isPwa, status, ctx, navigate]);
+
+  useEffect(() => {
+    if (isPwa) return;
     const hideTimer = setTimeout(() => {
       setShowSplash(false);
       markLaunchIntroPlayed();
     }, 2400);
     return () => clearTimeout(hideTimer);
-  }, []);
+  }, [isPwa]);
 
   const activeFeature = FEATURE_ITEMS.find((f) => f.id === activeFeatureId) ?? FEATURE_ITEMS[0]!;
 
@@ -276,6 +303,14 @@ function Index() {
       void navigate({ to: "/sell" });
     }
   };
+
+  if (isPwa) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#16022e] text-white">
+        <AnimatedLogoMark size={64} />
+      </div>
+    );
+  }
 
   return (
     <MotionConfig reducedMotion="user">

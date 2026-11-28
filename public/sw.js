@@ -1,4 +1,4 @@
-const CACHE_NAME = "pettipos-shell-v1";
+const CACHE_NAME = "pettipos-shell-v2";
 const STATIC_ASSETS = ["/pettipos-logo.png", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
