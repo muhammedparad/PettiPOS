@@ -258,6 +258,14 @@ function Index() {
   const [pointer, setPointer] = useState({ x: 50, y: 50 });
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("code") || params.has("token_hash") || params.has("error_description")) {
+      window.location.replace(`/auth/callback${window.location.search}`);
+    }
+  }, []);
+
+  useEffect(() => {
     if (!isPwa || status === "loading") return;
     if (status === "signedOut") {
       void navigate({ to: "/signin", replace: true });
