@@ -759,7 +759,7 @@ begin
         'get_public_plans', 'register_account_intent', 'get_my_account_context',
         'activate_initial_shop_subscription', 'request_plan_transition', 'migrate_local_data_to_cloud',
         'admin_list_registrations', 'admin_review_user', 'admin_delete_user', 'admin_list_plans', 'admin_upsert_plan',
-        'admin_list_subscriptions', 'admin_update_subscription', 'admin_list_audit_logs',
+        'admin_list_subscriptions', 'admin_update_subscription', 'admin_set_user_plan', 'admin_list_audit_logs',
         'get_loyalty_settings', 'upsert_loyalty_settings', 'list_loyalty_customers',
         'get_customer_loyalty_detail', 'redeem_customer_points', 'list_promotional_offers',
         'upsert_promotional_offer', 'get_business_analytics'
@@ -801,6 +801,7 @@ grant execute on function public.admin_list_plans() to authenticated;
 grant execute on function public.admin_upsert_plan(uuid, text, text, text, numeric, text, text, integer, jsonb, jsonb, boolean, boolean, integer) to authenticated;
 grant execute on function public.admin_list_subscriptions() to authenticated;
 grant execute on function public.admin_update_subscription(uuid, uuid, text, text) to authenticated;
+grant execute on function public.admin_set_user_plan(uuid, uuid) to authenticated;
 grant execute on function public.admin_list_audit_logs(integer) to authenticated;
 
 -- Business Plan RPCs (require shop membership + has_business_plan() + approval)

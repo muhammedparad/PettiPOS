@@ -280,6 +280,8 @@ export const platformService = {
     status: "free" | "trial" | "pending" | "active" | "expired" | "cancelled" | "suspended";
     reason?: string | undefined;
   }) => unwrap(platform.adminUpdateSubscriptionFn({ data })),
+  adminSetUserPlan: (data: { userId: string; planId: string }) =>
+    unwrap(platform.adminSetUserPlanFn({ data })),
   adminListAuditLogs: (limit?: number) =>
     unwrap(platform.adminListAuditLogsFn({ data: limit ? { limit } : {} })),
 };

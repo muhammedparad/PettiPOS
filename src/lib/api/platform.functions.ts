@@ -224,6 +224,26 @@ export const adminUpdateSubscriptionFn = createServerFn({ method: "POST" })
     }),
   );
 
+export const adminSetUserPlanFn = createServerFn({ method: "POST" })
+  .validator((d: { userId: string; planId: string }) => d)
+  .handler(({ data }) =>
+    run(async () => {
+      const userId = typeof data.userId === "string" ? data.userId.trim() : "";
+      const planId = typeof data.planId === "string" ? data.planId.trim() : "";
+      if (!/^[0-9a-f-]{36}$/i.test(userId) || !/^[0-9a-f-]{36}$/i.test(planId)) {
+        throw new AppError("VALIDATION", "Invalid user or plan ID");
+      }
+      const { supabase } = await requireUser();
+      const res = check(
+        await supabase.rpc("admin_set_user_plan", {
+          p_user_id: userId,
+          p_plan_id: planId,
+        }),
+      );
+      return stripNulls(res as { userId: string; planId: string; planName: string });
+    }),
+  );
+
 export const adminListAuditLogsFn = createServerFn({ method: "POST" })
   .validator((d?: { limit?: number | undefined }) => d ?? {})
   .handler(({ data }) =>

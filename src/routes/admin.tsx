@@ -175,6 +175,18 @@ function SuperAdminPortal() {
       await platformService.adminUpdateSubscription({ shopId, planId, status: newStatus });
       toast.success("Subscription updated");
       subsQ.refetch();
+      regsQ.refetch();
+    } catch (e) {
+      toast.error(errorMessage(e));
+    }
+  };
+
+  const setUserPlan = async (userId: string, planId: string) => {
+    try {
+      const res = await platformService.adminSetUserPlan({ userId, planId });
+      toast.success(`Plan updated to ${res.planName}`);
+      regsQ.refetch();
+      subsQ.refetch();
     } catch (e) {
       toast.error(errorMessage(e));
     }
@@ -300,9 +312,23 @@ function SuperAdminPortal() {
                       </td>
                       <td className="px-4 py-3 text-slate-700 tabular-nums">{r.phone || "—"}</td>
                       <td className="px-4 py-3">
-                        <span className="inline-flex rounded-full bg-purple-50 border border-purple-200 px-2.5 py-0.5 text-xs font-semibold text-[#6302D1]">
-                          {r.selectedPlanName || "Starter Free"}
-                        </span>
+                        <select
+                          aria-label={`Plan for ${r.email}`}
+                          value={r.selectedPlanId ?? ""}
+                          onChange={(e) => {
+                            if (e.target.value) void setUserPlan(r.userId, e.target.value);
+                          }}
+                          className="rounded-lg border border-purple-200 bg-purple-50/70 px-2.5 py-1 text-xs font-semibold text-[#6302D1]"
+                        >
+                          {!r.selectedPlanId && <option value="">Starter Free</option>}
+                          {(plansQ.data ?? [])
+                            .filter((p) => p.isActive)
+                            .map((p) => (
+                              <option key={p.id} value={p.id}>
+                                {p.name}
+                              </option>
+                            ))}
+                        </select>
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex flex-wrap items-center gap-1.5">
@@ -585,7 +611,33 @@ function SuperAdminPortal() {
                         <p className="font-semibold text-slate-900">{s.shopName}</p>
                         <p className="text-xs text-slate-500">{s.ownerEmail}</p>
                       </td>
-                      <td className="px-4 py-3">{s.planName}</td>
+                      <td className="px-4 py-3">
+                        <select
+                          aria-label={`Plan for ${s.shopName}`}
+                          value={s.planId}
+                          onChange={(e) => {
+                            const nextPlan = (plansQ.data ?? []).find(
+                              (p) => p.id === e.target.value,
+                            );
+                            const nextStatus: SubscriptionStatus =
+                              nextPlan && nextPlan.priceAmount === 0
+                                ? "free"
+                                : s.status === "free" || s.status === "pending"
+                                  ? "active"
+                                  : s.status;
+                            void updateSubStatus(s.shopId, e.target.value, nextStatus);
+                          }}
+                          className="rounded-lg border border-purple-200 bg-purple-50/70 px-2.5 py-1.5 text-xs font-semibold text-[#6302D1]"
+                        >
+                          {(plansQ.data ?? [])
+                            .filter((p) => p.isActive)
+                            .map((p) => (
+                              <option key={p.id} value={p.id}>
+                                {p.name}
+                              </option>
+                            ))}
+                        </select>
+                      </td>
                       <td className="px-4 py-3 font-medium">{s.status}</td>
                       <td className="px-4 py-3 text-right">
                         <select

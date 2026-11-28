@@ -875,6 +875,71 @@ begin
 end;
 $$;
 
+create or replace function public.admin_set_user_plan(
+  p_user_id uuid,
+  p_plan_id uuid
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  v_actor uuid := (select auth.uid());
+  v_plan public.plans%rowtype;
+  v_email text;
+  v_name text;
+  v_phone text;
+  v_shop_id uuid;
+  v_new_sub_status text;
+begin
+  if not public.is_super_admin() then
+    raise exception 'FORBIDDEN: Super Admin access required';
+  end if;
+
+  select * into v_plan from public.plans where id = p_plan_id;
+  if not found then
+    raise exception 'NOT_FOUND: Plan not found';
+  end if;
+
+  select email, coalesce(raw_user_meta_data->>'full_name', ''), coalesce(raw_user_meta_data->>'phone', '')
+  into v_email, v_name, v_phone
+  from auth.users where id = p_user_id;
+  if not found then
+    raise exception 'NOT_FOUND: User does not exist';
+  end if;
+
+  insert into public.account_profiles (user_id, email, full_name, phone, selected_plan_id, approval_status)
+  values (
+    p_user_id,
+    coalesce(v_email, ''),
+    coalesce(nullif(v_name, ''), split_part(coalesce(v_email, ''), '@', 1)),
+    coalesce(nullif(btrim(v_phone), ''), ''),
+    p_plan_id,
+    'pending'
+  )
+  on conflict (user_id) do update set
+    selected_plan_id = p_plan_id,
+    updated_at = now();
+
+  select id into v_shop_id from public.shops where owner_id = p_user_id limit 1;
+  if v_shop_id is not null then
+    v_new_sub_status := case when v_plan.billing_cycle = 'free' or v_plan.price_amount = 0 then 'free' else 'active' end;
+    insert into public.shop_subscriptions (shop_id, plan_id, status)
+    values (v_shop_id, p_plan_id, v_new_sub_status)
+    on conflict (shop_id) do update set
+      plan_id = p_plan_id,
+      status = v_new_sub_status,
+      updated_at = now();
+  end if;
+
+  insert into public.platform_audit_logs (actor_id, target_user_id, target_shop_id, action, metadata)
+  values (v_actor, p_user_id, v_shop_id, 'user_plan_update', jsonb_build_object('planId', p_plan_id, 'planSlug', v_plan.slug));
+
+  return jsonb_build_object('userId', p_user_id, 'planId', p_plan_id, 'planName', v_plan.name);
+end;
+$$;
+
 create or replace function public.admin_list_audit_logs(p_limit integer default 50)
 returns jsonb
 language plpgsql

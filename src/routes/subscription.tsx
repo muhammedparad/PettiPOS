@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
@@ -47,7 +47,7 @@ function formatPlanPrice(plan: Plan) {
 }
 
 function SubscriptionPage() {
-  const { shop } = useSession();
+  const { shop, isPendingPreview } = useSession();
   const { data: ctx } = useAccountContext(true);
   const entitlements = useEntitlements();
   const { data: plans = [], isLoading: plansLoading } = usePublicPlans();
@@ -55,7 +55,14 @@ function SubscriptionPage() {
   const qc = useQueryClient();
 
   const [confirmPlan, setConfirmPlan] = useState<Plan | null>(null);
+  const confirmRef = useRef<HTMLDivElement>(null);
   const [transitioning, setTransitioning] = useState(false);
+
+  useEffect(() => {
+    if (confirmPlan) {
+      confirmRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [confirmPlan]);
   const [migrating, setMigrating] = useState(false);
   const [clearingLocal, setClearingLocal] = useState(false);
   const [migrationResult, setMigrationResult] = useState<{
@@ -295,7 +302,10 @@ function SubscriptionPage() {
 
         {/* Confirmation Banner for Plan Switch */}
         {confirmPlan && (
-          <div className="rounded-3xl border-2 border-[#6302D1] bg-surface p-6 space-y-4 animate-rise">
+          <div
+            ref={confirmRef}
+            className="rounded-3xl border-2 border-[#6302D1] bg-surface p-6 space-y-4 animate-rise"
+          >
             <div className="flex items-start gap-3">
               <ShieldCheck className="size-5 text-[#6302D1] shrink-0 mt-0.5" />
               <div className="space-y-1">
@@ -375,18 +385,43 @@ function SubscriptionPage() {
                         ))}
                       </ul>
                     </div>
-                    <Button
-                      className="mt-6 w-full"
-                      variant={isCurrent ? "outline" : featured ? "secondary" : "default"}
-                      disabled={isCurrent}
-                      onClick={() => setConfirmPlan(plan)}
-                    >
-                      {isCurrent
-                        ? "Current Plan"
-                        : plan.priceAmount > (ctx?.subscription?.plan.priceAmount ?? 0)
-                          ? `Upgrade to ${plan.name}`
-                          : `Switch to ${plan.name}`}
-                    </Button>
+                    {isPendingPreview ? (
+                      <Button className="mt-6 w-full" variant="outline" disabled>
+                        Available after admin approval
+                      </Button>
+                    ) : confirmPlan?.id === plan.id ? (
+                      <div className="mt-6 flex gap-2">
+                        <Button
+                          className="flex-1"
+                          variant={featured ? "secondary" : "default"}
+                          disabled={transitioning}
+                          onClick={handlePlanTransition}
+                        >
+                          {transitioning && <Loader2 className="animate-spin" />}
+                          Confirm Switch
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          disabled={transitioning}
+                          onClick={() => setConfirmPlan(null)}
+                        >
+                          Cancel
+                        </Button>
+                      </div>
+                    ) : (
+                      <Button
+                        className="mt-6 w-full"
+                        variant={isCurrent ? "outline" : featured ? "secondary" : "default"}
+                        disabled={isCurrent}
+                        onClick={() => setConfirmPlan(plan)}
+                      >
+                        {isCurrent
+                          ? "Current Plan"
+                          : plan.priceAmount > (ctx?.subscription?.plan.priceAmount ?? 0)
+                            ? `Upgrade to ${plan.name}`
+                            : `Switch to ${plan.name}`}
+                      </Button>
+                    )}
                   </div>
                 );
               })}
