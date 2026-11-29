@@ -700,9 +700,6 @@ begin
   delete from public.payments
   where shop_id in (select id from public.shops where owner_id = p_user_id);
 
-  delete from public.refunds
-  where shop_id in (select id from public.shops where owner_id = p_user_id);
-
   delete from public.sales
   where shop_id in (select id from public.shops where owner_id = p_user_id);
 
