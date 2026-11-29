@@ -38,6 +38,7 @@ function SuperAdminPortal() {
   const [tab, setTab] = useState<"registrations" | "plans" | "subscriptions" | "audit">(
     "registrations",
   );
+  const [regSearch, setRegSearch] = useState("");
 
   useEffect(() => {
     if (status === "signedOut") navigate({ to: "/signin" });
@@ -291,125 +292,151 @@ function SuperAdminPortal() {
 
         {/* TAB 1: REGISTRATIONS */}
         {tab === "registrations" && (
-          <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
-                  <tr>
-                    <th className="px-4 py-3">User</th>
-                    <th className="px-4 py-3">Phone</th>
-                    <th className="px-4 py-3">Selected Plan</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {(regsQ.data ?? []).map((r) => (
-                    <tr key={r.userId} className="hover:bg-slate-50/70">
-                      <td className="px-4 py-3">
-                        <p className="font-semibold text-slate-900">{r.fullName}</p>
-                        <p className="text-xs text-slate-500">{r.email}</p>
-                      </td>
-                      <td className="px-4 py-3 text-slate-700 tabular-nums">{r.phone || "—"}</td>
-                      <td className="px-4 py-3">
-                        <select
-                          aria-label={`Plan for ${r.email}`}
-                          value={r.selectedPlanId ?? ""}
-                          onChange={(e) => {
-                            if (e.target.value) void setUserPlan(r.userId, e.target.value);
-                          }}
-                          className="rounded-lg border border-purple-200 bg-purple-50/70 px-2.5 py-1 text-xs font-semibold text-[#6302D1]"
-                        >
-                          {!r.selectedPlanId && <option value="">Starter Free</option>}
-                          {(plansQ.data ?? [])
-                            .filter((p) => p.isActive)
-                            .map((p) => (
-                              <option key={p.id} value={p.id}>
-                                {p.name}
-                              </option>
-                            ))}
-                        </select>
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span
-                            className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                              r.approvalStatus === "approved"
-                                ? "bg-purple-100 text-purple-800"
-                                : r.approvalStatus === "pending"
-                                  ? "bg-amber-100 text-amber-800"
-                                  : "bg-rose-100 text-rose-800"
-                            }`}
-                          >
-                            {r.approvalStatus}
-                          </span>
-                          {r.emailConfirmed === false && (
-                            <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
-                              Email unverified
-                            </span>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 text-right space-x-2">
-                        {r.approvalStatus !== "approved" && (
-                          <Button
-                            size="sm"
-                            className="bg-[#6302D1] hover:bg-[#5102ad] text-white"
-                            onClick={() =>
-                              reviewUser(
-                                r.userId,
-                                r.approvalStatus === "suspended" ? "reactivate" : "approve",
-                              )
-                            }
-                          >
-                            <CheckCircle2 className="size-3.5" />
-                            {r.approvalStatus === "suspended" ? "Reactivate" : "Approve"}
-                          </Button>
-                        )}
-                        {r.approvalStatus === "pending" && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="text-rose-700 border-rose-200 hover:bg-rose-50"
-                            onClick={() => reviewUser(r.userId, "reject")}
-                          >
-                            <XCircle className="size-3.5" />
-                            Reject
-                          </Button>
-                        )}
-                        {r.approvalStatus === "approved" && !r.isSuperAdmin && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="text-amber-700 border-amber-200 hover:bg-amber-50"
-                            onClick={() => reviewUser(r.userId, "suspend")}
-                          >
-                            Suspend
-                          </Button>
-                        )}
-                        {!r.isSuperAdmin && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="text-rose-700 border-rose-200 hover:bg-rose-50"
-                            onClick={() => deleteUser(r.userId, r.email)}
-                          >
-                            <Trash2 className="size-3.5" />
-                            Delete
-                          </Button>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                  {!regsQ.data?.length && (
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Input
+                value={regSearch}
+                onChange={(e) => setRegSearch(e.target.value)}
+                placeholder="Search by name, email, phone, or status…"
+                className="max-w-sm bg-white"
+              />
+              <span className="text-xs text-slate-500">
+                {(regsQ.data ?? []).length} registered user(s)
+              </span>
+            </div>
+            <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
                     <tr>
-                      <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
-                        No registrations found yet.
-                      </td>
+                      <th className="px-4 py-3">User</th>
+                      <th className="px-4 py-3">Phone</th>
+                      <th className="px-4 py-3">Selected Plan</th>
+                      <th className="px-4 py-3">Status</th>
+                      <th className="px-4 py-3 text-right">Actions</th>
                     </tr>
-                  )}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {(regsQ.data ?? [])
+                      .filter((r) => {
+                        const q = regSearch.trim().toLowerCase();
+                        if (!q) return true;
+                        return (
+                          r.fullName.toLowerCase().includes(q) ||
+                          r.email.toLowerCase().includes(q) ||
+                          (r.phone ?? "").toLowerCase().includes(q) ||
+                          r.approvalStatus.toLowerCase().includes(q)
+                        );
+                      })
+                      .map((r) => (
+                        <tr key={r.userId} className="hover:bg-slate-50/70">
+                          <td className="px-4 py-3">
+                            <p className="font-semibold text-slate-900">{r.fullName}</p>
+                            <p className="text-xs text-slate-500">{r.email}</p>
+                          </td>
+                          <td className="px-4 py-3 text-slate-700 tabular-nums">
+                            {r.phone || "—"}
+                          </td>
+                          <td className="px-4 py-3">
+                            <select
+                              aria-label={`Plan for ${r.email}`}
+                              value={r.selectedPlanId ?? ""}
+                              onChange={(e) => {
+                                if (e.target.value) void setUserPlan(r.userId, e.target.value);
+                              }}
+                              className="rounded-lg border border-purple-200 bg-purple-50/70 px-2.5 py-1 text-xs font-semibold text-[#6302D1]"
+                            >
+                              {!r.selectedPlanId && <option value="">Starter Free</option>}
+                              {(plansQ.data ?? [])
+                                .filter((p) => p.isActive)
+                                .map((p) => (
+                                  <option key={p.id} value={p.id}>
+                                    {p.name}
+                                  </option>
+                                ))}
+                            </select>
+                          </td>
+                          <td className="px-4 py-3">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span
+                                className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                                  r.approvalStatus === "approved"
+                                    ? "bg-purple-100 text-purple-800"
+                                    : r.approvalStatus === "pending"
+                                      ? "bg-amber-100 text-amber-800"
+                                      : "bg-rose-100 text-rose-800"
+                                }`}
+                              >
+                                {r.approvalStatus}
+                              </span>
+                              {r.emailConfirmed === false && (
+                                <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                                  Email unverified
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                          <td className="px-4 py-3 text-right space-x-2">
+                            {r.approvalStatus !== "approved" && (
+                              <Button
+                                size="sm"
+                                className="bg-[#6302D1] hover:bg-[#5102ad] text-white"
+                                onClick={() =>
+                                  reviewUser(
+                                    r.userId,
+                                    r.approvalStatus === "suspended" ? "reactivate" : "approve",
+                                  )
+                                }
+                              >
+                                <CheckCircle2 className="size-3.5" />
+                                {r.approvalStatus === "suspended" ? "Reactivate" : "Approve"}
+                              </Button>
+                            )}
+                            {r.approvalStatus === "pending" && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="text-rose-700 border-rose-200 hover:bg-rose-50"
+                                onClick={() => reviewUser(r.userId, "reject")}
+                              >
+                                <XCircle className="size-3.5" />
+                                Reject
+                              </Button>
+                            )}
+                            {r.approvalStatus === "approved" && !r.isSuperAdmin && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="text-amber-700 border-amber-200 hover:bg-amber-50"
+                                onClick={() => reviewUser(r.userId, "suspend")}
+                              >
+                                Suspend
+                              </Button>
+                            )}
+                            {!r.isSuperAdmin && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="text-rose-700 border-rose-200 hover:bg-rose-50"
+                                onClick={() => deleteUser(r.userId, r.email)}
+                              >
+                                <Trash2 className="size-3.5" />
+                                Delete
+                              </Button>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    {!regsQ.data?.length && (
+                      <tr>
+                        <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
+                          No registrations found yet.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         )}

@@ -18,6 +18,7 @@ import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as InstallRouteImport } from './routes/install'
 import { Route as MoreRouteImport } from './routes/more'
 import { Route as PendingRouteImport } from './routes/pending'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProductsRouteImport } from './routes/products'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SalesRouteImport } from './routes/sales'
@@ -26,6 +27,7 @@ import { Route as SetupRouteImport } from './routes/setup'
 import { Route as SigninRouteImport } from './routes/signin'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SubscriptionRouteImport } from './routes/subscription'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as RTokenRouteImport } from './routes/r.$token'
 
@@ -74,6 +76,11 @@ const PendingRoute = PendingRouteImport.update({
   path: '/pending',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProductsRoute = ProductsRouteImport.update({
   id: '/products',
   path: '/products',
@@ -114,6 +121,11 @@ const SubscriptionRoute = SubscriptionRouteImport.update({
   path: '/subscription',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
   id: '/auth/callback',
   path: '/auth/callback',
@@ -135,6 +147,7 @@ export interface FileRoutesByFullPath {
   '/install': typeof InstallRoute
   '/more': typeof MoreRoute
   '/pending': typeof PendingRoute
+  '/privacy': typeof PrivacyRoute
   '/products': typeof ProductsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sales': typeof SalesRoute
@@ -143,6 +156,7 @@ export interface FileRoutesByFullPath {
   '/signin': typeof SigninRoute
   '/signup': typeof SignupRoute
   '/subscription': typeof SubscriptionRoute
+  '/terms': typeof TermsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/r/$token': typeof RTokenRoute
 }
@@ -156,6 +170,7 @@ export interface FileRoutesByTo {
   '/install': typeof InstallRoute
   '/more': typeof MoreRoute
   '/pending': typeof PendingRoute
+  '/privacy': typeof PrivacyRoute
   '/products': typeof ProductsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sales': typeof SalesRoute
@@ -164,6 +179,7 @@ export interface FileRoutesByTo {
   '/signin': typeof SigninRoute
   '/signup': typeof SignupRoute
   '/subscription': typeof SubscriptionRoute
+  '/terms': typeof TermsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/r/$token': typeof RTokenRoute
 }
@@ -178,6 +194,7 @@ export interface FileRoutesById {
   '/install': typeof InstallRoute
   '/more': typeof MoreRoute
   '/pending': typeof PendingRoute
+  '/privacy': typeof PrivacyRoute
   '/products': typeof ProductsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sales': typeof SalesRoute
@@ -186,6 +203,7 @@ export interface FileRoutesById {
   '/signin': typeof SigninRoute
   '/signup': typeof SignupRoute
   '/subscription': typeof SubscriptionRoute
+  '/terms': typeof TermsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/r/$token': typeof RTokenRoute
 }
@@ -201,6 +219,7 @@ export interface FileRouteTypes {
     | '/install'
     | '/more'
     | '/pending'
+    | '/privacy'
     | '/products'
     | '/reset-password'
     | '/sales'
@@ -209,6 +228,7 @@ export interface FileRouteTypes {
     | '/signin'
     | '/signup'
     | '/subscription'
+    | '/terms'
     | '/auth/callback'
     | '/r/$token'
   fileRoutesByTo: FileRoutesByTo
@@ -222,6 +242,7 @@ export interface FileRouteTypes {
     | '/install'
     | '/more'
     | '/pending'
+    | '/privacy'
     | '/products'
     | '/reset-password'
     | '/sales'
@@ -230,6 +251,7 @@ export interface FileRouteTypes {
     | '/signin'
     | '/signup'
     | '/subscription'
+    | '/terms'
     | '/auth/callback'
     | '/r/$token'
   id:
@@ -243,6 +265,7 @@ export interface FileRouteTypes {
     | '/install'
     | '/more'
     | '/pending'
+    | '/privacy'
     | '/products'
     | '/reset-password'
     | '/sales'
@@ -251,6 +274,7 @@ export interface FileRouteTypes {
     | '/signin'
     | '/signup'
     | '/subscription'
+    | '/terms'
     | '/auth/callback'
     | '/r/$token'
   fileRoutesById: FileRoutesById
@@ -265,6 +289,7 @@ export interface RootRouteChildren {
   InstallRoute: typeof InstallRoute
   MoreRoute: typeof MoreRoute
   PendingRoute: typeof PendingRoute
+  PrivacyRoute: typeof PrivacyRoute
   ProductsRoute: typeof ProductsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SalesRoute: typeof SalesRoute
@@ -273,6 +298,7 @@ export interface RootRouteChildren {
   SigninRoute: typeof SigninRoute
   SignupRoute: typeof SignupRoute
   SubscriptionRoute: typeof SubscriptionRoute
+  TermsRoute: typeof TermsRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   RTokenRoute: typeof RTokenRoute
 }
@@ -342,6 +368,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PendingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/products': {
       id: '/products'
       path: '/products'
@@ -398,6 +431,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SubscriptionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth/callback': {
       id: '/auth/callback'
       path: '/auth/callback'
@@ -425,6 +465,7 @@ const rootRouteChildren: RootRouteChildren = {
   InstallRoute: InstallRoute,
   MoreRoute: MoreRoute,
   PendingRoute: PendingRoute,
+  PrivacyRoute: PrivacyRoute,
   ProductsRoute: ProductsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SalesRoute: SalesRoute,
@@ -433,6 +474,7 @@ const rootRouteChildren: RootRouteChildren = {
   SigninRoute: SigninRoute,
   SignupRoute: SignupRoute,
   SubscriptionRoute: SubscriptionRoute,
+  TermsRoute: TermsRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   RTokenRoute: RTokenRoute,
 }

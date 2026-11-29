@@ -15,3 +15,5 @@ Disallow: /account-status
 Disallow: /subscription
 Disallow: /reset-password
 Disallow: /r/
+
+Sitemap: https://pettipos.vercel.app/sitemap.xml

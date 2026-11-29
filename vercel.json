@@ -33,6 +33,14 @@
     {
       "source": "/auth/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "no-store, max-age=0" }]
+    },
+    {
+      "source": "/(admin|sell|dashboard|products|customers|sales|business|more|subscription|setup|pending|account-status)",
+      "headers": [{ "key": "Cache-Control", "value": "no-store, max-age=0" }]
+    },
+    {
+      "source": "/r/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "no-store, max-age=0" }]
     }
   ]
 }

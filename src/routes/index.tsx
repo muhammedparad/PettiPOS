@@ -1066,6 +1066,14 @@ function Index() {
 
           <div className="mx-auto max-w-[1440px] px-6 md:px-12 border-t border-white/10 py-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#7c839b]">
             <p>© {new Date().getFullYear()} PettiPOS. All rights reserved.</p>
+            <div className="flex items-center gap-4">
+              <Link to="/privacy" className="hover:text-white">
+                Privacy Policy
+              </Link>
+              <Link to="/terms" className="hover:text-white">
+                Terms of Service
+              </Link>
+            </div>
             <p>Isolated multi-tenant POS backed by PostgreSQL RLS</p>
           </div>
 

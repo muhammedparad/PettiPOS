@@ -71,7 +71,14 @@ export const shopService = {
 };
 
 export const settingsService = {
-  update: (patch: shop.ShopPatch) => unwrap(shop.updateShopFn({ data: patch })),
+  update: (patch: shop.ShopPatch) => {
+    if (runtimeScope.shopId?.startsWith("pending-preview-")) {
+      return Promise.reject(
+        new AppError("FORBIDDEN", "Shop settings save to the cloud once your account is approved."),
+      );
+    }
+    return unwrap(shop.updateShopFn({ data: patch }));
+  },
 };
 
 export const productService = {

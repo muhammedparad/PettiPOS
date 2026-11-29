@@ -30,6 +30,8 @@ describe("App routing", () => {
     ["/admin", "/admin"],
     ["/signin", "/signin"],
     ["/signup", "/signup"],
+    ["/privacy", "/privacy"],
+    ["/terms", "/terms"],
     ["/auth/callback", "/auth/callback"],
     ["/reset-password", "/reset-password"],
     ["/r/AbCdEfGhIjKlMnOpQrStUvWxYz012345", "/r/$token"],
