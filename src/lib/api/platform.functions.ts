@@ -131,12 +131,14 @@ export const adminDeleteUserFn = createServerFn({ method: "POST" })
         throw new AppError("VALIDATION", "Invalid user ID");
       }
       const { supabase } = await requireUser();
-      const res = check(
-        await supabase.rpc("admin_delete_user", {
-          p_user_id: userId,
-        }),
-      );
-      return stripNulls(res as { deletedUserId: string; email: string });
+      const raw = await supabase.rpc("admin_delete_user", {
+        p_user_id: userId,
+      });
+      if (raw.error) {
+        console.error("[pettipos] admin_delete_user failed:", raw.error);
+        throw new AppError("SERVER_ERROR", raw.error.message || "Could not delete user.");
+      }
+      return stripNulls(raw.data as { deletedUserId: string; email: string });
     }),
   );
 
@@ -212,15 +214,17 @@ export const adminUpdateSubscriptionFn = createServerFn({ method: "POST" })
     run(async () => {
       const input = parseInput(adminUpdateSubscriptionSchema, data);
       const { supabase } = await requireUser();
-      const res = check(
-        await supabase.rpc("admin_update_subscription", {
-          p_shop_id: input.shopId,
-          p_plan_id: input.planId,
-          p_status: input.status,
-          p_reason: input.reason ?? null,
-        }),
-      );
-      return stripNulls(res as { shopId: string; status: SubscriptionStatus });
+      const raw = await supabase.rpc("admin_update_subscription", {
+        p_shop_id: input.shopId,
+        p_plan_id: input.planId,
+        p_status: input.status,
+        p_reason: input.reason ?? null,
+      });
+      if (raw.error) {
+        console.error("[pettipos] admin_update_subscription failed:", raw.error);
+        throw new AppError("SERVER_ERROR", raw.error.message || "Could not update subscription.");
+      }
+      return stripNulls(raw.data as { shopId: string; status: SubscriptionStatus });
     }),
   );
 
@@ -234,13 +238,15 @@ export const adminSetUserPlanFn = createServerFn({ method: "POST" })
         throw new AppError("VALIDATION", "Invalid user or plan ID");
       }
       const { supabase } = await requireUser();
-      const res = check(
-        await supabase.rpc("admin_set_user_plan", {
-          p_user_id: userId,
-          p_plan_id: planId,
-        }),
-      );
-      return stripNulls(res as { userId: string; planId: string; planName: string });
+      const raw = await supabase.rpc("admin_set_user_plan", {
+        p_user_id: userId,
+        p_plan_id: planId,
+      });
+      if (raw.error) {
+        console.error("[pettipos] admin_set_user_plan failed:", raw.error);
+        throw new AppError("SERVER_ERROR", raw.error.message || "Could not update user plan.");
+      }
+      return stripNulls(raw.data as { userId: string; planId: string; planName: string });
     }),
   );
 
