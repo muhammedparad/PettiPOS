@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { AnimatedLogoMark, Logo } from "@/components/sello/Logo";
+import { Logo } from "@/components/sello/Logo";
 import { useAccountContext, usePublicPlans, useSession } from "@/lib/hooks/queries";
 import type { Plan } from "@/lib/domain/types";
 
@@ -302,11 +302,7 @@ function Index() {
   };
 
   if (isPwa) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#16022e] text-white">
-        <AnimatedLogoMark size={64} />
-      </div>
-    );
+    return <div className="min-h-screen bg-[#16022e]" />;
   }
 
   return (
